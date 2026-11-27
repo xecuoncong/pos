@@ -67,6 +67,8 @@
     .note-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
     .chip { font-size: 9px; background: #f2e5d5; border: 1px solid #d8c3ae; padding: 2px 6px; border-radius: 10px; cursor: pointer; color: #444; }
     .chip.selected { background: #f4a261; border-color: #e76f51; color: #ffffff; font-weight: bold; }
+    .note-custom { width: 100%; box-sizing: border-box; margin-top: 5px; padding: 5px 8px; font-size: 12px; border: 1px dashed #d8a37a; border-radius: 6px; background: #fffaf3; color: #333; font-family: inherit; }
+    .note-custom:focus { outline: none; border-color: #e76f51; background: #fff; }
     
     .pay-field { margin-bottom: 6px; }
     .pay-field label { font-size: 11px; font-weight: bold; display: block; margin-bottom: 2px; color: #444444; }
@@ -1960,6 +1962,7 @@ main { min-height: 0; }
       }).join('') || '<div style="color:#888;font-size:12px;">Chưa có thông báo nào được đăng.</div>';
       shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">📢 Thông báo cho khách (hiện pop-up trên app đặt món)</h3>'
         + '<div style="font-size:12px;color:#555;margin-bottom:6px;">Đang có: ' + keys.map(k => st(k) + ' ' + (k === 'ALL' ? 'Tất cả' : k)).join(' · ') + '</div>'
+        + shopStatusInfoHtml()
         + (_ntEditId ? '<div style="background:#fff3cd;border:1px solid #f0c36d;border-radius:6px;padding:6px;margin-bottom:6px;font-size:12px;">✏️ Đang SỬA thông báo lúc <b>' + ntTime(_ntEditId) + '</b> <button type="button" onclick="openNoticeModal()" style="margin-left:6px;">Hủy sửa</button></div>' : '')
         + '<label style="' + lab + '">Áp dụng cho:</label><select id="nt-scope" onchange="fillNoticeForm()"' + (_ntEditId ? ' disabled' : '') + ' style="' + shInp + 'font-size:13px;">' + keys.map(k => opt(k, k === 'ALL' ? 'Tất cả chi nhánh' : 'Chỉ chi nhánh ' + k)).join('') + '</select>'
         + '<label style="' + lab + '">Soạn nhanh từ mẫu:</label><select id="nt-tpl" onchange="applyNoticeTpl()" style="' + shInp + 'font-size:13px;">' + opt('', '-- Chọn mẫu (không bắt buộc) --') + opt('off_today', '🔴 Hôm nay quán nghỉ') + opt('holiday', '🔴 Nghỉ lễ') + opt('soldout', '📢 Một số món tạm hết') + opt('hours', '📢 Đổi giờ mở cửa') + opt('promo', '🎁 Khuyến mãi') + '</select>'
@@ -1969,6 +1972,7 @@ main { min-height: 0; }
         + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Hiện từ ngày:</label><input id="nt-from" type="date" style="' + shInp + 'font-size:13px;"></div><div style="flex:1;"><label style="' + lab + '">Đến hết ngày:</label><input id="nt-to" type="date" style="' + shInp + 'font-size:13px;"></div></div>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 6px;">Để trống ngày = hiện liên tục cho tới khi bấm Tắt.</div>'
         + '<label style="font-size:13px;display:block;margin-bottom:8px;"><input type="checkbox" id="nt-block"> ⛔ Chặn khách đặt món online trong thời gian này (chỉ áp dụng cho loại "Nghỉ")</label>'
+        + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Ô này chặn theo NGÀY (cả ngày trong khoảng ngày đã chọn). Muốn tự chặn theo GIỜ khi quán chưa mở cửa / đã đóng cửa thì bật "giới hạn giờ nhận đơn" ở nút 🕒 Giờ mở cửa.</div>'
         + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;margin-bottom:6px;"></div>'
         + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveNotice(true)">💾 LƯU & HIỆN CHO KHÁCH</button>'
         + (_ntEditId ? '<button style="' + shBtn + 'background:#457b9d;" onclick="saveNotice(true, true)">📝 CHỈ LƯU SỬA (không bật lại pop-up)</button>' : '')
@@ -2938,6 +2942,17 @@ main { min-height: 0; }
       renderCart();
     }
 
+    // Ghi chú đặc biệt gõ tay cho từng dòng món (VD: cay nhiều, không ruốc). Được gộp vào notes nên tự in lên bill bếp, bill khách và tem.
+    function setCustomNote(index, val) {
+      const item = cart[index];
+      if (!item) return;
+      if (!Array.isArray(item.notes)) item.notes = [];
+      if (item.customInNotes && item.customNote) item.notes = item.notes.filter(n => n !== item.customNote);
+      const t = String(val || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      item.customNote = t; item.customInNotes = false;
+      if (t && !item.notes.includes(t)) { item.notes.push(t); item.customInNotes = true; }
+    }
+
     function toggleNoteByIndex(index, noteText) {
       const item = cart[index];
       if (!item) return;
@@ -3144,7 +3159,7 @@ main { min-height: 0; }
           const mi = liveMenuObject && liveMenuObject[String(item.id)];
           return (mi && Array.isArray(mi.notes)) ? mi.notes.slice() : [];
         })();
-        (item.notes || []).forEach(n => { if (!availableChips.includes(n)) availableChips.push(n); });   // ghi chú đã chọn (VD đơn online) vẫn hiện để bỏ chọn
+        (item.notes || []).forEach(n => { if (!(item.customInNotes && n === item.customNote) && !availableChips.includes(n)) availableChips.push(n); });   // ghi chú đã chọn (VD đơn online) vẫn hiện để bỏ chọn
 
         const isGiftItem = (item.price === 0) || (item.name && item.name.includes('[TẶNG'));
 
@@ -3172,6 +3187,7 @@ main { min-height: 0; }
                 <span class="chip ${item.notes.includes(chip)?'selected':''}" data-note="${escHtmlOnline(chip)}" onclick="toggleNoteByIndex(${index}, this.dataset.note)">${escHtmlOnline(chip)}</span>
               `).join('')}
             </div>` : ''}
+            <input type="text" class="note-custom" maxlength="80" placeholder="✏️ Ghi chú đặc biệt (VD: cay nhiều, không ruốc…)" value="${escHtmlOnline(item.customNote || '')}" oninput="setCustomNote(${index}, this.value)">
           </div>
         `;
       }).join('');
@@ -6907,6 +6923,7 @@ function escHtmlOnline(t) {
         if (!v || isNaN(ms)) return alert('Chọn giờ hẹn hợp lệ!');
         const d = new Date(ms), pad = n => String(n).padStart(2, '0');
         const label = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+        if (ms !== parseMoney(o.pickupAt) && !preorderTimeOk(ms)) return;
         if (ms !== parseMoney(o.pickupAt)) { updates.pickupAt = ms; updates.pickupLabel = label; ch.push('Giờ hẹn: ' + (o.pickupLabel || '—') + ' → ' + label); }
       }
       if (!ch.length) { closeShiftModal(); return; }
@@ -7209,9 +7226,41 @@ function escHtmlOnline(t) {
       return k.some(x => perms && perms[x]) ? 'manager' : true;
     }
     // ===== GIỜ MỞ CỬA (BOD cài đặt) =====
-    let SHOP_HOURS = { enabled: true, openMin: 690, closeMin: 1290, preorder: true, leadMin: 30, slotMin: 15 }, _hoursListening = false;
+    let SHOP_HOURS = { enabled: true, openMin: 690, closeMin: 1290, preorder: true, leadMin: 30, preAfterOpen: 30, nowAfterOpen: 0, slotMin: 15 }, _hoursListening = false;
     const hhmmP = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     function isShopOpenPOS() { const t = new Date(Date.now() + 25200000), m = t.getUTCHours() * 60 + t.getUTCMinutes(); return m >= SHOP_HOURS.openMin && m < SHOP_HOURS.closeMin; }
+    // Phút trong ngày theo giờ VN (UTC+7) và các mốc đặt trước
+    const shopNowMinPOS = () => { const t = new Date(Date.now() + 25200000); return t.getUTCHours() * 60 + t.getUTCMinutes(); };
+    const preAfterOpenMin = () => { const a = SHOP_HOURS.preAfterOpen; return (a == null || isNaN(+a)) ? 30 : Math.max(0, +a); };
+    const preEarliestMin = () => SHOP_HOURS.openMin + preAfterOpenMin();
+    // ĐẶT NGAY: khách chỉ gửi được đơn từ (giờ mở cửa + nowAfterOpen phút); 0 = đúng giờ mở cửa
+    const nowAfterOpenMin = () => { const a = SHOP_HOURS.nowAfterOpen; return (a == null || isNaN(+a)) ? 0 : Math.max(0, +a); };
+    // Giờ hẹn đặt trước (timestamp) có hợp lệ không; sớm hơn mức tối thiểu thì hỏi lại nhân viên
+    function preorderTimeOk(ms) {
+      if (!SHOP_HOURS.enabled || !SHOP_HOURS.preorder) return true;
+      const d = new Date(ms), mm = d.getHours() * 60 + d.getMinutes();
+      if (mm >= preEarliestMin()) return true;
+      return confirm('⚠️ Giờ hẹn ' + hhmmP(mm) + ' sớm hơn mức tối thiểu của quán (giờ mở cửa ' + hhmmP(SHOP_HOURS.openMin) + ' + ' + preAfterOpenMin() + ' phút = ' + hhmmP(preEarliestMin()) + ').\nVẫn lưu giờ hẹn này?');
+    }
+    // Khung thông tin tình trạng nhận đơn của khách (hiện trong mục 📢 Thông Báo Khách)
+    function shopStatusInfoHtml() {
+      const h = SHOP_HOURS, hm = hhmmP, box = (bg, bd, t) => '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:6px;padding:7px 9px;margin-bottom:8px;font-size:12px;line-height:1.5;">' + t + '</div>';
+      if (!h.enabled) return box('#fff3cd', '#f0c36d', '⚠️ <b>Đang TẮT giới hạn giờ nhận đơn</b>: khách vẫn gửi được đơn cả khi quán <b>chưa mở cửa hoặc đã đóng cửa</b>. ' + (CURRENT_ROLE === 'BOD' ? '<button type="button" onclick="openHoursModal()" style="margin-left:4px;">Bật ở 🕒 Giờ mở cửa</button>' : 'BOD bật ở nút 🕒 Giờ mở cửa.'));
+      const m = shopNowMinPOS(), hours = 'Giờ mở cửa: <b>' + hm(h.openMin) + ' – ' + hm(h.closeMin) + '</b> (bây giờ ' + hm(m) + '). ' + (nowAfterOpenMin() > 0 ? 'Đặt ngay nhận từ <b>' + hm(h.openMin + nowAfterOpenMin()) + '</b>. ' : '');
+      const pre = h.preorder ? 'Đặt trước: <b>nhận</b>, giờ hẹn sớm nhất <b>' + hm(preEarliestMin()) + '</b> (mở cửa + ' + preAfterOpenMin() + ' phút).' : 'Đặt trước: đang tắt.';
+      const nf = h.openMin + nowAfterOpenMin();
+      if (m >= h.openMin && m < nf && m < h.closeMin) return box('#fff3e0', '#ffcc80', '🟠 <b>Đã mở cửa nhưng CHƯA NHẬN đơn đặt ngay</b> — khách chỉ đặt ngay được từ <b>' + hm(nf) + '</b> (tự chặn theo giờ).' + (h.preorder ? ' Đặt trước thì được nếu còn khung giờ.' : '') + '<br>' + hours + pre);
+      if (m < h.openMin) return box('#fdeaea', '#e6a5a5', '🔴 <b>CHƯA MỞ CỬA</b> — khách <b>không gửi được đơn đặt ngay</b> (tự chặn theo giờ).' + (h.preorder ? ' Chỉ đặt trước được.' : '') + '<br>' + hours + pre);
+      if (m >= h.closeMin) return box('#fdeaea', '#e6a5a5', '🔴 <b>ĐÃ ĐÓNG CỬA</b> — khách <b>không gửi được đơn</b> (tự chặn theo giờ).<br>' + hours + pre);
+      return box('#e8f5e9', '#a5d6a7', '🟢 <b>Đang mở cửa</b> — khách gửi đơn bình thường. Ngoài giờ mở cửa app khách tự chặn gửi đơn, không cần đăng thông báo.<br>' + hours + pre);
+    }
+    function hrAfterHint() {
+      const op = document.getElementById('hr-open'); if (!op || !/^\d\d:\d\d$/.test(op.value)) return;
+      const base = (+op.value.slice(0, 2)) * 60 + (+op.value.slice(3));
+      const put = (outId, txt, inId) => { const e = document.getElementById(outId), i = document.getElementById(inId); if (e && i) e.innerText = txt + hhmmP(base + Math.max(0, +i.value || 0)); };
+      put('hr-after-hint', '→ Giờ hẹn đặt trước sớm nhất: ', 'hr-after');
+      put('hr-now-hint', '→ Khách đặt ngay được từ: ', 'hr-nowafter');
+    }
     function updateHoursChip() {
       const c = document.getElementById('hours-chip'); if (!c) return;
       c.innerText = SHOP_HOURS.enabled ? '🕒 ' + hhmmP(SHOP_HOURS.openMin) + '–' + hhmmP(SHOP_HOURS.closeMin) + (isShopOpenPOS() ? ' · 🟢 Đang mở' : ' · 🔴 Ngoài giờ') : '🕒 Giờ mở cửa: TẮT';
@@ -7236,15 +7285,17 @@ function escHtmlOnline(t) {
       const h = SHOP_HOURS, lab = 'font-size:12px;font-weight:bold;';
       if (CURRENT_ROLE !== 'BOD') return alert('🕒 Giờ mở cửa: ' + (h.enabled ? hhmmP(h.openMin) + ' – ' + hhmmP(h.closeMin) : 'không giới hạn') + '\nChỉ BOD được thay đổi.');
       shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">🕒 Giờ mở cửa & đặt trước</h3>'
-        + '<label style="display:block;margin-bottom:6px;"><input type="checkbox" id="hr-on"' + (h.enabled ? ' checked' : '') + '> Bật giới hạn giờ nhận đơn (tắt = nhận đơn mọi lúc)</label>'
-        + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Mở cửa từ:</label><input id="hr-open" type="time" value="' + hhmmP(h.openMin) + '" style="' + shInp + '"></div><div style="flex:1;"><label style="' + lab + '">Đóng cửa lúc:</label><input id="hr-close" type="time" value="' + hhmmP(h.closeMin) + '" style="' + shInp + '"></div></div>'
+        + '<label style="display:block;margin-bottom:6px;"><input type="checkbox" id="hr-on"' + (h.enabled ? ' checked' : '') + '> Bật giới hạn giờ nhận đơn: chặn khách gửi đơn khi quán CHƯA MỞ CỬA hoặc ĐÃ ĐÓNG CỬA (tắt = nhận đơn mọi lúc)</label>'
+        + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Mở cửa từ:</label><input id="hr-open" type="time" oninput="hrAfterHint()" value="' + hhmmP(h.openMin) + '" style="' + shInp + '"></div><div style="flex:1;"><label style="' + lab + '">Đóng cửa lúc:</label><input id="hr-close" type="time" value="' + hhmmP(h.closeMin) + '" style="' + shInp + '"></div></div>'
+        + '<label style="' + lab + '">ĐẶT NGAY: khách chỉ gửi được đơn sau giờ mở cửa ít nhất (phút), 0 = nhận từ đúng giờ mở cửa:</label><input id="hr-nowafter" type="number" min="0" max="240" value="' + nowAfterOpenMin() + '" oninput="hrAfterHint()" style="' + shInp + '"><div id="hr-now-hint" style="font-size:12px;color:#2a9d8f;font-weight:bold;margin:-4px 0 6px;"></div>'
         + '<label style="display:block;margin:4px 0 6px;"><input type="checkbox" id="hr-pre"' + (h.preorder ? ' checked' : '') + '> Cho khách ĐẶT TRƯỚC (hẹn giờ lấy/nhận)</label>'
         + '<label style="' + lab + '">ĐẶT TRƯỚC: giờ hẹn phải cách hiện tại ít nhất (phút):</label><input id="hr-lead" type="number" min="0" max="240" value="' + (h.leadMin || 0) + '" style="' + shInp + '">'
+        + '<label style="' + lab + '">ĐẶT TRƯỚC: giờ hẹn sớm nhất phải sau giờ mở cửa ít nhất (phút):</label><input id="hr-after" type="number" min="0" max="240" value="' + preAfterOpenMin() + '" oninput="hrAfterHint()" style="' + shInp + '"><div id="hr-after-hint" style="font-size:12px;color:#6a4c93;font-weight:bold;margin:-4px 0 6px;"></div>'
         + '<label style="' + lab + '">ĐẶT TRƯỚC: các giờ hẹn trong danh sách cách nhau:</label><select id="hr-slot" style="' + shInp + '"><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">60 phút</option></select>'
-        + '<div style="font-size:11px;color:#777;margin-bottom:6px;">Hai ô trên CHỈ áp dụng cho đơn ĐẶT TRƯỚC: ô 1 cho bếp kịp chuẩn bị (nhập 0 nếu không cần), ô 2 chỉ để chia danh sách giờ khách chọn (VD 15 phút: 12:00, 12:15, 12:30...). Đơn ĐẶT NGAY không bị giới hạn gì ngoài giờ mở cửa. Đặt trước CHỈ trong ngày hôm nay, giờ hẹn nằm trong khung mở cửa (không đặt trước qua ngày). Lưu xong áp dụng ngay cho app khách và POS.</div>'
+        + '<div style="font-size:11px;color:#777;margin-bottom:6px;">Ba ô trên CHỈ áp dụng cho đơn ĐẶT TRƯỚC: ô 1 cho bếp kịp chuẩn bị (nhập 0 nếu không cần), ô 2 là giờ hẹn sớm nhất sau giờ mở cửa (VD mở 11:30, nhập 30 thì giờ hẹn sớm nhất là 12:00), ô 3 chỉ để chia danh sách giờ khách chọn (VD 15 phút: 12:00, 12:15, 12:30...). Đơn ĐẶT NGAY nhận từ giờ mở cửa + ô "ĐẶT NGAY" ở trên (0 = nhận từ đúng giờ mở cửa). Đặt trước CHỈ trong ngày hôm nay, giờ hẹn nằm trong khung mở cửa (không đặt trước qua ngày). Lưu xong áp dụng ngay cho app khách và POS.</div>'
         + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;margin-bottom:6px;"></div>'
         + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveHours()">💾 LƯU</button><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>');
-      document.getElementById('hr-slot').value = String(h.slotMin || 15);
+      document.getElementById('hr-slot').value = String(h.slotMin || 15); hrAfterHint();
     }
     async function saveHours() {
       if (CURRENT_ROLE !== 'BOD') return;
@@ -7252,8 +7303,13 @@ function escHtmlOnline(t) {
       const op = tm('hr-open'), cl = tm('hr-close');
       if (op == null || cl == null) return shMsg('Chọn giờ mở và đóng cửa.');
       if (cl <= op) return shMsg('Giờ đóng cửa phải sau giờ mở cửa.');
+      const after = Math.max(0, Math.min(240, +document.getElementById('hr-after').value || 0));
+      const nowAfter = Math.max(0, Math.min(240, +document.getElementById('hr-nowafter').value || 0));
+      if (op + nowAfter >= cl) return shMsg('Giờ nhận đơn đặt ngay (mở cửa + ' + nowAfter + ' phút = ' + hhmmP(op + nowAfter) + ') phải trước giờ đóng cửa.');
+      if (document.getElementById('hr-pre').checked && op + after >= cl) return shMsg('Giờ hẹn sớm nhất (mở cửa + ' + after + ' phút = ' + hhmmP(op + after) + ') phải trước giờ đóng cửa.');
       const data = { enabled: document.getElementById('hr-on').checked, openMin: op, closeMin: cl, open: hhmmP(op), close: hhmmP(cl), preorder: document.getElementById('hr-pre').checked,
-        leadMin: Math.max(0, Math.min(240, +document.getElementById('hr-lead').value || 0)), slotMin: +document.getElementById('hr-slot').value || 15, updatedAt: Date.now(), updatedBy: CURRENT_USER_NAME || 'BOD' };
+        leadMin: Math.max(0, Math.min(240, +document.getElementById('hr-lead').value || 0)), slotMin: +document.getElementById('hr-slot').value || 15,
+        preAfterOpen: after, nowAfterOpen: nowAfter, nowFirstMin: op + nowAfter, preFirstMin: op + after, preFirst: hhmmP(op + after), updatedAt: Date.now(), updatedBy: CURRENT_USER_NAME || 'BOD' };
       try { await db.ref('shopHours').set(data); auditEvent('đổi giờ mở cửa', [data.open + ' - ' + data.close]); alert('✔ Đã lưu giờ mở cửa. Áp dụng ngay cho khách và POS.'); closeShiftModal(); }
       catch (e) { shMsg('Không lưu được: ' + (e && e.message ? e.message : e)); }
     }
