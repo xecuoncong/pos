@@ -419,20 +419,10 @@ main { min-height: 0; }
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">🏷️ Lời nhắn luôn in trên tem dán ly/hộp của món này (VD: Khuấy đều trước khi uống, không bắt buộc):</label>
         <input type="text" id="menu-item-label-note" maxlength="80" placeholder="VD: Khuấy đều trước khi uống" style="width:100%; padding:8px; box-sizing:border-box; margin-bottom:10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">Chọn ghi chú mặc định hiển thị trên POS (Tích chọn):</label>
-        <div id="modal-note-checkboxes" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; background:#fff; padding:8px; border:1px solid #ccc; border-radius:4px; margin-bottom:10px; font-size:11px;">
-          <label><input type="checkbox" value="sốt để chung"> sốt để chung</label>
-          <label><input type="checkbox" value="sốt để riêng"> sốt để riêng</label>
-          <label><input type="checkbox" value="không đá"> không đá</label>
-          <label><input type="checkbox" value="đá chung"> đá chung</label>
-          <label><input type="checkbox" value="đá riêng"> đá riêng</label>
-          <label><input type="checkbox" value="ít ngọt 50%"> ít ngọt 50%</label>
-          <label><input type="checkbox" value="nguyên bản 100%"> nguyên bản 100%</label>
-          <label><input type="checkbox" value="không rau"> không rau</label>
-          <label><input type="checkbox" value="không xoài"> không xoài</label>
-          <label><input type="checkbox" value="không hành"> không hành</label>
-          <label><input type="checkbox" value="cay"> cay</label>
-          <label><input type="checkbox" value="không cay"> không cay</label>
-          <label><input type="checkbox" value="siêu cay"> siêu cay</label>
+        <div id="modal-note-checkboxes" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; background:#fff; padding:8px; border:1px solid #ccc; border-radius:4px; margin-bottom:6px; font-size:11px;"></div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="new-note-input" maxlength="40" placeholder="➕ Tự thêm ghi chú mới (VD: thêm hành phi)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomNoteOption();}" style="flex:1; padding:7px; box-sizing:border-box; border:1px dashed #d8a37a; border-radius:4px; font-size:12px; background:#fffaf3;">
+          <button type="button" onclick="addCustomNoteOption()" style="background:#e76f51; color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">Thêm</button>
         </div>
 
         <div style="display:flex; gap:6px;">
@@ -1492,8 +1482,8 @@ main { min-height: 0; }
       shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">' + (open ? '🟢 MỞ CA LÀM VIỆC' : '🔴 KẾT CA') + ' — ' + CURRENT_USER_NAME + '</h3>'
         + (ctx.stale ? '<div style="background:#fff3cd;padding:8px;border-radius:6px;margin-bottom:8px;">⚠️ Ca của <b>' + escHtmlOnline(ctx.stale.staffName) + '</b> (mở ' + shTime(ctx.stale.openAt) + ') chưa được kết. Số tiền bạn đếm bây giờ sẽ dùng để kết ca đó và làm tiền đầu ca của bạn.</div>' : '')
         + '<div id="sh-panel" style="background:#f8f4ee;border:1px solid #e2d4c3;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;line-height:1.7;">⏳ Đang tính tiền mặt...</div>'
-        + '<label><b>' + (open ? 'Tiền mặt đếm được trong két lúc nhận ca (đ):' : 'Tiền mặt thực tế đếm được trong két lúc kết ca (đ):') + '</b></label>'
-        + '<input id="sh-cash" inputmode="numeric" oninput="shLive()" placeholder="Nhập số tiền đếm được" style="' + shInp + '">'
+        + '<label><b>' + (open ? 'Tiền đầu ca — nhập số tiền có trong két lúc bắt đầu ca (đ):' : 'Tiền mặt thực tế đếm được trong két lúc kết ca (đ):') + '</b></label>'
+        + '<input id="sh-cash" inputmode="numeric" oninput="shLive()" placeholder="Nhập tiền đầu ca (nhập 0 nếu két trống)" style="' + shInp + '">'
         + (open ? '' : '<label>Tiền mặt đã chi/rút khỏi két trong ca (nếu có):</label><input id="sh-pay" inputmode="numeric" oninput="shLive()" placeholder="0" style="' + shInp + '">')
         + '<div id="sh-diff" style="margin:2px 0 8px;font-weight:bold;font-size:14px;"></div>'
         + '<label>' + (open ? 'Ghi chú / giải thích nếu lệch (không bắt buộc)' : 'Ghi chú (bắt buộc nếu có chi tiền; nên ghi lý do nếu lệch)') + ':</label><input id="sh-note" style="' + shInp + 'font-size:13px;">'
@@ -1518,12 +1508,8 @@ main { min-height: 0; }
           shLive();
         }).catch(() => panel('Không tính được tiền ca trước.'));
       } else {
-        shState().once('value').then(sn => {
-          const lc = (sn.val() || {}).lastClosed;
-          _shCalc = { mode: 'open', expected: lc ? (Number(lc.closeCash) || 0) : null };
-          panel(lc ? 'Ca trước (' + lc.staffName + ', kết ' + shTime(lc.closeAt) + ') bàn giao: <b style="color:#8b1f1f;font-size:16px;">' + shMoney(lc.closeCash) + 'đ</b>' : 'Chưa có ca trước để đối chiếu. Nhập số tiền đếm được trong két.');
-          shLive();
-        }).catch(() => panel('Không tải được tiền ca trước.'));
+        _shCalc = { mode: 'open', expected: null };   // không đối chiếu với ca trước / doanh thu hôm qua
+        panel('Nhập số tiền đầu ca bạn có trong két lúc bắt đầu ca hôm nay. Số này do bạn tự nhập, không lấy từ tiền bán hôm qua.');
       }
     }
     // So khớp ngay khi nhập: cho ra số lệch, không chặn
@@ -1543,7 +1529,7 @@ main { min-height: 0; }
       if (btn) btn.innerText = d === 0 ? base : base + ' (' + (d < 0 ? 'thiếu ' : 'dư ') + shMoney(Math.abs(d)) + 'đ)';
     }
     function shMsg(t) { const e = document.getElementById('sh-msg'); if (e) e.innerText = t; }
-    async function shiftAfterLogin() {
+    async function shiftAfterLogin(force) {
       CURRENT_SHIFT = null;
       const b = document.getElementById('btn-shift-report'); if (b) b.style.display = can('shiftReport') ? 'block' : 'none'; const b2 = document.getElementById('btn-audit-log'); if (b2) b2.style.display = can('auditView') ? 'block' : 'none';
       if (!db || CURRENT_ROLE === 'GUEST') return;
@@ -1556,11 +1542,11 @@ main { min-height: 0; }
           const sh = (await db.ref(shBase() + '/' + st.currentId).once('value')).val();
           if (sh && sh.status === 'open') {
             if (sh.staffPhone === CURRENT_USER_PHONE) { CURRENT_SHIFT = { ...sh, id: st.currentId }; return; }
-            if (CURRENT_ROLE === 'STAFF') return openShiftModal('open', { stale: { ...sh, id: st.currentId } });
+            if (CURRENT_ROLE === 'STAFF' || force) return openShiftModal('open', { stale: { ...sh, id: st.currentId } });
             return;
           }
         }
-        if (CURRENT_ROLE === 'STAFF') openShiftModal('open', {});
+        if (CURRENT_ROLE === 'STAFF' || force) openShiftModal('open', {});
       } catch (e) { console.warn('shift', e); }
     }
     async function submitOpenShift(staleId) {
@@ -1569,10 +1555,6 @@ main { min-height: 0; }
       const st = (await shState().once('value')).val() || {};
       let diff = 0;
       if (staleId) await finalizeShift(staleId, cash, 0, 'Kết hộ bởi ' + CURRENT_USER_NAME + ' (ca trước không tự kết)', true);
-      else if (st.lastClosed) {
-        const lc = (await db.ref(shBase() + '/' + st.lastClosed.id).once('value')).val() || {};
-        diff = cash - (Number(lc.closeCash) || 0);   // lệch vẫn cho mở ca, được ghi lại để BOD xem
-      }
       const data = { staffPhone: CURRENT_USER_PHONE, staffName: CURRENT_USER_NAME, branch: CURRENT_BRANCH, openAt: Date.now(), openCash: cash, handoverDiff: diff, handoverNote: note, status: 'open' };
       const ref = db.ref(shBase()).push(); await ref.set(data);
       await shState().update({ currentId: ref.key });
@@ -1614,16 +1596,64 @@ main { min-height: 0; }
       else alert("Đã kết ca.\nDự kiến trong két: " + shMoney(r.expectedCash) + "đ\nThực đếm: " + shMoney(r.closeCash) + "đ\nKết quả: " + dtxt + "\nCảm ơn bạn!");
       closeShiftModal(); handleLogout();
     }
+    // ===== BÁO CÁO CA: tổng hợp theo từng ngày, mỗi ngày có ô lý do lệch + tiền nhân viên đã bù =====
+    const shDayKey = ts => { const d = new Date(ts || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    let _sdDiff = {};
     async function openShiftReport() {
       if (!can('shiftReport')) return alert("Bạn chưa được cấp quyền xem báo cáo ca.");
-      const snap = await db.ref(shBase()).limitToLast(60).once('value'); const rows = [];
-      snap.forEach(c => rows.push(c.val())); rows.sort((a, b) => (b.openAt || 0) - (a.openAt || 0));
+      shiftModal('<div style="padding:14px;">⏳ Đang tải báo cáo...</div>');
+      let snap, dsnap;
+      try { [snap, dsnap] = await Promise.all([db.ref(shBase()).limitToLast(300).once('value'), db.ref('branches/' + CURRENT_BRANCH + '/shiftDayNotes').limitToLast(90).once('value')]); }
+      catch (e) { return shiftModal('<p>Không tải được báo cáo: ' + escHtmlOnline(e.message) + '</p><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>'); }
+      const rows = []; snap.forEach(c => rows.push(c.val()));
+      const dn = dsnap.val() || {};
+      const days = {}; rows.forEach(r => { const k = shDayKey(r.openAt); (days[k] = days[k] || []).push(r); });
+      const keys = Object.keys(days).sort().reverse().slice(0, 31);
       const col = d => d < 0 ? '#c1121f' : d > 0 ? '#e07a00' : '#2a9d8f';
-      const tr = rows.map(r => '<tr><td>' + escHtmlOnline(r.staffName) + '</td><td>' + shTime(r.openAt) + '<br>' + (r.closeAt ? shTime(r.closeAt) : '<i>đang mở</i>') + '</td><td>' + shMoney(r.openCash) + '</td>'
-        + '<td style="color:' + col(r.handoverDiff || 0) + ';font-weight:bold;">' + shMoney(r.handoverDiff || 0) + '</td>'
-        + (r.status === 'closed' ? '<td>' + shMoney(r.cashSales) + '</td><td>' + shMoney(r.payouts) + '</td><td>' + shMoney(r.expectedCash) + '</td><td>' + shMoney(r.closeCash) + '</td><td style="color:' + col(r.diff) + ';font-weight:bold;">' + shMoney(r.diff) + '</td>' : '<td colspan="5"><i>chưa kết ca</i></td>')
-        + '<td style="text-align:left;">' + escHtmlOnline([r.handoverNote, r.closeNote, r.forcedClose ? '(kết hộ)' : ''].filter(Boolean).join(' | ')) + '</td></tr>').join('');
-      shiftModal('<h3 style="margin:0 0 8px;">📒 Báo cáo ca (60 ca gần nhất) — ' + CURRENT_BRANCH + '</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#f1e7e0;"><th>Nhân viên</th><th>Mở / Kết</th><th>Đầu ca</th><th>Lệch bàn giao</th><th>Tiền mặt bán</th><th>Chi</th><th>Dự kiến</th><th>Thực đếm</th><th>Chênh lệch</th><th>Ghi chú</th></tr>' + (tr || '<tr><td colspan="10">Chưa có ca nào</td></tr>') + '</table></div><p style="font-size:11px;color:#666;">Chênh lệch = Thực đếm − (Đầu ca + Tiền mặt bán − Chi). Âm = thiếu tiền, dương = dư.</p><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
+      _sdDiff = {};
+      const th = 'style="background:#f1e7e0;"';
+      const html = keys.map(k => {
+        const list = days[k].sort((a, b) => (a.openAt || 0) - (b.openAt || 0));
+        const closed = list.filter(r => r.status === 'closed');
+        const sum = f => closed.reduce((s, r) => s + (Number(r[f]) || 0), 0);
+        const diff = sum('diff'), n = dn[k] || {}, comp = Number(n.compensated) || 0;
+        _sdDiff[k] = diff;
+        const open = list.length - closed.length;
+        const tr = list.map(r => '<tr><td>' + escHtmlOnline(r.staffName) + '</td><td>' + shTime(r.openAt) + '<br>' + (r.closeAt ? shTime(r.closeAt) : '<i>đang mở</i>') + '</td><td>' + shMoney(r.openCash) + '</td>'
+          + (r.status === 'closed' ? '<td>' + shMoney(r.cashSales) + '</td><td>' + shMoney(r.payouts) + '</td><td>' + shMoney(r.expectedCash) + '</td><td>' + shMoney(r.closeCash) + '</td><td style="color:' + col(r.diff) + ';font-weight:bold;">' + shMoney(r.diff) + '</td>' : '<td colspan="5"><i>chưa kết ca</i></td>')
+          + '<td style="text-align:left;">' + escHtmlOnline([r.handoverNote, r.closeNote, r.forcedClose ? '(kết hộ)' : ''].filter(Boolean).join(' | ')) + '</td></tr>').join('');
+        const dp = k.split('-');
+        return '<div style="border:1px solid #e2d4c3;border-radius:8px;margin-bottom:12px;overflow:hidden;">'
+          + '<div style="background:#f8f4ee;padding:8px;font-size:13px;"><b>📅 Ngày ' + dp[2] + '/' + dp[1] + '/' + dp[0] + '</b> — ' + list.length + ' ca' + (open ? ' (<span style="color:#c1121f;">' + open + ' chưa kết</span>)' : '') + '<br>'
+          + 'Tiền mặt bán: <b>' + shMoney(sum('cashSales')) + 'đ</b> · Chi: <b>' + shMoney(sum('payouts')) + 'đ</b> · Tổng lệch trong ngày: <b style="color:' + col(diff) + ';">' + (diff === 0 ? '✔ Khớp' : (diff < 0 ? 'THIẾU ' : 'DƯ ') + shMoney(Math.abs(diff)) + 'đ') + '</b>'
+          + ' · Sau khi bù: <b id="sd-remain-' + k + '"></b></div>'
+          + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="4"><tr ' + th + '><th>Nhân viên</th><th>Mở / Kết</th><th>Đầu ca</th><th>Tiền mặt bán</th><th>Chi</th><th>Dự kiến</th><th>Thực đếm</th><th>Chênh lệch</th><th>Ghi chú ca</th></tr>' + tr + '</table></div>'
+          + '<div style="padding:8px;background:#fffaf3;font-size:12px;">'
+          + '<label><b>Lý do lệch trong ngày:</b></label><input id="sd-reason-' + k + '" value="' + escHtmlOnline(n.reason || '') + '" placeholder="VD: thối nhầm tiền khách, nhân viên làm sai..." style="' + shInp + 'font-size:13px;margin-bottom:4px;">'
+          + '<label><b>Nhân viên đã tự bù vào két (đ):</b></label><input id="sd-comp-' + k + '" inputmode="numeric" value="' + (comp ? comp : '') + '" oninput="shDayRemain(\'' + k + '\')" placeholder="0" style="' + shInp + 'margin-bottom:4px;">'
+          + '<button style="' + shBtn + 'background:#457b9d;padding:8px;font-size:13px;" onclick="saveShiftDay(\'' + k + '\')">💾 Lưu ghi chú ngày này</button>'
+          + '<div id="sd-msg-' + k + '" style="font-size:11px;color:#666;margin-top:4px;">' + (n.by ? 'Đã lưu bởi ' + escHtmlOnline(n.by) + ' lúc ' + shTime(n.at) : '') + '</div></div></div>';
+      }).join('');
+      shiftModal('<h3 style="margin:0 0 8px;">📒 Báo cáo ca theo từng ngày — ' + CURRENT_BRANCH + '</h3>' + (html || '<p>Chưa có ca nào</p>')
+        + '<p style="font-size:11px;color:#666;">Chênh lệch = Thực đếm − (Đầu ca + Tiền mặt bán ± thu/chi két − Chi). Âm = thiếu, dương = dư. Mỗi ngày tính riêng, đầu ca do nhân viên tự nhập. "Sau khi bù" = tổng lệch + tiền nhân viên đã bù.</p>'
+        + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
+      keys.forEach(k => shDayRemain(k));
+    }
+    function shDayRemain(k) {
+      const el = document.getElementById('sd-remain-' + k); if (!el) return;
+      let comp = shNum('sd-comp-' + k); if (isNaN(comp)) comp = 0;
+      const r = (_sdDiff[k] || 0) + comp;
+      el.style.color = r < 0 ? '#c1121f' : r > 0 ? '#e07a00' : '#2a9d8f';
+      el.innerText = r === 0 ? '✔ Khớp' : (r < 0 ? 'vẫn THIẾU ' : 'DƯ ') + shMoney(Math.abs(r)) + 'đ';
+    }
+    async function saveShiftDay(k) {
+      const msg = document.getElementById('sd-msg-' + k);
+      const reason = shVal('sd-reason-' + k); let comp = shNum('sd-comp-' + k); if (isNaN(comp)) comp = 0;
+      if ((_sdDiff[k] || 0) !== 0 && !reason && comp === 0) { if (msg) { msg.style.color = '#c1121f'; msg.innerText = 'Ngày này có lệch: hãy ghi lý do hoặc nhập số tiền nhân viên đã bù.'; } return; }
+      try {
+        await db.ref('branches/' + CURRENT_BRANCH + '/shiftDayNotes/' + k).set({ reason, compensated: comp, by: CURRENT_USER_NAME || '', at: Date.now() });
+        if (msg) { msg.style.color = '#2a9d8f'; msg.innerText = '✔ Đã lưu bởi ' + (CURRENT_USER_NAME || '') + ' lúc ' + shTime(Date.now()); }
+      } catch (e) { if (msg) { msg.style.color = '#c1121f'; msg.innerText = 'Không lưu được: ' + e.message; } }
     }
     async function auditOrder(branch, action, o, after, changes) {
       try {
@@ -1876,7 +1906,7 @@ main { min-height: 0; }
     async function openMyShift() {
       if (CURRENT_ROLE === 'GUEST') return openLoginModal();
       if (!SHIFT_ENABLED) return alert('Cửa hàng chưa bật "Bắt buộc mở ca". BOD bật trong 🏪 Cấu Hình.');
-      if (!CURRENT_SHIFT) return alert('Bạn chưa mở ca. Đăng xuất rồi đăng nhập lại để mở ca.');
+      if (!CURRENT_SHIFT) { await shiftAfterLogin(true); if (!CURRENT_SHIFT) return; }
       shiftModal('<div style="padding:14px;">⏳ Đang tính ca...</div>');
       let c; try { c = await calcShift(CURRENT_SHIFT.id); } catch (e) { return shiftModal('<p>Không tính được ca: ' + escHtmlOnline(e.message) + '</p><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>'); }
       const ln = (a, b) => a + ' <b>' + shMoney(b) + 'đ</b><br>';
@@ -7142,6 +7172,7 @@ function escHtmlOnline(t) {
       if (category === 'Nước' || category === 'Topping nước' || category === 'Không cuốn vẫn cuốn') type = 'drink';
       else if (category === 'Cuốn' || category === 'Combo') type = 'cuon';
 
+      addCustomNoteOption();   // nếu đã gõ ghi chú mà quên bấm "Thêm" thì tự thêm
       const checkboxes = document.querySelectorAll('#modal-note-checkboxes input[type="checkbox"]');
       const selectedNotes = [];
       checkboxes.forEach(cb => { if (cb.checked) selectedNotes.push(cb.value); });
@@ -7164,6 +7195,31 @@ function escHtmlOnline(t) {
       }
     }
 
+
+    // ===== GHI CHÚ MÓN: danh sách mặc định + ghi chú tự thêm =====
+    const DEFAULT_NOTE_OPTIONS = ['sốt để chung','sốt để riêng','không đá','đá chung','đá riêng','ít ngọt 50%','nguyên bản 100%','không rau','không xoài','không hành','cay','không cay','siêu cay'];
+    // Vẽ lại các ô tích. checked = mảng ghi chú cần tích; bỏ trống = giữ nguyên các ô đang tích.
+    // Danh sách = mặc định + mọi ghi chú đã gắn cho các món trong menu + ghi chú vừa tự thêm
+    function renderNoteCheckboxes(checked) {
+      const box = document.getElementById('modal-note-checkboxes'); if (!box) return;
+      const on = new Set(Array.isArray(checked) ? checked : Array.from(box.querySelectorAll('input:checked')).map(c => c.value));
+      const all = DEFAULT_NOTE_OPTIONS.slice();
+      const add = n => { n = String(n || '').trim(); if (n && n !== 'not applicable' && !all.includes(n)) all.push(n); };
+      try { Object.values(liveMenuObject || {}).forEach(it => (it && Array.isArray(it.notes) ? it.notes : []).forEach(add)); } catch (e) {}
+      on.forEach(add);
+      box.innerHTML = all.map(n => '<label><input type="checkbox" value="' + escHtmlOnline(n) + '"' + (on.has(n) ? ' checked' : '') + '> ' + escHtmlOnline(n) + '</label>').join('');
+    }
+    function addCustomNoteOption() {
+      const inp = document.getElementById('new-note-input'); if (!inp) return;
+      const t = inp.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!t) return;
+      const cur = Array.from(document.querySelectorAll('#modal-note-checkboxes input:checked')).map(c => c.value);
+      const exist = Array.from(document.querySelectorAll('#modal-note-checkboxes input')).find(c => c.value.toLowerCase() === t.toLowerCase());
+      if (exist) { exist.checked = true; } else { renderNoteCheckboxes(cur.concat([t])); }
+      inp.value = ''; inp.focus();
+    }
+    document.addEventListener('DOMContentLoaded', () => renderNoteCheckboxes([]));
+
     async function fillEditMenuItem(key) {
       if (!(await requirePerm('menuEdit', 'Sửa món / đổi giá'))) return;
 
@@ -7183,8 +7239,7 @@ function escHtmlOnline(t) {
       pv.removeAttribute('src'); pv.style.display = 'none';
       if (db) db.ref('shopMenuImages/' + key).once('value').then(sn => { if (sn.val()) { pv.src = sn.val(); pv.style.display = 'block'; } });
 
-      const checkboxes = document.querySelectorAll('#modal-note-checkboxes input[type="checkbox"]');
-      checkboxes.forEach(cb => { cb.checked = (item.notes && item.notes.includes(cb.value)); });
+      renderNoteCheckboxes(Array.isArray(item.notes) ? item.notes : []);
     }
 
     function resetMenuForm() {
@@ -7199,8 +7254,8 @@ function escHtmlOnline(t) {
       document.getElementById('menu-item-image-file').value = '';
       const pv = document.getElementById('menu-item-image-preview');
       pv.removeAttribute('src'); pv.style.display = 'none';
-      const checkboxes = document.querySelectorAll('#modal-note-checkboxes input[type="checkbox"]');
-      checkboxes.forEach(cb => cb.checked = false);
+      renderNoteCheckboxes([]);
+      const nn = document.getElementById('new-note-input'); if (nn) nn.value = '';
     }
 
     async function deleteMenuItemFromFirebase(key) {
@@ -7429,6 +7484,7 @@ function escHtmlOnline(t) {
 
         renderPOSMenuAdmin(liveMenuObject);
         renderMenu();
+        renderNoteCheckboxes();
       });
     }
 
