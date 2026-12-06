@@ -316,6 +316,29 @@ main { min-height: 0; }
     .pay-opt { padding:10px 6px; font-size:13px; font-weight:bold; border:2px solid #cbd5e1; border-radius:8px; background:#fff; color:#475569; cursor:pointer; }
     .pay-opt.active { border-color:#2e7d32; background:#e8f5e9; color:#1b5e20; }
     .pay-opt.active::before { content:'✔ '; }
+
+    /* ---- Voucher: form to, dễ nhìn ---- */
+    #voucher-modal .vf-card { background:#f6eefa; padding:12px; border-radius:8px; margin-bottom:12px; border:1px solid #d9c2e8; }
+    #voucher-modal .vf-title { font-size:15px; font-weight:bold; color:#4a148c; margin:0 0 4px; }
+    #voucher-modal .vf-hint { font-size:12px; color:#6b5a7a; margin:0 0 10px; line-height:1.45; }
+    #voucher-modal .vf-sec { background:#fff; border:1px solid #e3d3ee; border-radius:8px; padding:10px 12px; margin-bottom:10px; }
+    #voucher-modal .vf-sec-t { font-size:13px; font-weight:bold; color:#6a1b9a; margin-bottom:8px; }
+    #voucher-modal .vf-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 12px; }
+    #voucher-modal .vf-f label { display:block; font-size:12px; font-weight:bold; color:#333; margin-bottom:4px; }
+    #voucher-modal .vf-f input[type=text], #voucher-modal .vf-f input[type=number], #voucher-modal .vf-f select, #voucher-modal .vf-f textarea { width:100%; box-sizing:border-box; padding:10px 11px; font-size:15px; border:1px solid #c9b3d9; border-radius:6px; background:#fff; color:#222; font-family:inherit; }
+    #voucher-modal .vf-f textarea { height:auto; min-height:84px; resize:vertical; line-height:1.45; margin:0; }
+    #voucher-modal .vf-f input:focus, #voucher-modal .vf-f select:focus, #voucher-modal .vf-f textarea:focus { border-color:#6a1b9a; outline:none; box-shadow:0 0 0 2px #e6d3f3; }
+    #voucher-modal .vf-f small { display:block; font-size:11.5px; color:#7a7a7a; margin-top:3px; line-height:1.35; }
+    #voucher-modal .vf-wide { grid-column:1 / -1; }
+    #voucher-modal .vf-chk { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border:1px solid #e3d3ee; border-radius:6px; background:#fbf7fd; cursor:pointer; margin:0; font-weight:normal; }
+    #voucher-modal .vf-chk input { width:20px; height:20px; margin-top:1px; accent-color:#6a1b9a; flex:0 0 auto; }
+    #voucher-modal .vf-chk b { display:block; font-size:13.5px; color:#222; }
+    #voucher-modal .vf-chk small { display:block; font-size:11.5px; color:#777; margin-top:1px; line-height:1.35; }
+    #voucher-modal .vf-checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px; margin-top:10px; }
+    #voucher-modal .vf-days { background:#eef7ee; border:1px solid #b9dcbb; color:#1b5e20; border-radius:6px; padding:7px 10px; font-size:12.5px; margin-top:8px; line-height:1.4; }
+    #voucher-modal .vf-btnrow { display:flex; gap:8px; }
+    #voucher-modal .vf-btnrow .btn-save { margin:0; padding:12px; font-size:14px; }
+    #voucher-modal .vf-btnrow .btn-cancel { margin:0; padding:12px 16px; font-size:14px; }
 </style>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -896,20 +919,21 @@ main { min-height: 0; }
       </div>
 
       <div id="v-tab-issue">
-        <div style="background:#f6eefa; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #d9c2e8;">
-          <h4 style="font-size:12px; margin-bottom:6px;">➕ Cấp mã cho khách</h4>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px;">
-            <div><label>Chương trình:</label><select id="v-prog" onchange="vProgChanged()"></select></div>
-            <div><label>Tên khách:</label><input type="text" id="v-cname" placeholder="VD: Nguyễn Văn A" maxlength="80" autocomplete="off"></div>
-            <div><label>SĐT khách:</label><input type="text" id="v-cphone" placeholder="09xxxxxxxx" maxlength="15" autocomplete="off" inputmode="tel"></div>
-            <div><label id="v-note-label">Người nhận / link bài đăng:</label><input type="text" id="v-note" placeholder="Bỏ trống thì lấy SĐT khách. VD: link bài review" maxlength="150" autocomplete="off"></div>
-            <div><label>Ký hiệu đầu mã (tối đa 4 ký tự, VD: TET, VIP):</label><input type="text" id="v-prefix" placeholder="Để trống = ngẫu nhiên" maxlength="4" autocomplete="off" style="text-transform:uppercase;" oninput="this.value=vNorm(this.value).slice(0,4);_vPrefixTouched=true;vRefreshCode()"></div>
-            <div><label>Mã sẽ cấp (bấm 🔄 để đổi mã khác):</label>
-              <div style="display:flex; gap:4px;"><input type="text" id="v-code-preview" readonly style="flex:1; font-family:monospace; font-weight:bold; letter-spacing:2px; background:#fff;"><button type="button" class="btn-action btn-edit" title="Tạo lại mã khác" onclick="vRefreshCode()" style="padding:4px 10px;">🔄</button></div></div>
-            <div id="v-phone-wrap" style="display:none; align-self:end;"><label style="display:flex; gap:6px; align-items:center; font-weight:normal;"><input type="checkbox" id="v-lock" style="width:auto;"><span id="v-phone-label">Khóa mã theo SĐT khách</span></label></div>
+        <div class="vf-card">
+          <div class="vf-title">➕ Cấp mã cho khách</div>
+          <div class="vf-grid">
+            <div class="vf-f vf-wide"><label>Chương trình</label><select id="v-prog" onchange="vProgChanged()"></select></div>
+            <div class="vf-f"><label>Tên khách</label><input type="text" id="v-cname" placeholder="VD: Nguyễn Văn A" maxlength="80" autocomplete="off"></div>
+            <div class="vf-f"><label>SĐT khách</label><input type="text" id="v-cphone" placeholder="09xxxxxxxx" maxlength="15" autocomplete="off" inputmode="tel"></div>
+            <div class="vf-f vf-wide"><label id="v-note-label">Người nhận / link bài đăng</label><input type="text" id="v-note" placeholder="Bỏ trống thì lấy SĐT khách. VD: link bài review của khách" maxlength="150" autocomplete="off"></div>
+            <div class="vf-f"><label>Ký hiệu đầu mã (tối đa 4 ký tự)</label><input type="text" id="v-prefix" placeholder="VD: TET, VIP — để trống = ngẫu nhiên" maxlength="4" autocomplete="off" style="text-transform:uppercase;" oninput="this.value=vNorm(this.value).slice(0,4);_vPrefixTouched=true;vRefreshCode()"></div>
+            <div class="vf-f"><label>Mã sẽ cấp</label>
+              <div style="display:flex; gap:6px;"><input type="text" id="v-code-preview" readonly style="font-family:monospace; font-weight:bold; letter-spacing:2px; background:#faf5fd;"><button type="button" class="btn-action btn-edit" title="Tạo lại mã khác" onclick="vRefreshCode()" style="padding:6px 14px; font-size:16px;">🔄</button></div>
+              <small>Bấm 🔄 để đổi mã khác trước khi cấp.</small></div>
+            <div id="v-phone-wrap" class="vf-wide" style="display:none;"><label class="vf-chk"><input type="checkbox" id="v-lock"><span><b id="v-phone-label">Khóa mã theo SĐT khách</b><small>Chỉ khách có đúng SĐT này mới dùng được mã.</small></span></label></div>
           </div>
-          <div id="v-prog-info" style="font-size:11px; color:#5b2a78; margin-top:6px; line-height:1.5;"></div>
-          <button class="btn-save" id="v-create-btn" style="background:#6a1b9a; margin-top:8px;" onclick="createVouchers()">🎟️ CẤP MÃ</button>
+          <div id="v-prog-info" style="font-size:12.5px; color:#4a148c; margin-top:10px; line-height:1.55; background:#fff; border:1px dashed #c9b3d9; border-radius:6px; padding:8px 10px;"></div>
+          <button class="btn-save" id="v-create-btn" style="background:#6a1b9a; margin-top:10px; padding:12px; font-size:14px;" onclick="createVouchers()">🎟️ CẤP MÃ</button>
           <div id="v-created" style="margin-top:8px;"></div>
         </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px;">
@@ -921,32 +945,54 @@ main { min-height: 0; }
       </div>
 
       <div id="v-tab-prog" style="display:none;">
-        <div style="background:#f6eefa; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #d9c2e8;">
-          <h4 style="font-size:12px; margin-bottom:2px;" id="p-form-title">➕ Tạo chương trình voucher mới</h4>
-          <div style="font-size:10.5px;color:#777;margin-bottom:6px;">Quy định được chép vào từng mã lúc cấp: sửa chương trình chỉ áp dụng cho mã cấp SAU, mã đã cấp giữ nguyên quy định cũ. Chương trình không xóa được, chỉ tạm dừng cấp.</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px;">
-            <div><label>Tên chương trình:</label><input type="text" id="p-name" maxlength="80"></div>
-            <div><label>Loại giảm:</label><select id="p-mode"><option value="fixed">Giảm số tiền (đ)</option><option value="percent">Giảm theo %</option></select></div>
-            <div><label>Giá trị giảm:</label><input type="number" id="p-value" min="1"></div>
-            <div><label>Giảm tối đa (đ, chỉ cho loại %, 0 = không giới hạn):</label><input type="number" id="p-max" min="0"></div>
-            <div><label>Đơn tối thiểu (đ):</label><input type="number" id="p-min" min="0"></div>
-            <div><label>Hạn dùng của mã (số ngày kể từ ngày cấp):</label><input type="number" id="p-days" min="1" max="90"></div>
-            <div><label>Tối đa số mã được cấp (0 = không giới hạn):</label><input type="number" id="p-cap" min="0"></div>
-            <div><label>Cấp mã từ ngày (tùy chọn):</label><input type="date" id="p-from"></div>
-            <div><label>Cấp mã đến hết ngày (tùy chọn):</label><input type="date" id="p-to"></div>
-            <div><label>Khóa mã theo SĐT khách:</label><select id="p-phone"><option value="no">Không khóa</option><option value="optional">Tùy chọn khi cấp</option><option value="required">Bắt buộc khi cấp</option></select></div>
-            <div><label>Ký hiệu đầu mã mặc định (tối đa 4 ký tự):</label><input type="text" id="p-prefix" maxlength="4" placeholder="VD: TET" style="text-transform:uppercase;" oninput="this.value=vNorm(this.value).slice(0,4)"></div>
+        <div class="vf-card">
+          <div class="vf-title" id="p-form-title">➕ Tạo chương trình voucher mới</div>
+          <div class="vf-hint">Quy định được chép vào từng mã lúc cấp: sửa chương trình chỉ áp dụng cho mã cấp SAU, mã đã cấp giữ nguyên quy định cũ. Chương trình không xóa được, chỉ tạm dừng cấp.</div>
+
+          <div class="vf-sec">
+            <div class="vf-sec-t">① Tên &amp; mức giảm</div>
+            <div class="vf-grid">
+              <div class="vf-f vf-wide"><label>Tên chương trình</label><input type="text" id="p-name" maxlength="80" placeholder="VD: Giảm 20K cho đơn từ 60K"></div>
+              <div class="vf-f"><label>Loại giảm</label><select id="p-mode" onchange="pModeChanged()"><option value="fixed">Giảm số tiền (đ)</option><option value="percent">Giảm theo %</option></select></div>
+              <div class="vf-f"><label>Giá trị giảm <span id="p-unit">(đ)</span></label><input type="number" id="p-value" min="1" inputmode="numeric"></div>
+              <div class="vf-f" id="p-max-wrap" style="display:none;"><label>Giảm tối đa (đ)</label><input type="number" id="p-max" min="0" inputmode="numeric"><small>Để 0 nếu không giới hạn số tiền giảm.</small></div>
+            </div>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:4px 12px; margin-top:8px; font-size:12px;">
-            <label><input type="checkbox" id="p-one"> Mỗi người nhận chỉ được cấp 1 mã (không cấp lại)</label>
-            <label><input type="checkbox" id="p-need"> Bắt buộc nhập người nhận khi cấp mã</label>
-            <label><input type="checkbox" id="p-line"> Cho dùng chung với món đang giảm giá riêng (CTKM theo món)</label>
-            <label><input type="checkbox" id="p-other"> Cho cộng dồn với giảm tay / khuyến mãi hóa đơn khác</label>
+
+          <div class="vf-sec">
+            <div class="vf-sec-t">② Điều kiện áp dụng khi khách dùng mã</div>
+            <div class="vf-grid">
+              <div class="vf-f"><label>Đơn tối thiểu (đ)</label><input type="number" id="p-min" min="0" inputmode="numeric"><small>Để 0 nếu không yêu cầu mức đơn tối thiểu.</small></div>
+              <div class="vf-f"><label>Hạn dùng của mã (số ngày)</label><input type="number" id="p-days" min="1" max="365" inputmode="numeric" oninput="pDaysHint()"><small>Tính từ ngày mã được cấp cho khách.</small></div>
+            </div>
+            <div class="vf-days" id="p-days-hint"></div>
+            <div class="vf-checks">
+              <label class="vf-chk"><input type="checkbox" id="p-line"><span><b>Dùng chung với món đang giảm giá riêng</b><small>Cho áp mã cả khi đơn có món đang được khuyến mãi theo món.</small></span></label>
+              <label class="vf-chk"><input type="checkbox" id="p-other"><span><b>Cộng dồn với giảm tay / khuyến mãi khác</b><small>Cho áp mã cùng lúc với giảm tay hoặc khuyến mãi hóa đơn.</small></span></label>
+            </div>
           </div>
-          <div style="margin-top:6px;"><label>Điều kiện nhắc nhân viên khi nhập mã:</label><input type="text" id="p-terms" maxlength="200" placeholder="VD: Kiểm tra bài đăng của khách còn ở chế độ Công khai."></div>
-          <div style="display:flex; gap:6px; margin-top:8px;">
-            <button class="btn-save" id="p-save-btn" style="background:#6a1b9a; margin:0;" onclick="saveVoucherProgram()">💾 LƯU CHƯƠNG TRÌNH</button>
-            <button class="btn-cancel" id="p-cancel-btn" style="display:none; margin:0;" onclick="resetVoucherProgramForm()">Hủy sửa</button>
+
+          <div class="vf-sec">
+            <div class="vf-sec-t">③ Quy định khi cấp mã</div>
+            <div class="vf-grid">
+              <div class="vf-f"><label>Tối đa số mã được cấp</label><input type="number" id="p-cap" min="0" inputmode="numeric"><small>Để 0 nếu không giới hạn.</small></div>
+              <div class="vf-f"><label>Khóa mã theo SĐT khách</label><select id="p-phone"><option value="no">Không khóa</option><option value="optional">Tùy chọn khi cấp</option><option value="required">Bắt buộc khi cấp</option></select></div>
+              <div class="vf-f"><label>Ký hiệu đầu mã mặc định</label><input type="text" id="p-prefix" maxlength="4" placeholder="VD: TET (tối đa 4 ký tự)" style="text-transform:uppercase;" oninput="this.value=vNorm(this.value).slice(0,4)"></div>
+            </div>
+            <div class="vf-checks">
+              <label class="vf-chk"><input type="checkbox" id="p-one"><span><b>Mỗi người chỉ được cấp 1 mã</b><small>Không cấp lại cho cùng người nhận (muốn cấp lại phải xóa hoặc đổi mã cũ).</small></span></label>
+              <label class="vf-chk"><input type="checkbox" id="p-need"><span><b>Bắt buộc nhập người nhận khi cấp</b><small>Phải có SĐT khách hoặc link bài đăng để truy vết.</small></span></label>
+            </div>
+          </div>
+
+          <div class="vf-sec">
+            <div class="vf-sec-t">④ Nhắc nhân viên khi nhập mã</div>
+            <div class="vf-f"><textarea id="p-terms" maxlength="300" rows="3" placeholder="VD: Kiểm tra bài đăng của khách còn ở chế độ Công khai."></textarea><small>Nội dung này hiện ngay dưới ô nhập mã ở màn bán hàng.</small></div>
+          </div>
+
+          <div class="vf-btnrow">
+            <button class="btn-save" id="p-save-btn" style="background:#6a1b9a;" onclick="saveVoucherProgram()">💾 LƯU CHƯƠNG TRÌNH</button>
+            <button class="btn-cancel" id="p-cancel-btn" style="display:none;" onclick="resetVoucherProgramForm()">Hủy sửa</button>
           </div>
         </div>
         <div id="v-prog-list" style="overflow-x:auto;"></div>
@@ -6949,7 +6995,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
           if (cur.expiresAt && Date.now() > cur.expiresAt) return;
           if ((Number(cur.minOrder) || 0) > T.itemsAfterLine || (T.lineDiscountTotal > 0 && !cur.allowLine)) return;
           const ph = vPhone(cur.phone); if (ph && ph !== vPhone(custPhone)) return;
-          cur.used = true; cur.usedAt = Date.now(); cur.usedBy = who; cur.usedBranch = CURRENT_BRANCH; cur.usedInvoice = invoice; cur.usedDiscount = T.billDiscount; cur.usedTotal = T.total; cur.usedCustName = custNameNow; cur.usedCustPhone = custPhoneNow;
+          cur.used = true; cur.usedAt = Date.now(); cur.usedBy = who; cur.usedBranch = CURRENT_BRANCH; cur.usedInvoice = invoice; cur.usedDiscount = T.billDiscount; cur.usedTotal = T.total; cur.usedCustName = custNameNow; cur.usedCustPhone = custPhoneNow; cur.usedUid = (auth && auth.currentUser) ? auth.currentUser.uid : '';
           return cur;
         });
         const v = res.snapshot.val();
@@ -6961,10 +7007,40 @@ function prepareBillHTML(orderData, branchNameOverride) {
       try {
         await db.ref('vouchers/' + code).transaction(cur => {
           if (cur === null) return cur;
-          if (cur.used && cur.usedInvoice === invoice) { cur.used = false; ['usedAt', 'usedBy', 'usedBranch', 'usedInvoice', 'usedDiscount', 'usedTotal', 'usedCustName', 'usedCustPhone'].forEach(k => { cur[k] = null; }); return cur; }
+          if (cur.used && cur.usedInvoice === invoice) { cur.used = false; ['usedAt', 'usedBy', 'usedBranch', 'usedInvoice', 'usedDiscount', 'usedTotal', 'usedCustName', 'usedCustPhone', 'usedUid'].forEach(k => { cur[k] = null; }); return cur; }
           return;
         });
       } catch (e) { console.warn('trả voucher', e); }
+    }
+
+    // ----- Quy tắc Firebase cần có cho voucher (lỗi PERMISSION_DENIED là do thiếu các quy tắc này trên Firebase) -----
+    const V_RULES_TEXT = `"vouchers": {
+  ".indexOn": [
+    "createdAt"
+  ],
+  ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')",
+  "$code": {
+    ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).exists())",
+    ".write": "auth != null && (((root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager') && ((!data.exists() && newData.exists() && newData.child('used').val() === false) || (data.exists() && newData.exists() && data.child('used').val() !== true && newData.child('used').val() !== true))) || ((root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).exists()) && (data.exists() && newData.exists() && data.child('used').val() === false && data.child('void').val() !== true && data.child('expiresAt').val() >= now && newData.child('used').val() === true && newData.child('usedUid').val() === auth.uid && newData.child('usedAt').isNumber() && newData.child('usedAt').val() > now - 600000 && newData.child('usedAt').val() < now + 600000 && newData.child('usedInvoice').isString() && newData.child('value').val() === data.child('value').val() && newData.child('mode').val() === data.child('mode').val() && newData.child('minOrder').val() === data.child('minOrder').val() && newData.child('maxDiscount').val() === data.child('maxDiscount').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('void').val() === data.child('void').val())) || ((root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).exists()) && (data.exists() && newData.exists() && data.child('used').val() === true && newData.child('used').val() === false && data.child('usedUid').val() === auth.uid && data.child('usedAt').val() > now - 600000 && newData.child('value').val() === data.child('value').val() && newData.child('mode').val() === data.child('mode').val() && newData.child('minOrder').val() === data.child('minOrder').val() && newData.child('maxDiscount').val() === data.child('maxDiscount').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('void').val() === data.child('void').val())))",
+    ".validate": "newData.hasChildren(['code','used','void','mode','value','minOrder','expiresAt']) && $code.matches(/^[A-Z0-9]{4,16}$/) && newData.child('code').val() === $code && newData.child('used').isBoolean() && newData.child('void').isBoolean() && (newData.child('mode').val() === 'fixed' || newData.child('mode').val() === 'percent') && newData.child('value').isNumber() && newData.child('value').val() > 0 && newData.child('minOrder').isNumber() && newData.child('minOrder').val() >= 0 && newData.child('expiresAt').isNumber()"
+  }
+},
+"voucherPrograms": {
+  ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')",
+  ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')"
+},
+"voucherRecipients": {
+  ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')",
+  ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')"
+}`;
+    function copyVRules() { try { navigator.clipboard.writeText(V_RULES_TEXT).then(() => posToast('📋 Đã chép quy tắc Firebase')); } catch (e) { prompt('Chép quy tắc:', V_RULES_TEXT); } }
+    function vPermHelp(path, e) {
+      const m = String(e && (e.message || e.code) || e), perm = /permission|PERMISSION_DENIED/i.test(m);
+      return '<div style="background:#fdeaea;border:1px solid #e6a5a5;border-radius:6px;padding:10px;font-size:12.5px;line-height:1.55;color:#7a1515;">'
+        + '<b>Không tải được dữ liệu (' + escHtmlOnline(path) + ').</b><br>' + escHtmlOnline(m)
+        + (perm ? '<br><br><b>Nguyên nhân:</b> Firebase đang chặn quyền đọc/ghi đường dẫn này (lỗi nằm ở <b>Rules</b> trên Firebase, không phải ở app). Vào <b>Firebase Console → Realtime Database → Rules</b>, thêm các quy tắc voucher rồi bấm <b>Publish</b>, sau đó mở lại bảng Voucher.<br><button class="btn-action btn-reprint" style="margin-top:6px;padding:6px 12px;font-size:12.5px;" onclick="copyVRules()">📋 Chép quy tắc cần thêm</button>'
+          + '<br><small>Thêm bên trong khối <code>"rules": { ... }</code>, ngang hàng với <code>"promotions"</code>, <code>"staff"</code>... Nếu đã có sẵn <code>vouchers</code> thì thay bằng đoạn mới. Tài khoản đăng nhập phải thuộc <code>admins</code> hoặc là nhân viên cấp <code>manager</code>.</small>' : '')
+        + '</div>';
     }
 
     // ----- Quản lý voucher (BOD / người được cấp quyền) -----
@@ -6980,12 +7056,12 @@ function prepareBillHTML(orderData, branchNameOverride) {
     async function loadVouchers() {
       const box = document.getElementById('v-list'); if (!db) { box.innerHTML = '<p>Chưa kết nối Firebase.</p>'; return; }
       box.innerHTML = '<p>⏳ Đang tải...</p>';
-      try {
-        const snap = await db.ref('vouchers').orderByChild('createdAt').limitToLast(1000).once('value');
-        _vCache = []; snap.forEach(c => { const v = c.val(); if (v && v.code) _vCache.push(v); });
-        _vCache.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderVoucherList();
-      } catch (e) { box.innerHTML = '<p style="color:#c62828;">Không tải được: ' + escHtmlOnline(e && e.message ? e.message : e) + '<br>Kiểm tra quy tắc (rules) Firebase cho đường dẫn <b>vouchers</b>.</p>'; }
+      const collect = snap => { _vCache = []; snap.forEach(c => { const v = c.val(); if (v && v.code) _vCache.push(v); }); _vCache.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); renderVoucherList(); };
+      try { collect(await db.ref('vouchers').orderByChild('createdAt').limitToLast(500).once('value')); }
+      catch (e1) {
+        try { collect(await db.ref('vouchers').once('value')); }   // dự phòng: đọc thẳng cả nhánh nếu truy vấn có sắp xếp bị chặn
+        catch (e2) { _vCache = []; box.innerHTML = vPermHelp('vouchers', e2); }
+      }
     }
     function vCustPhone(v) { if (v.custPhone) return v.custPhone; const n = String(v.note || ''); return /^[0-9+.\-\s()]{9,}$/.test(n) ? vPhone(n) : ''; }
     function vFilterList(arr) {
@@ -7128,34 +7204,34 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (p.phoneLock === 'required') L.push('bắt buộc khóa theo SĐT'); else if (p.phoneLock === 'optional') L.push('có thể khóa theo SĐT');
       if (p.issueCap) L.push('tối đa ' + p.issueCap + ' mã');
       if (p.codePrefix) L.push('ký hiệu mã <b>' + vNorm(p.codePrefix) + '</b>');
-      if (p.from || p.to) L.push('cấp mã ' + (p.from ? 'từ ' + new Date(p.from).toLocaleDateString('vi-VN') : '') + (p.to ? ' đến ' + new Date(p.to).toLocaleDateString('vi-VN') : ''));
       return L.join(' · ');
     }
     async function loadVoucherPrograms() {
       if (!db) return;
+      window._vProgErr = false;
       try {
         const snap = await db.ref('voucherPrograms').once('value');
         _vPrograms = []; snap.forEach(c => { const v = c.val(); if (v && v.name) { v.id = c.key; _vPrograms.push(v); } });
         _vPrograms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      } catch (e) { _vPrograms = []; const b = document.getElementById('v-prog-list'); if (b) b.innerHTML = '<p style="color:#c62828;">Không tải được chương trình: ' + escHtmlOnline(e && e.message ? e.message : e) + '<br>Kiểm tra rules Firebase cho đường dẫn <b>voucherPrograms</b>.</p>'; }
+      } catch (e) { _vPrograms = []; window._vProgErr = true; const b = document.getElementById('v-prog-list'); if (b) b.innerHTML = vPermHelp('voucherPrograms', e); }
       renderProgramList(); renderProgramSelect();
     }
     function renderProgramList() {
-      const box = document.getElementById('v-prog-list'); if (!box || (box.innerHTML.indexOf('Không tải được') >= 0 && !_vPrograms.length)) return;
+      const box = document.getElementById('v-prog-list'); if (!box || window._vProgErr) return;
       if (!_vPrograms.length) { box.innerHTML = '<p style="padding:8px;">Chưa có chương trình nào. Tạo chương trình ở form phía trên rồi quay lại tab "Cấp mã".</p>'; return; }
       box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Quy định</th><th>Đã cấp</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + _vPrograms.map(p => {
-        const on = p.active !== false, ended = p.to && Date.now() > p.to;
+        const on = p.active !== false;
         return '<tr><td><b>' + escHtmlOnline(p.name) + '</b><br><small>' + shTime(p.createdAt) + ' · ' + escHtmlOnline(p.createdBy || '') + '</small></td>'
           + '<td style="text-align:left;font-size:11px;">' + vRuleText(p) + (p.terms ? '<br><i>📌 ' + escHtmlOnline(p.terms) + '</i>' : '') + '</td>'
           + '<td>' + (Number(p.issued) || 0) + (p.issueCap ? ' / ' + p.issueCap : '') + '</td>'
-          + '<td style="font-weight:bold;color:' + (on && !ended ? '#1b6e4a' : '#777') + ';">' + (ended ? 'Đã kết thúc' : on ? 'Đang cấp mã' : 'Tạm dừng') + '</td>'
+          + '<td style="font-weight:bold;color:' + (on ? '#1b6e4a' : '#777') + ';">' + (on ? 'Đang cấp mã' : 'Tạm dừng') + '</td>'
           + '<td><button class="btn-action btn-edit" onclick="editVoucherProgram(\'' + p.id + '\')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleVoucherProgram(\'' + p.id + '\')">' + (on ? '⏸ Tạm dừng cấp' : '▶ Mở cấp mã') + '</button></td></tr>';
       }).join('') + '</tbody></table>';
     }
     function renderProgramSelect() {
       const sel = document.getElementById('v-prog'); if (!sel) return;
-      const cur = sel.value, now = Date.now();
-      const act = _vPrograms.filter(p => p.active !== false && (!p.from || now >= p.from) && (!p.to || now <= p.to));
+      const cur = sel.value;
+      const act = _vPrograms.filter(p => p.active !== false);
       sel.innerHTML = act.length ? act.map(p => '<option value="' + escHtmlOnline(p.id) + '">' + escHtmlOnline(p.name) + '</option>').join('') : '<option value="">— Chưa có chương trình đang cấp mã —</option>';
       if (act.some(p => p.id === cur)) sel.value = cur;
       renderIssueInfo(); vApplyProgPrefix();
@@ -7187,21 +7263,34 @@ function prepareBillHTML(orderData, branchNameOverride) {
     function resetVoucherProgramForm() {
       _vEditId = '';
       const s = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }, c = (id, v) => { const e = document.getElementById(id); if (e) e.checked = v; };
-      s('p-name', 'Giảm 20K cho đơn từ 60K'); s('p-mode', 'fixed'); s('p-value', 20000); s('p-max', 0); s('p-min', 60000); s('p-days', 15); s('p-cap', 0); s('p-from', ''); s('p-to', ''); s('p-phone', 'optional'); s('p-prefix', '');
+      s('p-name', 'Giảm 20K cho đơn từ 60K'); s('p-mode', 'fixed'); s('p-value', 20000); s('p-max', 0); s('p-min', 60000); s('p-days', 15); s('p-cap', 0); s('p-phone', 'optional'); s('p-prefix', '');
       c('p-one', true); c('p-need', true); c('p-line', false); c('p-other', false);
       s('p-terms', 'Kiểm tra bài đăng của khách còn ở chế độ Công khai.');
       document.getElementById('p-form-title').textContent = '➕ Tạo chương trình voucher mới';
       document.getElementById('p-cancel-btn').style.display = 'none';
+      pModeChanged(); pDaysHint();
+    }
+    function pModeChanged() {
+      const pct = (document.getElementById('p-mode') || {}).value === 'percent';
+      const u = document.getElementById('p-unit'), w = document.getElementById('p-max-wrap');
+      if (u) u.textContent = pct ? '(%)' : '(đ)'; if (w) w.style.display = pct ? '' : 'none';
+    }
+    function pDaysHint() {
+      const el = document.getElementById('p-days-hint'); if (!el) return;
+      const n = Math.floor(Number((document.getElementById('p-days') || {}).value) || 0);
+      if (n < 1) { el.textContent = 'Nhập số ngày mã còn dùng được kể từ lúc cấp cho khách.'; return; }
+      const d = new Date(); d.setDate(d.getDate() + n);
+      el.innerHTML = '📅 Ví dụ: cấp cho khách <b>hôm nay (' + new Date().toLocaleDateString('vi-VN') + ')</b> → mã dùng được đến hết ngày <b>' + d.toLocaleDateString('vi-VN') + '</b>. Mỗi mã tính hạn riêng theo ngày nó được cấp.';
     }
     function editVoucherProgram(id) {
       const p = _vPrograms.find(x => x.id === id); if (!p) return;
       _vEditId = id;
       const s = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; }, c = (i, v) => { const e = document.getElementById(i); if (e) e.checked = !!v; };
       s('p-name', p.name); s('p-mode', p.mode === 'percent' ? 'percent' : 'fixed'); s('p-value', p.value); s('p-max', p.maxDiscount || 0); s('p-min', p.minOrder || 0); s('p-days', p.days || 15); s('p-cap', p.issueCap || 0);
-      s('p-from', p.from ? shDayKey(p.from) : ''); s('p-to', p.to ? shDayKey(p.to) : ''); s('p-phone', p.phoneLock || 'no'); s('p-prefix', p.codePrefix || '');
+      s('p-phone', p.phoneLock || 'no'); s('p-prefix', p.codePrefix || '');
       c('p-one', p.onePerRecipient !== false); c('p-need', p.needRecipient !== false); c('p-line', p.allowLine); c('p-other', p.allowOther); s('p-terms', p.terms || '');
       document.getElementById('p-form-title').textContent = '✏️ Sửa chương trình: ' + p.name + ' (chỉ áp dụng cho mã cấp sau)';
-      document.getElementById('p-cancel-btn').style.display = '';
+      document.getElementById('p-cancel-btn').style.display = ''; pModeChanged(); pDaysHint();
       document.getElementById('v-tab-prog').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     async function saveVoucherProgram() {
@@ -7211,14 +7300,12 @@ function prepareBillHTML(orderData, branchNameOverride) {
       const name = g('p-name').trim().replace(/[<>]/g, '').slice(0, 80), mode = g('p-mode') === 'percent' ? 'percent' : 'fixed';
       const value = Number(g('p-value')), maxDiscount = mode === 'percent' ? Math.max(0, Number(g('p-max')) || 0) : 0;
       const minOrder = Math.max(0, Number(g('p-min')) || 0), days = Math.floor(Number(g('p-days')) || 0), issueCap = Math.max(0, Math.floor(Number(g('p-cap')) || 0));
-      const from = g('p-from') ? new Date(g('p-from') + 'T00:00:00').getTime() : 0, to = g('p-to') ? new Date(g('p-to') + 'T23:59:59').getTime() : 0;
       if (!name) return alert('Nhập tên chương trình.');
       if (!(value > 0)) return alert('Giá trị giảm phải lớn hơn 0.');
       if (mode === 'percent' && value > 100) return alert('% giảm tối đa là 100.');
-      if (days < 1 || days > 90) return alert('Hạn dùng của mã từ 1 đến 90 ngày.');
-      if (from && to && to < from) return alert('Ngày kết thúc cấp mã phải sau ngày bắt đầu.');
+      if (days < 1 || days > 365) return alert('Hạn dùng của mã (kể từ ngày cấp cho khách) từ 1 đến 365 ngày.');
       const phoneLock = ['no', 'optional', 'required'].includes(g('p-phone')) ? g('p-phone') : 'no';
-      const obj = { name, mode, value, maxDiscount, minOrder, days, issueCap, from, to, phoneLock, allowLine: ck('p-line'), allowOther: ck('p-other'), onePerRecipient: ck('p-one'), needRecipient: ck('p-need'), codePrefix: vNorm(g('p-prefix')).slice(0, 4), terms: g('p-terms').trim().replace(/[<>]/g, '').slice(0, 200) };
+      const obj = { name, mode, value, maxDiscount, minOrder, days, issueCap, from: 0, to: 0, phoneLock, allowLine: ck('p-line'), allowOther: ck('p-other'), onePerRecipient: ck('p-one'), needRecipient: ck('p-need'), codePrefix: vNorm(g('p-prefix')).slice(0, 4), terms: g('p-terms').trim().replace(/[<>]/g, '').slice(0, 300) };
       const btn = document.getElementById('p-save-btn'); btn.disabled = true;
       try {
         const id = _vEditId || db.ref('voucherPrograms').push().key;
@@ -7251,11 +7338,8 @@ function prepareBillHTML(orderData, branchNameOverride) {
       let claimed = false, counted = false, code = '', pr = null, idxRef = null, exp = null, note = '', cname = '', cphone = '';
       try {
         pr = (await db.ref('voucherPrograms/' + progId).once('value')).val();   // đọc quy định mới nhất, không dùng bản cache
-        const now = Date.now();
         if (!pr) throw new Error('Không tìm thấy chương trình.');
         if (pr.active === false) throw new Error('Chương trình đang tạm dừng cấp mã.');
-        if (pr.from && now < pr.from) throw new Error('Chương trình chưa tới ngày bắt đầu cấp mã.');
-        if (pr.to && now > pr.to) throw new Error('Chương trình đã kết thúc cấp mã.');
         cname = g('v-cname').trim().replace(/[<>]/g, '').slice(0, 80);
         cphone = vPhone(g('v-cphone'));
         if (cphone && !/^0\d{9,10}$/.test(cphone)) throw new Error('SĐT khách không hợp lệ (10–11 số, bắt đầu bằng 0).');
