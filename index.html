@@ -913,9 +913,25 @@ main { min-height: 0; }
         <h3 style="color:#6a1b9a; font-size:14px; margin:0;">🎟️ Voucher giảm giá (mỗi mã dùng 1 lần)</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeVoucherModal()">✕ Đóng</button>
       </div>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
         <button id="v-tabbtn-issue" onclick="vTab('issue')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">🎟️ Cấp mã</button>
         <button id="v-tabbtn-prog" onclick="vTab('prog')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">📋 Chương trình &amp; quy định</button>
+        <button id="v-tabbtn-hist" onclick="vTab('hist')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">📜 Lịch sử chương trình</button>
+      </div>
+
+      <div id="v-edit-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.55); z-index:10050; align-items:center; justify-content:center; padding:10px; box-sizing:border-box;">
+        <div class="vf-card" style="max-width:520px; width:100%; margin:0; max-height:92vh; overflow:auto; background:#fff;">
+          <div class="vf-title">✏️ Sửa thông tin mã <span id="v-e-title" style="font-family:monospace; letter-spacing:1px;"></span></div>
+          <div class="vf-hint">Chỉ sửa được mã CHƯA DÙNG. Giá trị giảm và điều kiện giữ nguyên; muốn đổi mã thì dùng nút 🔄 Đổi mã.</div>
+          <div class="vf-grid">
+            <div class="vf-f"><label>Tên khách</label><input type="text" id="v-e-cname" maxlength="80" autocomplete="off"></div>
+            <div class="vf-f"><label>SĐT khách</label><input type="text" id="v-e-cphone" maxlength="15" autocomplete="off" inputmode="tel"></div>
+            <div class="vf-f vf-wide"><label>Người nhận / link bài đăng</label><input type="text" id="v-e-note" maxlength="150" autocomplete="off"></div>
+            <div class="vf-f"><label>Hạn dùng đến hết ngày</label><input type="date" id="v-e-exp"><small>Có thể gia hạn hoặc rút ngắn.</small></div>
+            <div class="vf-f" style="align-self:end;"><label class="vf-chk" style="margin:0;"><input type="checkbox" id="v-e-lock"><span><b>Khóa theo SĐT khách</b></span></label></div>
+          </div>
+          <div class="vf-btnrow" style="margin-top:12px;"><button class="btn-save" id="v-e-save" style="background:#6a1b9a;" onclick="saveVoucherInfo()">💾 LƯU</button><button class="btn-cancel" onclick="document.getElementById('v-edit-modal').style.display='none'">Hủy</button></div>
+        </div>
       </div>
 
       <div id="v-tab-issue">
@@ -942,6 +958,29 @@ main { min-height: 0; }
         <button class="btn-export" onclick="exportVouchers()">📥 Xuất Excel (.xlsx)</button>
       </div>
       <div id="v-list" style="overflow-x:auto;"></div>
+      </div>
+
+      <div id="v-tab-hist" style="display:none;">
+        <div class="vf-card">
+          <div class="vf-title">📜 Lịch sử chương trình voucher</div>
+          <div class="vf-hint">Tất cả chương trình đã tạo (kể cả tạm dừng / đã xóa) kèm số mã đã cấp, đã dùng và tổng tiền đã giảm. Bấm 🕘 để xem nhật ký thay đổi của từng chương trình.</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <select id="h-filter" onchange="renderHistList()" style="padding:8px; font-size:13px; width:auto;"><option value="all">Tất cả</option><option value="active">Đang cấp mã</option><option value="paused">Tạm dừng</option><option value="deleted">Đã xóa</option></select>
+            <input type="text" id="h-search" oninput="renderHistList()" placeholder="Tìm tên chương trình..." style="flex:1; min-width:140px; padding:8px; font-size:13px;">
+            <button class="btn-export" onclick="exportProgramHistory()">📥 Xuất Excel chương trình</button>
+          </div>
+          <div id="v-hist-list" style="overflow-x:auto;"></div>
+        </div>
+        <div class="vf-card">
+          <div class="vf-title">🕘 Nhật ký thay đổi</div>
+          <div class="vf-hint">Ghi lại ai làm gì, lúc nào: tạo / sửa / tạm dừng / xóa chương trình, cấp / sửa / đổi / xóa mã và mỗi lần khách dùng mã.</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <select id="h-log-prog" onchange="renderLogList()" style="padding:8px; font-size:13px; max-width:260px; width:auto;"></select>
+            <input type="text" id="h-log-search" oninput="renderLogList()" placeholder="Tìm người, mã, nội dung..." style="flex:1; min-width:140px; padding:8px; font-size:13px;">
+            <button class="btn-export" onclick="exportVoucherLog()">📥 Xuất Excel nhật ký</button>
+          </div>
+          <div id="v-log-list" style="overflow-x:auto;"></div>
+        </div>
       </div>
 
       <div id="v-tab-prog" style="display:none;">
@@ -1269,6 +1308,7 @@ main { min-height: 0; }
       </div>
       
       <div id="rep-pay-break" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;"></div>
+      <div id="rep-voucher-box" style="display:none; background:#f6eefa; border:1px solid #d9c2e8; border-radius:6px; padding:7px 10px; margin-bottom:10px; font-size:12px; line-height:1.55; color:#4a148c;"></div>
 
       <div class="report-grid">
         <div class="report-card">
@@ -3271,7 +3311,7 @@ main { min-height: 0; }
       const fixed = _da ? (parseFloat((document.getElementById('discount-fixed') || {}).value) || 0) : 0;
       const meetsMin = p => itemsAfterLine >= (Number(p.minOrder) || 0);
 
-      let voucherUsed = '', stackVoucher = null;
+      let voucherUsed = '', stackVoucher = null, voucherAmt = 0;
       if (APPLIED_VOUCHER && can('discountPromo')) {
         const av = APPLIED_VOUCHER, avVal = Number(av.value) || 0, otherSel = (document.getElementById('promo-select') || {}).value || '';
         if (lineDiscountTotal > 0 && !av.allowLine) warning = `⚠️ Voucher ${vFmt(av.code)} không áp dụng chung với món đang giảm theo chương trình khác. Bỏ món đó khỏi giỏ hoặc bỏ mã.`;
@@ -3281,6 +3321,7 @@ main { min-height: 0; }
         else {
           billDiscount = av.mode === 'percent' ? Math.round(itemsAfterLine * Math.min(avVal, 100) / 100) : Math.min(avVal, itemsAfterLine);
           if (av.maxDiscount > 0) billDiscount = Math.min(billDiscount, av.maxDiscount);
+          voucherAmt = billDiscount;
           billLabel = 'Voucher ' + vFmt(av.code) + (av.mode === 'percent' ? ' (' + avVal + '%)' : '');
           voucherUsed = av.code;
         }
@@ -3326,14 +3367,14 @@ main { min-height: 0; }
         const base = Math.max(0, itemsAfterLine - billDiscount), sv = Number(stackVoucher.value) || 0;
         let amt = stackVoucher.mode === 'percent' ? Math.round(base * Math.min(sv, 100) / 100) : Math.min(sv, base);
         if (stackVoucher.maxDiscount > 0) amt = Math.min(amt, stackVoucher.maxDiscount);
-        if (amt > 0) { billDiscount += amt; billLabel = (billLabel ? billLabel + ' + ' : '') + 'Voucher ' + vFmt(stackVoucher.code) + (stackVoucher.mode === 'percent' ? ' (' + sv + '%)' : ''); voucherUsed = stackVoucher.code; }
+        if (amt > 0) { billDiscount += amt; voucherAmt = amt; billLabel = (billLabel ? billLabel + ' + ' : '') + 'Voucher ' + vFmt(stackVoucher.code) + (stackVoucher.mode === 'percent' ? ' (' + sv + '%)' : ''); voucherUsed = stackVoucher.code; }
       }
       billDiscount = Math.min(billDiscount, itemsAfterLine);
 
       const shipFee = parseFloat((document.getElementById('ship-fee') || {}).value) || 0;
       const rawTotal = itemsAfterLine - billDiscount + shipFee;
       return {
-        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, warning, voucher: voucherUsed,
+        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, warning, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
         discountTotal: lineDiscountTotal + billDiscount, shipFee, rawTotal, total: roundMoney(rawTotal)
       };
     }
@@ -4282,6 +4323,14 @@ function setHistoryFilterRange(rangeType) {
       if (lb) lb.innerText = selectedPay === 'ALL' ? 'Tổng Doanh Thu (cả 3 loại)' : 'Doanh Thu — ' + PAY_TYPE_LABEL[selectedPay];
     }
 
+    function orderVoucherDisc(o) { return o && o.voucherCode ? (o.voucherDiscount != null ? Number(o.voucherDiscount) || 0 : Number(o.billDiscount) || 0) : 0; }
+    function renderReportVoucher(a) {
+      const box = document.getElementById('rep-voucher-box'); if (!box) return;
+      if (!a || !a.n) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = '';
+      box.innerHTML = '<b>🎟️ Voucher:</b> ' + a.n + ' đơn dùng mã · tổng giảm <b>−' + fmtMoney(a.sum) + 'đ</b> <small>(doanh thu và thuế ở trên đã tính SAU khi trừ voucher)</small>'
+        + Object.keys(a.byProg).map(k => '<div style="display:flex;justify-content:space-between;gap:8px;"><span>• ' + escHtmlOnline(k) + '</span><span>' + a.byProg[k].n + ' đơn · −' + fmtMoney(a.byProg[k].sum) + 'đ</span></div>').join('');
+    }
     function loadReportData() {
       const selectedBranch = document.getElementById('rep-branch-filter').value;
       document.getElementById('report-branch-title').innerText = selectedBranch;
@@ -4308,6 +4357,7 @@ function setHistoryFilterRange(rangeType) {
         const selectedItem = document.getElementById('rep-item-filter').value;
         const selectedPay = (document.getElementById('rep-pay-filter') || {}).value || 'ALL';
         const payBreak = { cash: { n: 0, rev: 0, vat: 0, pit: 0 }, bank: { n: 0, rev: 0, vat: 0, pit: 0 }, app: { n: 0, rev: 0, vat: 0, pit: 0 } };
+        const vAgg = { n: 0, sum: 0, byProg: {} };
 
         const fromTimestamp = fromVal ? new Date(fromVal + "T00:00:00").getTime() : 0;
         const toTimestamp = toVal ? new Date(toVal + "T23:59:59").getTime() : Infinity;
@@ -4362,7 +4412,10 @@ function setHistoryFilterRange(rangeType) {
               totalRevenue += (Number(order.total) || 0) - orderShipOut(order);
               totalVat += Number(order.vat) || 0;
               totalPit += Number(order.pit) || 0;
+              const vDisc = orderVoucherDisc(order);
+              if (order.voucherCode) { vAgg.n++; vAgg.sum += vDisc; const pk = order.voucherProgram || 'Không rõ chương trình'; const pa = vAgg.byProg[pk] || (vAgg.byProg[pk] = { n: 0, sum: 0 }); pa.n++; pa.sum += vDisc; }
               countedOrders.push({
+                voucher: order.voucherCode || '', voucherDisc: vDisc,
                 branch: order.branch || selectedBranch,
                 invoice: order.invoice_code || '',
                 seq: order.order_number || '',
@@ -4402,8 +4455,9 @@ function setHistoryFilterRange(rangeType) {
           revenue: totalRevenue, vat: totalVat, pit: totalPit,
           items: sortedItems,
           payFilter: selectedPay, payBreak,
-          orders: countedOrders
+          orders: countedOrders, voucher: vAgg
         };
+        renderReportVoucher(vAgg);
 
         const sumQty = sortedItems.reduce((a, i) => a + i.qty, 0);
         const sumAmt = sortedItems.reduce((a, i) => a + i.total, 0);
@@ -4485,6 +4539,11 @@ function setHistoryFilterRange(rangeType) {
       lines.push(csvRow(['Thuế GTGT (đ)', d.vat]));
       lines.push(csvRow(['Thuế TNCN (đ)', d.pit]));
       lines.push(csvRow(['Tổng thuế khấu trừ (đ)', d.vat + d.pit]));
+      if (d.voucher && d.voucher.n) {
+        lines.push(csvRow(['Voucher: số đơn dùng mã', d.voucher.n]));
+        lines.push(csvRow(['Voucher: tổng tiền đã giảm (đ) - đã trừ khỏi doanh thu', d.voucher.sum]));
+        Object.keys(d.voucher.byProg).forEach(k => lines.push(csvRow(['   ' + k, d.voucher.byProg[k].n + ' đơn', d.voucher.byProg[k].sum])));
+      }
       lines.push('');
 
       const pbk = d.payBreak || { cash: {}, bank: {}, app: {} }, sumK = f => ['cash', 'bank', 'app'].reduce((a, k) => a + (Number(pbk[k][f]) || 0), 0);
@@ -4500,12 +4559,12 @@ function setHistoryFilterRange(rangeType) {
       lines.push('');
 
       lines.push(csvRow(['CHI TIẾT ĐƠN HÀNG']));
-      lines.push(csvRow(['Chi nhánh', 'Mã HĐ', 'STT', 'Thời gian', 'Khách hàng', 'SĐT', 'Thanh toán', 'Món', 'Tổng tiền (đ)', 'Thuế GTGT (đ)', 'Thuế TNCN (đ)', 'Loại TT']));
+      lines.push(csvRow(['Chi nhánh', 'Mã HĐ', 'STT', 'Thời gian', 'Khách hàng', 'SĐT', 'Thanh toán', 'Món', 'Tổng tiền (đ)', 'Thuế GTGT (đ)', 'Thuế TNCN (đ)', 'Loại TT', 'Voucher', 'Giảm voucher (đ)']));
       d.orders.forEach(o => {
         // SĐT dạng ="..." để Excel giữ số 0 đầu
         const phoneCell = o.phone ? `="${String(o.phone).replace(/[^\d+]/g, '')}"` : '';
         lines.push([o.branch, o.invoice, o.seq, o.time, o.name].map(csvCell).join(',') + ',' + phoneCell + ',' +
-          [o.pay, o.items, o.total, o.vat, o.pit, PAY_TYPE_NAME[o.payType] || ''].map(csvCell).join(','));
+          [o.pay, o.items, o.total, o.vat, o.pit, PAY_TYPE_NAME[o.payType] || '', o.voucher ? vFmt(o.voucher) : '', o.voucherDisc || 0].map(csvCell).join(','));
       });
 
       const csv = '\uFEFF' + lines.join('\r\n');
@@ -6858,7 +6917,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (ONLINE_PAID_CART) orderData.paidOnline = true;   // đơn khách đã chuyển khoản qua app
       if (ONLINE_DELIVERY) orderData.deliveryType = ONLINE_DELIVERY;   // lưu cách nhận hàng vào lịch sử
       if (ONLINE_ORDER_ID) orderData.onlineOrderId = ONLINE_ORDER_ID;
-      if (T.voucher) orderData.voucherCode = T.voucher;
+      if (T.voucher) { orderData.voucherCode = T.voucher; orderData.voucherDiscount = T.voucherDiscount || 0; orderData.voucherProgramId = (APPLIED_VOUCHER && APPLIED_VOUCHER.programId) || ''; orderData.voucherProgram = (APPLIED_VOUCHER && APPLIED_VOUCHER.name) || ''; }
       if (T.billLabel && T.billLabel.indexOf('Giảm tay') === 0) {   // mọi lần giảm tay đều để lại dấu vết
         orderData.manualDiscountBy = CURRENT_USER_NAME || '';
         auditEvent('giảm giá tay', [nextData.invoice_code + ': ' + T.billLabel + ' −' + fmtMoney(T.billDiscount) + 'đ']);
@@ -6880,7 +6939,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
           alert('⚠️ Không lưu được đơn: ' + (e && e.message ? e.message : e) + (_vRedeemed ? '\nVoucher đã được trả lại, chưa bị tính là đã dùng.' : ''));
           return;
         }
-        if (_vRedeemed) auditEvent('dùng voucher', [vFmt(_vRedeemed) + ' · HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.billDiscount) + 'đ']);
+        if (_vRedeemed) { auditEvent('dùng voucher', [vFmt(_vRedeemed) + ' · HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ']); vLog('dùng mã', { programId: orderData.voucherProgramId, name: orderData.voucherProgram }, 'HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ · tổng thu ' + fmtMoney(T.total) + 'đ · ' + (CURRENT_BRANCH || ''), { code: _vRedeemed }); }
 
         if (phone) {
           const custRef = db.ref('customers/' + phone);
@@ -6945,7 +7004,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (ph && vPhone((document.getElementById('cust-phone') || {}).value) !== ph) return 'Mã này chỉ dành cho khách có SĐT ***' + ph.slice(-3) + '. Hãy nhập đúng SĐT khách rồi áp dụng lại.';
       return '';
     }
-    const vApplied = v => ({ code: v.code, name: v.name || '', mode: v.mode === 'percent' ? 'percent' : 'fixed', value: Number(v.value) || 0, minOrder: Number(v.minOrder) || 0, maxDiscount: Number(v.maxDiscount) || 0, allowLine: !!v.allowLine, allowOther: !!v.allowOther });
+    const vApplied = v => ({ code: v.code, name: v.name || '', mode: v.mode === 'percent' ? 'percent' : 'fixed', value: Number(v.value) || 0, minOrder: Number(v.minOrder) || 0, maxDiscount: Number(v.maxDiscount) || 0, allowLine: !!v.allowLine, allowOther: !!v.allowOther, programId: v.programId || '' });
     function vMsg(t, ok) { const e = document.getElementById('voucher-status'); if (e) { e.style.color = ok ? '#1b6e4a' : '#c62828'; e.innerHTML = t; } }
     function clearVoucher(silent) {
       APPLIED_VOUCHER = null;
@@ -6995,7 +7054,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
           if (cur.expiresAt && Date.now() > cur.expiresAt) return;
           if ((Number(cur.minOrder) || 0) > T.itemsAfterLine || (T.lineDiscountTotal > 0 && !cur.allowLine)) return;
           const ph = vPhone(cur.phone); if (ph && ph !== vPhone(custPhone)) return;
-          cur.used = true; cur.usedAt = Date.now(); cur.usedBy = who; cur.usedBranch = CURRENT_BRANCH; cur.usedInvoice = invoice; cur.usedDiscount = T.billDiscount; cur.usedTotal = T.total; cur.usedCustName = custNameNow; cur.usedCustPhone = custPhoneNow; cur.usedUid = (auth && auth.currentUser) ? auth.currentUser.uid : '';
+          cur.used = true; cur.usedAt = Date.now(); cur.usedBy = who; cur.usedBranch = CURRENT_BRANCH; cur.usedInvoice = invoice; cur.usedDiscount = T.voucherDiscount != null ? T.voucherDiscount : T.billDiscount; cur.usedTotal = T.total; cur.usedCustName = custNameNow; cur.usedCustPhone = custPhoneNow; cur.usedUid = (auth && auth.currentUser) ? auth.currentUser.uid : '';
           return cur;
         });
         const v = res.snapshot.val();
@@ -7032,6 +7091,13 @@ function prepareBillHTML(orderData, branchNameOverride) {
 "voucherRecipients": {
   ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')",
   ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')"
+},
+"voucherLog": {
+  ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).val() === 'manager')",
+  "$id": {
+    ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || root.child('staff').child(auth.uid).exists()) && !data.exists() && newData.exists()",
+    ".validate": "newData.hasChildren(['at','by','action']) && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('action').isString() && newData.child('action').val().length <= 60 && (!newData.child('detail').exists() || (newData.child('detail').isString() && newData.child('detail').val().length <= 1500))"
+  }
 }`;
     function copyVRules() { try { navigator.clipboard.writeText(V_RULES_TEXT).then(() => posToast('📋 Đã chép quy tắc Firebase')); } catch (e) { prompt('Chép quy tắc:', V_RULES_TEXT); } }
     function vPermHelp(path, e) {
@@ -7086,6 +7152,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
         + list.map(v => { const st = vStatus(v), s = ST[st], cp = vCustPhone(v), c = vNorm(v.code);
           const btnCopy = '<button class="btn-action btn-reprint" title="Chép mã" onclick="copyText(\'' + c + '\')">📋</button> ',
             btnRegen = '<button class="btn-action btn-edit" title="Đổi sang mã mới (mã cũ bị hủy)" onclick="regenerateVoucher(\'' + c + '\')">🔄 Đổi mã</button> ',
+            btnEdit = '<button class="btn-action btn-edit" title="Sửa thông tin khách / hạn dùng" onclick="editVoucherInfo(\'' + c + '\')">✏️ Sửa</button> ',
             btnDel = '<button class="btn-action btn-del" title="Xóa mã" onclick="deleteVoucher(\'' + c + '\')">🗑 Xóa</button>';
           return '<tr><td><b style="letter-spacing:1px;">' + vFmt(v.code) + '</b>' + (v.reissuedFrom ? '<br><small style="color:#6a1b9a;">đổi từ ' + vFmt(v.reissuedFrom) + '</small>' : '') + '</td><td>' + E(v.name) + '</td>'
             + '<td>' + (v.mode === 'percent' ? E(v.value) + '%' : fmtMoney(v.value) + 'đ') + '</td><td>' + fmtMoney(v.minOrder) + 'đ</td>'
@@ -7096,7 +7163,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
             + '<td style="color:' + s[1] + ';font-weight:bold;">' + s[0]
             + (st === 'used' ? '<br><small style="color:#333;font-weight:normal;">' + shTime(v.usedAt) + ' · ' + E(v.usedBy || '') + '<br>HD ' + E(v.usedInvoice || '') + ' (giảm ' + fmtMoney(v.usedDiscount) + 'đ)' + (v.usedCustName || v.usedCustPhone ? '<br>Khách: ' + E(v.usedCustName || '') + ' ' + E(v.usedCustPhone || '') : '') + '</small>' : '')
             + (st === 'void' ? '<br><small style="color:#333;font-weight:normal;">' + (v.voidAt ? shTime(v.voidAt) : '') + ' · ' + E(v.voidBy || '') + (v.replacedWith && v.replacedWith !== 'pending' ? '<br>→ mã mới ' + vFmt(v.replacedWith) : '') + '</small>' : '') + '</td>'
-            + '<td style="white-space:nowrap;">' + (st === 'unused' ? btnCopy + btnRegen + btnDel : st === 'expired' ? btnDel : '') + '</td></tr>'; }).join('')
+            + '<td style="white-space:nowrap;">' + (st === 'unused' ? btnCopy + btnEdit + btnRegen + btnDel : st === 'expired' ? btnDel : '') + '</td></tr>'; }).join('')
         + '</tbody></table>';
     }
     function vShowMade(code, title) {
@@ -7128,6 +7195,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
           } catch (e) { console.warn('trả suất cấp', e); }
         }
         auditEvent('xóa voucher', [vFmt(code) + ' · ' + (r.name || '') + ' · ' + (r.custName || r.note || '')]);
+        vLog('xóa mã', r, vFmt(code) + ' · ' + (r.custName || '') + ' ' + (vCustPhone(r) || '') + ' · ' + (r.note || ''), { code });
         posToast('🗑 Đã xóa mã ' + vFmt(code));
       } catch (e) { alert('❌ ' + (e && e.message ? e.message : e)); }
       _vBusy = false; loadVouchers(); loadVoucherPrograms();
@@ -7165,6 +7233,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
         await db.ref('vouchers/' + code + '/replacedWith').set(newCode);
         if (old.programId && old.note) { try { await db.ref('voucherRecipients/' + vRecipientKey(old.programId, old.note)).transaction(cur => { if (cur === null) return cur; if (cur.code === code) { cur.code = newCode; return cur; } return; }); } catch (e) {} }
         auditEvent('đổi mã voucher', [vFmt(code) + ' → ' + vFmt(newCode) + ' · ' + (old.custName || old.note || '')]);
+        vLog('đổi mã', old, vFmt(code) + ' → ' + vFmt(newCode) + ' · ' + (old.custName || '') + ' ' + (vCustPhone(old) || ''), { code: newCode });
         vShowMade(newCode, '✅ Đã đổi mã ' + vFmt(code) + ' → mã mới (hạn đến ' + new Date(old.expiresAt).toLocaleDateString('vi-VN') + '):');
         posToast('🔄 Đã đổi sang mã ' + vFmt(newCode));
       } catch (e) {
@@ -7173,6 +7242,217 @@ function prepareBillHTML(orderData, branchNameOverride) {
       }
       _vBusy = false; loadVouchers();
     }
+    // =================== NHẬT KÝ + LỊCH SỬ CHƯƠNG TRÌNH ===================
+    let _vAll = [], _vLog = [];
+    const V_FIELDS = [['name', 'Tên'], ['mode', 'Loại giảm'], ['value', 'Giá trị giảm'], ['maxDiscount', 'Giảm tối đa'], ['minOrder', 'Đơn tối thiểu'], ['days', 'Hạn dùng (ngày)'], ['issueCap', 'Tối đa số mã'], ['phoneLock', 'Khóa SĐT'],
+      ['allowLine', 'Dùng chung món giảm giá'], ['allowOther', 'Cộng dồn KM khác'], ['onePerRecipient', 'Mỗi người 1 mã'], ['needRecipient', 'Bắt buộc người nhận'], ['codePrefix', 'Ký hiệu mã'], ['terms', 'Nhắc nhân viên']];
+    function vFieldNorm(k, v) {
+      if (k === 'onePerRecipient' || k === 'needRecipient') return v !== false;
+      if (k === 'allowLine' || k === 'allowOther') return !!v;
+      if (k === 'value' || k === 'maxDiscount' || k === 'minOrder' || k === 'days' || k === 'issueCap') return Number(v) || 0;
+      if (k === 'phoneLock') return v || 'no';
+      if (k === 'mode') return v === 'percent' ? 'percent' : 'fixed';
+      return v == null ? '' : String(v);
+    }
+    function vFieldShow(k, v) {
+      if (v === true) return 'Có'; if (v === false) return 'Không'; if (v === '' || v == null) return '(trống)';
+      if (k === 'mode') return v === 'percent' ? 'theo %' : 'số tiền';
+      if (k === 'phoneLock') return { no: 'Không khóa', optional: 'Tùy chọn', required: 'Bắt buộc' }[v] || v;
+      if (typeof v === 'number') return fmtMoney(v);
+      return String(v);
+    }
+    function vProgDiff(a, b) {
+      const out = []; V_FIELDS.forEach(([k, lb]) => { const x = vFieldNorm(k, a ? a[k] : undefined), y = vFieldNorm(k, b[k]); if (x !== y) out.push(lb + ': ' + vFieldShow(k, x) + ' → ' + vFieldShow(k, y)); });
+      return out.join(' · ');
+    }
+    async function vLog(action, p, detail, extra) {
+      try {
+        if (!db) return;
+        await db.ref('voucherLog').push({ at: Date.now(), by: CURRENT_USER_NAME || '', byPhone: CURRENT_USER_PHONE || '', branch: CURRENT_BRANCH || '', action: String(action).slice(0, 60),
+          programId: (p && (p.id || p.programId)) || '', programName: (p && p.name) || '', code: (extra && extra.code) || '', detail: String(detail || '').slice(0, 1200) });
+      } catch (e) { console.warn('voucherLog', e); }
+    }
+    async function vFetchAll() {
+      try { const s = await db.ref('vouchers').once('value'); const a = []; s.forEach(c => { const v = c.val(); if (v && v.code) a.push(v); }); return a; }
+      catch (e) { return _vCache.slice(); }
+    }
+    async function loadVoucherHistory() {
+      const hl = document.getElementById('v-hist-list'); if (!db) { hl.innerHTML = '<p>Chưa kết nối Firebase.</p>'; return; }
+      hl.innerHTML = '<p>⏳ Đang tải...</p>';
+      await loadVoucherPrograms();
+      _vAll = await vFetchAll();
+      window._vLogErr = null;
+      try { const s = await db.ref('voucherLog').limitToLast(600).once('value'); _vLog = []; s.forEach(c => { const v = c.val(); if (v) { v.id = c.key; _vLog.push(v); } }); _vLog.sort((a, b) => (b.at || 0) - (a.at || 0)); }
+      catch (e) { _vLog = []; window._vLogErr = e; }
+      const sel = document.getElementById('h-log-prog'), cur = sel.value;
+      sel.innerHTML = '<option value="">Tất cả chương trình</option>' + _vPrograms.map(p => '<option value="' + escHtmlOnline(p.id) + '">' + escHtmlOnline(p.name) + (p.deleted ? ' (đã xóa)' : '') + '</option>').join('');
+      if (cur) sel.value = cur;
+      renderHistList(); renderLogList();
+    }
+    function vProgState(p) { return p.deleted ? ['Đã xóa', '#777', 'deleted'] : p.active === false ? ['Tạm dừng', '#e65100', 'paused'] : ['Đang cấp mã', '#1b6e4a', 'active']; }
+    function vProgStats(list) {
+      const m = {}; list.forEach(v => { const k = v.programId || '_none', o = m[k] || (m[k] = { n: 0, unused: 0, used: 0, expired: 0, void: 0, disc: 0, rev: 0 }); o.n++; const st = vStatus(v); o[st]++; if (st === 'used') { o.disc += Number(v.usedDiscount) || 0; o.rev += Number(v.usedTotal) || 0; } });
+      return m;
+    }
+    function vHistFiltered() {
+      const f = (document.getElementById('h-filter') || {}).value || 'all', q = String((document.getElementById('h-search') || {}).value || '').trim().toLowerCase();
+      return _vPrograms.filter(p => (f === 'all' || vProgState(p)[2] === f) && (!q || String(p.name || '').toLowerCase().includes(q) || String(p.createdBy || '').toLowerCase().includes(q)));
+    }
+    function renderHistList() {
+      const box = document.getElementById('v-hist-list'); if (!box) return;
+      if (window._vProgErr) { box.innerHTML = '<p style="padding:8px;color:#c62828;">Không tải được chương trình. Xem hướng dẫn ở tab "Chương trình &amp; quy định".</p>'; return; }
+      const list = vHistFiltered(), st = vProgStats(_vAll);
+      if (!list.length) { box.innerHTML = '<p style="padding:8px;">Chưa có chương trình nào.</p>'; return; }
+      const E = escHtmlOnline; let tD = 0, tR = 0, tN = 0, tU = 0;
+      const rows = list.map(p => {
+        const s = st[p.id] || { n: 0, unused: 0, used: 0, expired: 0, void: 0, disc: 0, rev: 0 }, ps = vProgState(p), i = '\'' + p.id + '\''; tD += s.disc; tR += s.rev; tN += s.n; tU += s.used;
+        const acts = p.deleted
+          ? '<button class="btn-action btn-reprint" onclick="restoreVoucherProgram(' + i + ')">↩ Khôi phục</button> '
+          : '<button class="btn-action btn-edit" onclick="histEditProgram(' + i + ')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleVoucherProgram(' + i + ')">' + (p.active === false ? '▶ Mở cấp' : '⏸ Tạm dừng') + '</button> <button class="btn-action btn-reprint" onclick="duplicateVoucherProgram(' + i + ')">📄 Nhân bản</button> <button class="btn-action btn-del" onclick="deleteVoucherProgram(' + i + ')">🗑 Xóa</button> ';
+        return '<tr><td><b>' + E(p.name) + '</b><br><small>Tạo ' + shTime(p.createdAt) + ' · ' + E(p.createdBy || '') + '</small>'
+          + (p.updatedAt ? '<br><small>Sửa ' + shTime(p.updatedAt) + ' · ' + E(p.updatedBy || '') + '</small>' : '') + (p.deleted ? '<br><small>Xóa ' + shTime(p.deletedAt) + ' · ' + E(p.deletedBy || '') + '</small>' : '') + '</td>'
+          + '<td style="text-align:left;font-size:11px;">' + vRuleText(p) + '</td>'
+          + '<td style="text-align:left;font-size:12px;white-space:nowrap;">Đã cấp <b>' + s.n + '</b><br><span style="color:#1b6e4a;">Chưa dùng ' + s.unused + '</span> · <span style="color:#c62828;">Đã dùng ' + s.used + '</span><br><span style="color:#e65100;">Hết hạn ' + s.expired + '</span> · <span style="color:#777;">Đã xóa ' + s.void + '</span></td>'
+          + '<td style="text-align:right;"><b>' + fmtMoney(s.disc) + 'đ</b><br><small>đơn thu ' + fmtMoney(s.rev) + 'đ</small></td>'
+          + '<td style="font-weight:bold;color:' + ps[1] + ';">' + ps[0] + '</td>'
+          + '<td style="white-space:nowrap;">' + acts + '<button class="btn-action btn-reprint" title="Xem nhật ký" onclick="viewProgramLog(' + i + ')">🕘</button></td></tr>';
+      });
+      const none = st._none ? '<tr><td colspan="2"><i>Mã không thuộc chương trình nào (cấp từ phiên bản cũ)</i></td><td style="text-align:left;font-size:12px;">Đã cấp <b>' + st._none.n + '</b> · đã dùng ' + st._none.used + '</td><td style="text-align:right;"><b>' + fmtMoney(st._none.disc) + 'đ</b></td><td colspan="2"></td></tr>' : '';
+      box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Quy định</th><th>Số mã</th><th>Tiền đã giảm</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + rows.join('') + none
+        + '</tbody><tfoot><tr style="font-weight:bold;background:#f6eefa;"><td colspan="2">TỔNG ' + list.length + ' chương trình</td><td style="text-align:left;">' + tN + ' mã · đã dùng ' + tU + '</td><td style="text-align:right;">' + fmtMoney(tD) + 'đ<br><small>đơn thu ' + fmtMoney(tR) + 'đ</small></td><td colspan="2"></td></tr></tfoot></table>';
+    }
+    function renderLogList() {
+      const box = document.getElementById('v-log-list'); if (!box) return;
+      if (window._vLogErr) { box.innerHTML = vPermHelp('voucherLog', window._vLogErr); return; }
+      const pid = (document.getElementById('h-log-prog') || {}).value || '', q = String((document.getElementById('h-log-search') || {}).value || '').trim().toLowerCase();
+      const list = _vLog.filter(l => (!pid || l.programId === pid) && (!q || [l.by, l.byPhone, l.action, l.programName, l.code, vFmt(l.code || ''), l.detail, l.branch].join(' ').toLowerCase().includes(q)));
+      if (!list.length) { box.innerHTML = '<p style="padding:8px;">Chưa có nhật ký nào.</p>'; return; }
+      const E = escHtmlOnline;
+      box.innerHTML = '<div style="font-size:11px;color:#555;margin-bottom:4px;">Hiện ' + Math.min(list.length, 300) + ' / ' + list.length + ' dòng gần nhất (xuất Excel để lấy đủ).</div><table class="data-table"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Chương trình</th><th>Chi tiết</th></tr></thead><tbody>'
+        + list.slice(0, 300).map(l => '<tr><td style="white-space:nowrap;">' + shTime(l.at) + '</td><td>' + E(l.by || '') + (l.branch ? '<br><small>' + E(l.branch) + '</small>' : '') + '</td><td style="font-weight:bold;">' + E(l.action || '') + '</td><td>' + E(l.programName || '') + '</td><td style="text-align:left;font-size:12px;word-break:break-word;">' + (l.code ? '<b>' + vFmt(l.code) + '</b> · ' : '') + E(l.detail || '') + '</td></tr>').join('') + '</tbody></table>';
+    }
+    function viewProgramLog(id) { const s = document.getElementById('h-log-prog'); if (s) s.value = id; renderLogList(); const b = document.getElementById('v-log-list'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function histEditProgram(id) { vTab('prog'); editVoucherProgram(id); }
+    function duplicateVoucherProgram(id) {
+      const p = _vPrograms.find(x => x.id === id); if (!p) return;
+      vTab('prog'); editVoucherProgram(id); _vEditId = '';
+      document.getElementById('p-name').value = (p.name + ' (bản sao)').slice(0, 80);
+      document.getElementById('p-form-title').textContent = '📄 Tạo chương trình mới từ bản sao của: ' + p.name;
+      document.getElementById('p-cancel-btn').style.display = '';
+    }
+    async function deleteVoucherProgram(id) {
+      if (!can('voucherManage')) return alert('⚠️ Chỉ BOD hoặc người được BOD cấp quyền mới xóa được chương trình.');
+      const p = _vPrograms.find(x => x.id === id); if (!p || !db || _vBusy) return;
+      if (!confirm('Xóa chương trình "' + p.name + '"?\n\n• Ngừng cấp mã mới.\n• Chương trình vẫn nằm trong tab Lịch sử (trạng thái "Đã xóa") và khôi phục lại được.\n• Số liệu mã đã cấp / đã dùng vẫn được giữ cho báo cáo.')) return;
+      _vBusy = true;
+      try {
+        const all = await vFetchAll(), unused = all.filter(v => v.programId === id && vStatus(v) === 'unused');
+        let voidIt = false;
+        if (unused.length) voidIt = confirm('Còn ' + unused.length + ' mã CHƯA DÙNG của chương trình này.\n\nOK = HỦY LUÔN các mã này (khách không dùng được nữa)\nCancel = GIỮ lại, khách vẫn dùng được đến hết hạn.');
+        await db.ref('voucherPrograms/' + id).update({ deleted: true, active: false, deletedAt: Date.now(), deletedBy: CURRENT_USER_NAME || '' });
+        let n = 0;
+        if (voidIt) for (const v of unused) {
+          try {
+            const r = await db.ref('vouchers/' + v.code).transaction(cur => { if (cur === null) return cur; if (cur.used || cur.void) return; cur.void = true; cur.deleted = true; cur.voidAt = Date.now(); cur.voidBy = CURRENT_USER_NAME || ''; return cur; });
+            if (r.committed && r.snapshot.val() && r.snapshot.val().void) n++;
+          } catch (e) { console.warn('hủy mã', v.code, e); }
+        }
+        auditEvent('xóa chương trình voucher', [p.name + (voidIt ? ' · hủy ' + n + ' mã chưa dùng' : '')]);
+        vLog('xóa chương trình', p, voidIt ? 'Hủy luôn ' + n + ' mã chưa dùng' : (unused.length ? 'Giữ ' + unused.length + ' mã chưa dùng vẫn dùng được đến hết hạn' : 'Không còn mã chưa dùng'));
+        posToast('🗑 Đã xóa chương trình ' + p.name);
+      } catch (e) { alert('❌ ' + (e && e.message ? e.message : e)); }
+      _vBusy = false; await loadVoucherPrograms(); loadVouchers(); if (document.getElementById('v-tab-hist').style.display !== 'none') loadVoucherHistory();
+    }
+    async function restoreVoucherProgram(id) {
+      if (!can('voucherManage')) return;
+      const p = _vPrograms.find(x => x.id === id); if (!p || !db) return;
+      if (!confirm('Khôi phục chương trình "' + p.name + '"?\n(Chương trình quay lại ở trạng thái Tạm dừng, bấm ▶ Mở cấp để cấp mã tiếp.)')) return;
+      try {
+        await db.ref('voucherPrograms/' + id).update({ deleted: null, deletedAt: null, deletedBy: null, active: false });
+        auditEvent('khôi phục chương trình voucher', [p.name]); vLog('khôi phục chương trình', p, '');
+        posToast('↩ Đã khôi phục ' + p.name);
+      } catch (e) { alert('❌ ' + (e && e.message ? e.message : e)); }
+      await loadVoucherPrograms(); loadVoucherHistory();
+    }
+    function vDownload(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    function vToday() { return new Date().toLocaleDateString('vi-VN').replace(/\//g, '-'); }
+    function exportProgramHistory() {
+      const list = vHistFiltered(); if (!list.length) return alert('Chưa có chương trình để xuất.');
+      const st = vProgStats(_vAll), dt = t => t ? new Date(t).toLocaleString('vi-VN') : '';
+      const rows = [['STT', 'Chương trình', 'Trạng thái', 'Loại giảm', 'Giá trị giảm', 'Giảm tối đa (đ)', 'Đơn tối thiểu (đ)', 'Hạn dùng (ngày)', 'Tối đa số mã', 'Khóa SĐT', 'Mỗi người 1 mã', 'Ký hiệu mã', 'Nhắc nhân viên', 'Tạo lúc', 'Tạo bởi', 'Sửa gần nhất', 'Sửa bởi', 'Xóa lúc', 'Xóa bởi', 'Số mã đã cấp', 'Chưa dùng', 'Đã dùng', 'Hết hạn', 'Đã xóa', 'Tổng tiền đã giảm (đ)', 'Doanh thu các đơn dùng mã (đ)']];
+      list.forEach((p, i) => { const s = st[p.id] || { n: 0, unused: 0, used: 0, expired: 0, void: 0, disc: 0, rev: 0 };
+        rows.push([i + 1, p.name || '', vProgState(p)[0], p.mode === 'percent' ? '%' : 'đ', Number(p.value) || 0, Number(p.maxDiscount) || 0, Number(p.minOrder) || 0, Number(p.days) || 0, Number(p.issueCap) || 0, { no: 'Không', optional: 'Tùy chọn', required: 'Bắt buộc' }[p.phoneLock || 'no'], p.onePerRecipient === false ? 'Không' : 'Có', p.codePrefix || '', p.terms || '', dt(p.createdAt), p.createdBy || '', dt(p.updatedAt), p.updatedBy || '', dt(p.deletedAt), p.deletedBy || '', s.n, s.unused, s.used, s.expired, s.void, s.disc, s.rev]); });
+      vDownload(xlsxBlob(rows, 'Chuong trinh', [6, 30, 13, 9, 13, 14, 16, 14, 13, 12, 14, 12, 34, 20, 16, 20, 16, 20, 16, 13, 11, 11, 11, 11, 18, 22]), 'Voucher_ChuongTrinh_' + vToday() + '.xlsx');
+      posToast('📥 Đã xuất ' + list.length + ' chương trình');
+    }
+    function exportVoucherLog() {
+      const pid = (document.getElementById('h-log-prog') || {}).value || '', list = _vLog.filter(l => !pid || l.programId === pid);
+      if (!list.length) return alert('Chưa có nhật ký để xuất.');
+      const rows = [['Thời gian', 'Người thực hiện', 'SĐT người thực hiện', 'Chi nhánh', 'Hành động', 'Chương trình', 'Mã voucher', 'Chi tiết']];
+      list.forEach(l => rows.push([l.at ? new Date(l.at).toLocaleString('vi-VN') : '', l.by || '', l.byPhone || '', l.branch || '', l.action || '', l.programName || '', l.code ? vFmt(l.code) : '', l.detail || '']));
+      vDownload(xlsxBlob(rows, 'Nhat ky', [20, 20, 16, 16, 20, 28, 16, 70]), 'Voucher_NhatKy_' + vToday() + '.xlsx');
+      posToast('📥 Đã xuất ' + list.length + ' dòng nhật ký');
+    }
+
+    // =================== SỬA THÔNG TIN MÃ CHƯA DÙNG ===================
+    let _vEditCode = '';
+    function editVoucherInfo(code) {
+      if (!can('voucherManage')) return alert('⚠️ Chỉ BOD hoặc người được BOD cấp quyền mới sửa được voucher.');
+      code = vNorm(code); const v = _vCache.find(x => x.code === code); if (!v) return;
+      if (vStatus(v) !== 'unused') return alert('Chỉ sửa được mã chưa dùng và còn hạn.');
+      _vEditCode = code;
+      const s = (i, x) => { document.getElementById(i).value = x; };
+      document.getElementById('v-e-title').textContent = vFmt(code);
+      s('v-e-cname', v.custName || ''); s('v-e-cphone', vCustPhone(v)); s('v-e-note', v.note || ''); s('v-e-exp', v.expiresAt ? shDayKey(v.expiresAt) : '');
+      document.getElementById('v-e-lock').checked = !!v.phone;
+      document.getElementById('v-edit-modal').style.display = 'flex';
+    }
+    async function saveVoucherInfo() {
+      if (!db || _vBusy) return; const code = _vEditCode; if (!code) return;
+      const g = i => (document.getElementById(i) || {}).value || '', btn = document.getElementById('v-e-save');
+      const cname = g('v-e-cname').trim().replace(/[<>]/g, '').slice(0, 80), cphone = vPhone(g('v-e-cphone')), lock = document.getElementById('v-e-lock').checked;
+      let note = g('v-e-note').trim().replace(/[<>]/g, '').slice(0, 150);
+      if (cphone && !/^0\d{9,10}$/.test(cphone)) return alert('SĐT khách không hợp lệ (10–11 số, bắt đầu bằng 0).');
+      if (!g('v-e-exp')) return alert('Chọn ngày hết hạn.');
+      const exp = new Date(g('v-e-exp') + 'T23:59:59').getTime();
+      if (!(exp > Date.now())) return alert('Ngày hết hạn phải sau hôm nay.');
+      if (lock && !cphone) return alert('Cần nhập SĐT khách để khóa mã theo SĐT.');
+      if (!note && cphone) note = cphone;
+      btn.disabled = true; _vBusy = true; let claimedKey = '';
+      try {
+        const old = (await db.ref('vouchers/' + code).once('value')).val();
+        if (!old || old.used || old.void) throw new Error('Mã này đã dùng hoặc đã bị hủy, không sửa được.');
+        if (old.note && !note) throw new Error('Cần nhập người nhận / link bài đăng (hoặc SĐT khách).');
+        let oldKey = '';
+        if (old.programId && old.note && note !== old.note) {   // đổi người nhận: giữ quy định "mỗi người 1 mã"
+          const pg = (await db.ref('voucherPrograms/' + old.programId).once('value')).val();
+          if (pg && pg.onePerRecipient !== false) {
+            const nk = vRecipientKey(old.programId, note);
+            const cl = await db.ref('voucherRecipients/' + nk).transaction(cur => cur === null ? { recipient: note, program: pg.name, at: Date.now(), by: CURRENT_USER_NAME || '', code } : undefined);
+            if (!cl.committed) { const o2 = cl.snapshot.val() || {}; throw new Error('Người nhận mới này ĐÃ ĐƯỢC CẤP mã cho chương trình này' + (o2.code ? ' (' + vFmt(o2.code) + ')' : '') + '.'); }
+            claimedKey = nk; oldKey = vRecipientKey(old.programId, old.note);
+          }
+        }
+        const res = await db.ref('vouchers/' + code).transaction(cur => {
+          if (cur === null) return cur; if (cur.used || cur.void) return;
+          cur.custName = cname; cur.custPhone = cphone; cur.note = note; cur.phone = lock ? cphone : ''; cur.expiresAt = exp; cur.editedAt = Date.now(); cur.editedBy = CURRENT_USER_NAME || '';
+          return cur;
+        });
+        const r = res.snapshot.val();
+        if (!(res.committed && r && r.editedAt && r.note === note)) throw new Error('Không lưu được (mã vừa được dùng hoặc thay đổi).');
+        claimedKey = '';
+        if (oldKey) { try { await db.ref('voucherRecipients/' + oldKey).transaction(cur => cur === null ? cur : (cur.code === code ? null : undefined)); } catch (e) {} }
+        const ch = []; if ((old.custName || '') !== cname) ch.push('Tên: ' + (old.custName || '(trống)') + ' → ' + (cname || '(trống)')); if (vCustPhone(old) !== cphone) ch.push('SĐT: ' + (vCustPhone(old) || '(trống)') + ' → ' + (cphone || '(trống)'));
+        if ((old.note || '') !== note) ch.push('Người nhận: ' + (old.note || '(trống)') + ' → ' + note); if (old.expiresAt !== exp) ch.push('Hạn: ' + new Date(old.expiresAt).toLocaleDateString('vi-VN') + ' → ' + new Date(exp).toLocaleDateString('vi-VN')); if (!!old.phone !== lock) ch.push('Khóa SĐT: ' + (old.phone ? 'Có' : 'Không') + ' → ' + (lock ? 'Có' : 'Không'));
+        auditEvent('sửa voucher', [vFmt(code) + ' · ' + (ch.join(' · ') || 'không đổi')]); vLog('sửa mã', old, ch.join(' · ') || 'Không đổi nội dung', { code });
+        document.getElementById('v-edit-modal').style.display = 'none'; posToast('✅ Đã sửa mã ' + vFmt(code));
+      } catch (e) {
+        if (claimedKey) { try { await db.ref('voucherRecipients/' + claimedKey).transaction(cur => cur === null ? cur : (cur.code === code ? null : undefined)); } catch (x) {} }
+        alert('❌ ' + (e && e.message ? e.message : e));
+      }
+      btn.disabled = false; _vBusy = false; loadVouchers();
+    }
+
     function copyMadeCodes() { const t = (window._vMade || []).map(vFmt).join('\n'); try { navigator.clipboard.writeText(t).then(() => posToast('📋 Đã chép ' + (window._vMade || []).length + ' mã')); } catch (e) { prompt('Chép mã:', t); } }
     function copyText(t) { const v = vFmt(t); try { navigator.clipboard.writeText(v).then(() => posToast('📋 Đã chép ' + v)); } catch (e) { prompt('Chép mã:', v); } }
     function vHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
@@ -7187,12 +7467,11 @@ function prepareBillHTML(orderData, branchNameOverride) {
     // ----- Chương trình voucher & quy định (BOD tự chỉnh) -----
     let _vPrograms = [], _vEditId = '';
     function vTab(t) {
-      const iss = t === 'issue';
-      document.getElementById('v-tab-issue').style.display = iss ? '' : 'none';
-      document.getElementById('v-tab-prog').style.display = iss ? 'none' : '';
-      const on = 'background:#6a1b9a;color:#fff;', off = 'background:#e9ecef;color:#333;';
-      document.getElementById('v-tabbtn-issue').style.cssText += iss ? on : off;
-      document.getElementById('v-tabbtn-prog').style.cssText += iss ? off : on;
+      ['issue', 'prog', 'hist'].forEach(k => {
+        const el = document.getElementById('v-tab-' + k); if (el) el.style.display = k === t ? '' : 'none';
+        const b = document.getElementById('v-tabbtn-' + k); if (b) { b.style.background = k === t ? '#6a1b9a' : '#e9ecef'; b.style.color = k === t ? '#fff' : '#333'; }
+      });
+      if (t === 'hist') loadVoucherHistory();
     }
     function vRuleText(p) {
       const L = [];
@@ -7218,20 +7497,21 @@ function prepareBillHTML(orderData, branchNameOverride) {
     }
     function renderProgramList() {
       const box = document.getElementById('v-prog-list'); if (!box || window._vProgErr) return;
-      if (!_vPrograms.length) { box.innerHTML = '<p style="padding:8px;">Chưa có chương trình nào. Tạo chương trình ở form phía trên rồi quay lại tab "Cấp mã".</p>'; return; }
-      box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Quy định</th><th>Đã cấp</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + _vPrograms.map(p => {
-        const on = p.active !== false;
+      const list = _vPrograms.filter(p => !p.deleted);
+      if (!list.length) { box.innerHTML = '<p style="padding:8px;">Chưa có chương trình nào. Tạo chương trình ở form phía trên rồi quay lại tab "Cấp mã".</p>'; return; }
+      box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Quy định</th><th>Đã cấp</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + list.map(p => {
+        const on = p.active !== false, i = '\'' + p.id + '\'';
         return '<tr><td><b>' + escHtmlOnline(p.name) + '</b><br><small>' + shTime(p.createdAt) + ' · ' + escHtmlOnline(p.createdBy || '') + '</small></td>'
           + '<td style="text-align:left;font-size:11px;">' + vRuleText(p) + (p.terms ? '<br><i>📌 ' + escHtmlOnline(p.terms) + '</i>' : '') + '</td>'
           + '<td>' + (Number(p.issued) || 0) + (p.issueCap ? ' / ' + p.issueCap : '') + '</td>'
           + '<td style="font-weight:bold;color:' + (on ? '#1b6e4a' : '#777') + ';">' + (on ? 'Đang cấp mã' : 'Tạm dừng') + '</td>'
-          + '<td><button class="btn-action btn-edit" onclick="editVoucherProgram(\'' + p.id + '\')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleVoucherProgram(\'' + p.id + '\')">' + (on ? '⏸ Tạm dừng cấp' : '▶ Mở cấp mã') + '</button></td></tr>';
+          + '<td style="white-space:nowrap;"><button class="btn-action btn-edit" onclick="editVoucherProgram(' + i + ')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleVoucherProgram(' + i + ')">' + (on ? '⏸ Tạm dừng' : '▶ Mở cấp mã') + '</button> <button class="btn-action btn-reprint" title="Tạo chương trình mới từ bản này" onclick="duplicateVoucherProgram(' + i + ')">📄 Nhân bản</button> <button class="btn-action btn-del" onclick="deleteVoucherProgram(' + i + ')">🗑 Xóa</button></td></tr>';
       }).join('') + '</tbody></table>';
     }
     function renderProgramSelect() {
       const sel = document.getElementById('v-prog'); if (!sel) return;
       const cur = sel.value;
-      const act = _vPrograms.filter(p => p.active !== false);
+      const act = _vPrograms.filter(p => p.active !== false && !p.deleted);
       sel.innerHTML = act.length ? act.map(p => '<option value="' + escHtmlOnline(p.id) + '">' + escHtmlOnline(p.name) + '</option>').join('') : '<option value="">— Chưa có chương trình đang cấp mã —</option>';
       if (act.some(p => p.id === cur)) sel.value = cur;
       renderIssueInfo(); vApplyProgPrefix();
@@ -7308,11 +7588,12 @@ function prepareBillHTML(orderData, branchNameOverride) {
       const obj = { name, mode, value, maxDiscount, minOrder, days, issueCap, from: 0, to: 0, phoneLock, allowLine: ck('p-line'), allowOther: ck('p-other'), onePerRecipient: ck('p-one'), needRecipient: ck('p-need'), codePrefix: vNorm(g('p-prefix')).slice(0, 4), terms: g('p-terms').trim().replace(/[<>]/g, '').slice(0, 300) };
       const btn = document.getElementById('p-save-btn'); btn.disabled = true;
       try {
-        const id = _vEditId || db.ref('voucherPrograms').push().key;
+        const id = _vEditId || db.ref('voucherPrograms').push().key, before = _vEditId ? _vPrograms.find(x => x.id === _vEditId) : null;
         if (_vEditId) { obj.updatedAt = Date.now(); obj.updatedBy = CURRENT_USER_NAME || ''; }
         else { obj.id = id; obj.active = true; obj.issued = 0; obj.createdAt = Date.now(); obj.createdBy = CURRENT_USER_NAME || ''; }
         await db.ref('voucherPrograms/' + id).update(obj);   // update: không ghi đè bộ đếm "đã cấp"
         auditEvent(_vEditId ? 'sửa chương trình voucher' : 'tạo chương trình voucher', [vRuleText(obj).replace(/<[^>]+>/g, '').slice(0, 190)]);
+        vLog(_vEditId ? 'sửa chương trình' : 'tạo chương trình', { id, name }, _vEditId ? (vProgDiff(before, obj) || 'Không đổi nội dung') : vRuleText(obj).replace(/<[^>]+>/g, ''));
         posToast('✅ Đã lưu chương trình ' + name);
         resetVoucherProgramForm(); await loadVoucherPrograms();
       } catch (e) { alert('Không lưu được: ' + (e && e.message ? e.message : e) + '\nNếu báo PERMISSION_DENIED thì cần thêm quy tắc (rules) Firebase cho đường dẫn voucherPrograms.'); }
@@ -7323,7 +7604,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       const p = _vPrograms.find(x => x.id === id); if (!p) return;
       const turnOn = p.active === false;
       if (!confirm((turnOn ? 'Mở lại cấp mã' : 'Tạm dừng cấp mã mới') + ' cho "' + p.name + '"?\n(Các mã đã cấp vẫn dùng bình thường.)')) return;
-      try { await db.ref('voucherPrograms/' + id + '/active').set(turnOn); auditEvent(turnOn ? 'mở cấp mã voucher' : 'tạm dừng cấp mã voucher', [p.name]); await loadVoucherPrograms(); }
+      try { await db.ref('voucherPrograms/' + id + '/active').set(turnOn); auditEvent(turnOn ? 'mở cấp mã voucher' : 'tạm dừng cấp mã voucher', [p.name]); vLog(turnOn ? 'mở cấp mã' : 'tạm dừng cấp mã', p, ''); await loadVoucherPrograms(); if (document.getElementById('v-tab-hist').style.display !== 'none') loadVoucherHistory(); }
       catch (e) { alert('Không đổi được: ' + (e && e.message ? e.message : e)); }
     }
 
@@ -7339,6 +7620,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       try {
         pr = (await db.ref('voucherPrograms/' + progId).once('value')).val();   // đọc quy định mới nhất, không dùng bản cache
         if (!pr) throw new Error('Không tìm thấy chương trình.');
+        if (pr.deleted) throw new Error('Chương trình đã bị xóa.');
         if (pr.active === false) throw new Error('Chương trình đang tạm dừng cấp mã.');
         cname = g('v-cname').trim().replace(/[<>]/g, '').slice(0, 80);
         cphone = vPhone(g('v-cphone'));
@@ -7385,6 +7667,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       btn.disabled = false; _vBusy = false;
       if (code) {
         auditEvent('tạo voucher', [pr.name + ' · ' + vFmt(code) + ' · ' + (cname ? cname + ' · ' : '') + note]);
+        vLog('cấp mã', { programId: progId, name: pr.name }, vFmt(code) + ' · ' + (cname ? cname + ' · ' : '') + (cphone ? cphone + ' · ' : '') + note + ' · hạn ' + exp.toLocaleDateString('vi-VN'), { code });
         vShowMade(code, '✅ Đã cấp mã' + (cname || note ? ' cho ' + escHtmlOnline(cname || note) : '') + ' (hạn đến ' + exp.toLocaleDateString('vi-VN') + '):');
         ['v-cname', 'v-cphone', 'v-note'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
         vRefreshCode(); loadVouchers(); loadVoucherPrograms();
