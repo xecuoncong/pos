@@ -1206,6 +1206,12 @@ main { min-height: 0; }
             <div><label class="gs-l">Tính điều kiện theo</label><select id="g-basis" class="gs-in"><option value="gross">Tiền hàng trước giảm giá</option><option value="net">Tiền hàng sau giảm theo món</option></select></div>
             <div><label class="gs-l">Cách tặng</label><select id="g-mode" class="gs-in"><option value="choose">Khách chọn 1 trong các món</option><option value="all">Tặng tất cả các món đã chọn</option></select></div>
             <div><label class="gs-l">Số lượng mỗi món tặng</label><input type="number" id="g-qty" class="gs-in" min="1" max="5" value="1"></div>
+            <div style="grid-column:1/-1;"><label class="gs-l">Khi đơn cũng đạt CTKM giảm giá toàn hóa đơn (VD đơn từ 300K giảm 10%)</label>
+              <select id="g-wd" class="gs-in">
+                <option value="both">✅ Cộng dồn: vẫn tặng món + vẫn giảm giá</option>
+                <option value="discount">🏷️ Chỉ giảm giá: KHÔNG tặng món nữa khi đơn đang được giảm giá</option>
+                <option value="gift">🎁 Chỉ tặng món: KHÔNG áp CTKM giảm giá hóa đơn khi đơn đủ điều kiện tặng</option>
+              </select><small>Chỉ xét CTKM giảm giá <b>toàn hóa đơn</b> (tạo ở phần Chương trình khuyến mãi bên dưới). Không tính giảm tay, VIP, voucher.</small></div>
             <div style="grid-column:1/-1;"><label class="gs-l">Món được tặng (chọn từ menu)</label>
               <input type="text" id="g-menu-search" class="gs-in" placeholder="🔍 Tìm món trong menu..." oninput="renderGiftMenuList()">
               <div class="gs-menu" id="g-menu-list"></div>
@@ -3426,7 +3432,7 @@ main { min-height: 0; }
     // Chọn giảm giá cho cả hóa đơn: CTKM hóa đơn (chọn tay hoặc tự động) và VIP, theo quy tắc BOD. Dùng cho cả thanh toán lẫn ô "Xem thử".
     function pickBillPromo(itemsAfterLine, o, R) {
       R = R || promoRules();
-      const out = { discount: 0, label: '', note: '', warning: '', promo: null, promoAmt: 0, vipAmt: 0 };
+      const out = { discount: 0, label: '', note: '', warning: '', promo: null, promoAmt: 0, vipAmt: 0, promoUsed: null, suppressed: '' };
       const meetsMin = x => itemsAfterLine >= (Number(x.minOrder) || 0);
       let promo = null;
       if (R.billOn) {
@@ -3439,6 +3445,7 @@ main { min-height: 0; }
           promoCache.forEach(x => { if (x.scope === 'bill' && x.auto && isPromoRunning(x) && meetsMin(x)) { const a = billPromoAmount(x, itemsAfterLine); if (a > bestAmt) { bestAmt = a; promo = x; } } });
         }
       } else if (o.selId) out.warning = '⚠️ CTKM toàn hóa đơn đang được BOD tắt.';
+      if (o.noPromo && promo) { out.suppressed = promo.name; promo = null; }   // chương trình tặng món đang được ưu tiên
       const vipPct = Math.max(0, Math.min(100, Number(R.vipPercent) || 0));
       const vipOn = !!(R.vipOn && o.vip && (!o.online || R.vipOnline) && vipPct > 0);
       const promoAmt = promo ? billPromoAmount(promo, itemsAfterLine) : 0, vipAmt = vipOn ? Math.round(itemsAfterLine * vipPct / 100) : 0;
@@ -3448,17 +3455,17 @@ main { min-height: 0; }
       if (promo && vipOn) {
         if (R.vipMode === 'stack') {
           const v2 = Math.round(Math.max(0, itemsAfterLine - promoAmt) * vipPct / 100);
-          out.discount = promoAmt + v2; out.label = pl(promo) + ' + ' + vl;
+          out.discount = promoAmt + v2; out.label = pl(promo) + ' + ' + vl; out.promoUsed = promo;
           out.note = 'Cộng dồn: ' + promo.name + ' −' + fmtMoney(promoAmt) + 'đ + ' + vn + ' trên phần còn lại −' + fmtMoney(v2) + 'đ.';
         } else if (R.vipMode === 'promo') {
-          out.discount = promoAmt; out.label = pl(promo);
+          out.discount = promoAmt; out.label = pl(promo); out.promoUsed = promo;
           out.note = 'Khách VIP nhưng đang ưu tiên CTKM: ' + promo.name + ' −' + fmtMoney(promoAmt) + 'đ (' + vn + ' sẽ là −' + fmtMoney(vipAmt) + 'đ, không cộng dồn).';
         } else {
           const useVip = vipAmt > promoAmt;
-          out.discount = useVip ? vipAmt : promoAmt; out.label = useVip ? vl : pl(promo);
+          out.discount = useVip ? vipAmt : promoAmt; out.label = useVip ? vl : pl(promo); if (!useVip) out.promoUsed = promo;
           out.note = 'Đã so sánh: ' + promo.name + ' −' + fmtMoney(promoAmt) + 'đ | ' + vn + ' −' + fmtMoney(vipAmt) + 'đ → áp dụng ' + (useVip ? vn : promo.name) + (vipAmt === promoAmt ? ' (bằng nhau)' : ' vì giảm sâu hơn') + ', 2 loại không cộng dồn.';
         }
-      } else if (promo) { out.discount = promoAmt; out.label = pl(promo); }
+      } else if (promo) { out.discount = promoAmt; out.label = pl(promo); out.promoUsed = promo; }
       else if (vipOn) { out.discount = vipAmt; out.label = vl; }
       if (!R.showNote) out.note = '';
       return out;
@@ -3529,7 +3536,7 @@ main { min-height: 0; }
       const lineDiscountTotal = lines.reduce((a, l) => a + l.lineDiscount, 0);
       const itemsAfterLine = itemsGross - lineDiscountTotal;
 
-      let billDiscount = 0, billLabel = '', warning = '', billNote = '';
+      let billDiscount = 0, billLabel = '', warning = '', billNote = '', promoApplied = null;
       const _da = discAllowed();   // không có quyền giảm tay thì bỏ qua mọi giá trị trong ô, kể cả khi sửa DOM
       const pct = _da ? (parseFloat((document.getElementById('discount-percent') || {}).value) || 0) : 0;
       const fixed = _da ? (parseFloat((document.getElementById('discount-fixed') || {}).value) || 0) : 0;
@@ -3562,8 +3569,10 @@ main { min-height: 0; }
         billDiscount = Math.min(fixed, itemsAfterLine);
         billLabel = 'Giảm tay';
       } else {
-        const bp = pickBillPromo(itemsAfterLine, { selId: can('discountPromo') ? ((document.getElementById('promo-select') || {}).value || '') : '', vip: currentCustomerVipDiscount, online: ONLINE_PAID_CART, lineDiscountTotal });
-        billDiscount = bp.discount; billLabel = bp.label; billNote = bp.note;
+        const gp = giftPriorityActive(itemsGross, itemsAfterLine);   // chương trình tặng món đặt "chỉ tặng, không giảm giá HĐ"
+        const bp = pickBillPromo(itemsAfterLine, { selId: can('discountPromo') ? ((document.getElementById('promo-select') || {}).value || '') : '', vip: currentCustomerVipDiscount, online: ONLINE_PAID_CART, lineDiscountTotal, noPromo: !!gp });
+        billDiscount = bp.discount; billLabel = bp.label; billNote = bp.note; promoApplied = bp.promoUsed;
+        if (gp && bp.suppressed) billNote = (billNote ? billNote + ' ' : '') + 'Ưu tiên quà tặng "' + gp.name + '": không áp "' + bp.suppressed + '".';
         if (bp.warning) warning = bp.warning;
       }
       if (stackVoucher) {
@@ -3577,7 +3586,7 @@ main { min-height: 0; }
       const shipFee = parseFloat((document.getElementById('ship-fee') || {}).value) || 0;
       const rawTotal = itemsAfterLine - billDiscount + shipFee;
       return {
-        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, billNote, warning, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
+        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, billNote, warning, promoApplied, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
         discountTotal: lineDiscountTotal + billDiscount, shipFee, rawTotal, total: roundMoney(rawTotal)
       };
     }
@@ -8374,17 +8383,24 @@ function escHtmlOnline(t) {
       return true;
     }
     const giftBasisVal = (g, T) => g.basis === 'net' ? T.itemsAfterLine : T.itemsGross;
+    // Chương trình tặng món nào đang đủ điều kiện và đặt "chỉ tặng, bỏ CTKM giảm giá hóa đơn" (null nếu không có)
+    function giftPriorityActive(itemsGross, itemsAfterLine) {
+      if (ONLINE_PAID_CART || !cart.length) return null;
+      const T = { itemsGross, itemsAfterLine };
+      return giftProgramsAll().find(g => g.withDiscount === 'gift' && isGiftRunning(g, 'pos') && (() => { const v = giftBasisVal(g, T); return v > 0 && v >= (Number(g.minOrder) || 0); })() && (g.mode === 'all' || giftPick[g.id] === undefined || giftPick[g.id] >= 0)) || null;
+    }
     function giftLine(g, c) { return { id: String(c.id || '9998'), name: '[TẶNG] ' + c.name, price: 0, type: c.type || 'drink', qty: Math.min(5, Math.max(1, Number(g.qty) || 1)), notes: [], availableNotes: [], autoGift: true, giftProgramId: g.id, giftProgramName: g.name }; }
     // Tự thêm / bỏ dòng quà trong giỏ theo tổng tiền hiện tại (chạy đầu mỗi lần vẽ giỏ hàng)
     function syncGiftLines() {
       cart = cart.filter(it => !it.autoGift);
-      window.GIFT_UI = { eligible: [], next: null };
+      window.GIFT_UI = { eligible: [], next: null, skipped: [] };
       if (!cart.length) { giftPick = {}; return; }
       if (ONLINE_PAID_CART) return;   // đơn online: quà đã nạp riêng lúc nhận đơn
       const T0 = computeTotals();
       giftProgramsAll().filter(g => isGiftRunning(g, 'pos')).forEach(g => {
         const need = Number(g.minOrder) || 0, val = giftBasisVal(g, T0);
         if (val > 0 && val >= need) {
+          if (g.withDiscount === 'discount' && T0.promoApplied) { GIFT_UI.skipped.push({ g, promo: T0.promoApplied }); return; }   // đơn đang được CTKM giảm giá: không tặng thêm
           if (g.mode === 'all') { g.choices.forEach(c => cart.push(giftLine(g, c))); GIFT_UI.eligible.push({ g, picked: -2 }); }
           else {
             let pk = giftPick[g.id]; if (pk === undefined || pk >= g.choices.length) pk = 0; giftPick[g.id] = pk;
@@ -8403,6 +8419,7 @@ function escHtmlOnline(t) {
         if (g.mode === 'all') h += '<div><b>🎁 ' + E(g.name) + ':</b> tặng ' + g.choices.map(c => E(c.name)).join(' + ') + '</div>';
         else h += '<div><b>🎁 ' + E(g.name) + ':</b> <select onchange="giftChoose(\'' + g.id + '\', this.value)">' + g.choices.map((c, i) => '<option value="' + i + '"' + (e.picked === i ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '<option value="-1"' + (e.picked < 0 ? ' selected' : '') + '>— Không tặng —</option></select></div>';
       });
+      (U.skipped || []).forEach(sk => { h += '<div style="color:#e65100;">ℹ️ Không tặng <b>' + E(sk.g.name) + '</b>: đơn đang được giảm giá "' + E(sk.promo.name) + '" (chương trình chỉ cho 1 ưu đãi).</div>'; });
       if (U.next) h += '<div>Mua thêm <b>' + fmtMoney(U.next.gap) + 'đ</b> để được tặng: ' + E(U.next.g.name) + '</div>';
       box.innerHTML = h; box.style.display = h ? 'block' : 'none';
     }
@@ -8415,7 +8432,8 @@ function escHtmlOnline(t) {
       closeVoucherModal(); openPromoModal();
       setTimeout(() => { const e = document.getElementById('gift-settings'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
     }
-    function giftCondText(g) { return (Number(g.minOrder) ? 'Đơn từ <b>' + fmtMoney(g.minOrder) + 'đ</b>' : '<b>Mọi đơn</b>') + '<br><small>' + (g.basis === 'net' ? 'tính sau giảm món' : 'tính trước giảm giá') + '</small>'; }
+    function giftCondText(g) { return (Number(g.minOrder) ? 'Đơn từ <b>' + fmtMoney(g.minOrder) + 'đ</b>' : '<b>Mọi đơn</b>') + '<br><small>' + (g.basis === 'net' ? 'tính sau giảm món' : 'tính trước giảm giá') + '</small>'
+      + (g.withDiscount === 'discount' ? '<br><small style="color:#c62828;">🏷️ Không tặng khi đơn đang giảm giá HĐ</small>' : g.withDiscount === 'gift' ? '<br><small style="color:#c62828;">🎁 Bỏ CTKM giảm giá HĐ khi đủ điều kiện tặng</small>' : '<br><small style="color:#1b6e4a;">✅ Cộng dồn với giảm giá</small>'); }
     function renderGiftList() {
       const box = document.getElementById('gift-list'); if (!box) return;
       const list = giftProgramsAll().concat(promoSettings.giftsConfigured ? [] : []), E = escHtmlOnline, legacy = !promoSettings.giftsConfigured;
@@ -8447,7 +8465,7 @@ function escHtmlOnline(t) {
       const extra = [];
       if (g) g.choices.forEach(c => { if (menuIds.has(String(c.id)) && String(c.id) !== '9998') giftSel.add(String(c.id)); else extra.push(c.name); });
       s('g-name', g ? g.name : (template ? 'Quà tặng đơn từ 200K' : '')); s('g-min', g ? (Number(g.minOrder) || 0) : (template ? 200000 : 0));
-      s('g-basis', g ? (g.basis || 'gross') : 'gross'); s('g-mode', g ? (g.mode || 'choose') : 'choose'); s('g-qty', g ? (Number(g.qty) || 1) : 1);
+      s('g-basis', g ? (g.basis || 'gross') : 'gross'); s('g-mode', g ? (g.mode || 'choose') : 'choose'); s('g-qty', g ? (Number(g.qty) || 1) : 1); s('g-wd', g ? (g.withDiscount || 'both') : 'both');
       s('g-extra', g ? extra.join('\n') : (template ? 'Trà tắc tươi\nTrà sương sáo' : ''));
       document.getElementById('g-pos').checked = g ? g.pos !== false : true; document.getElementById('g-app').checked = g ? g.app !== false : true;
       document.getElementById('g-branch').innerHTML = '<option value="ALL">Tất cả chi nhánh</option>' + branchList.map(b => '<option value="' + b + '">Chỉ ' + b + '</option>').join(''); s('g-branch', g ? (g.branch || 'ALL') : 'ALL');
@@ -8469,7 +8487,7 @@ function escHtmlOnline(t) {
       if (!pos && !app) return alert('Chọn ít nhất 1 nơi áp dụng (POS hoặc App order).');
       if (g('g-from') && g('g-to') && g('g-to') < g('g-from')) return alert('Ngày kết thúc phải sau ngày bắt đầu.');
       const old = giftEditId ? giftProgramsAll().find(x => x.id === giftEditId) : null, who = CURRENT_USER_NAME || '';
-      const prog = { name, active: old ? old.active !== false : true, minOrder: min, basis: g('g-basis'), mode: g('g-mode'), qty, choices, pos, app, branch: g('g-branch') || 'ALL', startDate: g('g-from') || '', endDate: g('g-to') || '',
+      const prog = { name, active: old ? old.active !== false : true, minOrder: min, basis: g('g-basis'), mode: g('g-mode'), qty, withDiscount: ['both', 'discount', 'gift'].includes(g('g-wd')) ? g('g-wd') : 'both', choices, pos, app, branch: g('g-branch') || 'ALL', startDate: g('g-from') || '', endDate: g('g-to') || '',
         createdAt: old && old.createdAt ? old.createdAt : Date.now(), createdBy: old && old.createdBy ? old.createdBy : who, updatedAt: Date.now(), updatedBy: who };
       const id = giftEditId || db.ref('promoSettings/gifts').push().key, up = {};
       up['gifts/' + id] = prog; up['giftsConfigured'] = true;
@@ -8867,8 +8885,9 @@ function escHtmlOnline(t) {
           gItems.slice(0, 6).forEach(gi => {
             const g = progs.find(x => x.id === gi.programId), need = g ? (Number(g.minOrder) || 0) : (Number(gi.min) || 0), val = g && g.basis === 'net' ? T0.itemsAfterLine : T0.itemsGross;
             const okName = !g || g.choices.some(c => String(c.name).trim().toLowerCase() === gi.name.toLowerCase());
-            if (val >= need && okName) { cart.push({ id: gi.id || '9998', name: '[TẶNG] ' + gi.name, price: 0, type: 'drink', qty: Math.min(3, Math.max(1, gi.qty || 1)), notes: [], giftProgramName: gi.programName || (g && g.name) || 'Quà tặng' }); _giftTxt += '\n🎁 Đã thêm quà tặng: ' + gi.name + ' (0đ)'; }
-            else _giftTxt += '\n⚠️ Quà "' + gi.name + '" KHÔNG thêm: ' + (okName ? 'đơn chưa đủ ' + fmtMoney(need) + 'đ' : 'món không thuộc chương trình tặng') + '.';
+            const _blk = !!(g && g.withDiscount === 'discount' && T0.promoApplied);
+            if (val >= need && okName && !_blk) { cart.push({ id: gi.id || '9998', name: '[TẶNG] ' + gi.name, price: 0, type: 'drink', qty: Math.min(3, Math.max(1, gi.qty || 1)), notes: [], giftProgramName: gi.programName || (g && g.name) || 'Quà tặng' }); _giftTxt += '\n🎁 Đã thêm quà tặng: ' + gi.name + ' (0đ)'; }
+            else _giftTxt += '\n⚠️ Quà "' + gi.name + '" KHÔNG thêm: ' + (_blk ? 'đơn đang được giảm giá "' + T0.promoApplied.name + '" (chương trình chỉ cho 1 ưu đãi)' : okName ? 'đơn chưa đủ ' + fmtMoney(need) + 'đ' : 'món không thuộc chương trình tặng') + '.';
           });
         } else {   // app order cũ chỉ gửi chữ "gifts": giữ cách cũ (đơn từ 200K, 1 ly)
           const gross = cart.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0), gifts = onlineGiftsOf(order);
