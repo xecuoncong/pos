@@ -379,6 +379,21 @@ main { min-height: 0; }
     #promo-rules .pr-sum { font-size:12.5px; line-height:1.6; color:#33471f; background:#f9fbe7; border:1px dashed #c5e1a5; border-radius:6px; padding:8px 10px; margin-top:8px; }
     #promo-rules .pr-res { font-size:13px; line-height:1.6; background:#fff; border:1px solid #c5e1a5; border-radius:6px; padding:8px 10px; margin-top:6px; }
     #promo-rules .pr-btns { display:flex; gap:6px; margin-top:8px; }
+
+    /* ---- Chương trình tặng món ---- */
+    #gift-box { display:none; font-size:12px; background:#fff8e1; border:1px solid #ffca28; color:#6d4c00; border-radius:6px; padding:6px 8px; margin-bottom:4px; line-height:1.6; }
+    #gift-box select { padding:4px 6px; font-size:12px; border:1px solid #d9b44a; border-radius:4px; max-width:100%; width:auto; }
+    #gift-settings { background:#fff8e1; border:1px solid #ffca28; border-radius:8px; padding:12px; margin-bottom:10px; }
+    #gift-settings h4 { font-size:14px; color:#8c6d00; margin:0 0 4px; }
+    #gift-settings .gs-hint { font-size:12px; color:#7a6a3a; margin-bottom:8px; line-height:1.45; }
+    #gift-settings .gs-form { background:#fff; border:1px solid #f0dca0; border-radius:6px; padding:10px; margin-top:8px; }
+    #gift-settings .gs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px 12px; }
+    #gift-settings label.gs-l { display:block; font-size:12px; font-weight:bold; color:#333; margin-bottom:3px; }
+    #gift-settings .gs-in { width:100%; box-sizing:border-box; padding:9px 10px; font-size:14px; border:1px solid #d9c27a; border-radius:6px; background:#fff; font-family:inherit; }
+    #gift-settings small { display:block; font-size:11.5px; color:#777; margin-top:2px; line-height:1.35; }
+    #gift-settings .gs-menu { max-height:190px; overflow:auto; border:1px solid #e6d28c; border-radius:6px; background:#fffdf5; padding:4px 6px; margin-top:4px; }
+    #gift-settings .gs-menu label { display:flex; gap:8px; align-items:center; padding:3px 2px; font-size:13px; margin:0; font-weight:normal; cursor:pointer; }
+    #gift-settings .gs-menu input { width:18px; height:18px; accent-color:#ef8f00; }
 </style>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -482,6 +497,26 @@ main { min-height: 0; }
 
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">🏷️ Lời nhắn luôn in trên tem dán ly/hộp của món này (VD: Khuấy đều trước khi uống, không bắt buộc):</label>
         <input type="text" id="menu-item-label-note" maxlength="80" placeholder="VD: Khuấy đều trước khi uống" style="width:100%; padding:8px; box-sizing:border-box; margin-bottom:10px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
+        <div style="border:1px solid #b9d7a8; background:#f6fbf3; border-radius:6px; padding:8px; margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:bold; color:#2e5d20; margin-bottom:2px;">🧩 Combo gồm những món nào? (tick chọn)</div>
+          <div style="font-size:11px; color:#5b6e52; margin-bottom:6px; line-height:1.4;">Chỉ dùng cho món là combo. Khi bán, <b>in đủ 1 tem cho từng món</b> tick ở đây (nhập số lượng nếu 1 combo có nhiều phần). Bill khách chỉ hiện tên combo. Không phải combo thì để trống.</div>
+          <input type="text" id="combo-search" placeholder="🔍 Tìm món trong menu..." oninput="renderComboPicker()" style="width:100%; padding:7px; box-sizing:border-box; border:1px solid #c5d9ba; border-radius:4px; font-size:12px; margin-bottom:4px;">
+          <div id="combo-list" style="max-height:190px; overflow:auto; background:#fff; border:1px solid #d6e5cd; border-radius:4px; padding:4px 6px;"></div>
+          <div style="display:flex; gap:6px; margin-top:6px;"><input type="text" id="combo-custom" maxlength="80" placeholder="➕ Món không có trong menu (VD: Sữa chua nguyên kem)" onkeydown="if(event.key==='Enter'){event.preventDefault();comboAddCustom();}" style="flex:1; padding:7px; box-sizing:border-box; border:1px dashed #8fbf7a; border-radius:4px; font-size:12px;"><button type="button" onclick="comboAddCustom()" style="background:#4caf50; color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; cursor:pointer;">Thêm</button></div>
+          <div style="margin-top:8px; border-top:1px dashed #b9d7a8; padding-top:6px;">
+            <div style="font-size:12px; font-weight:bold; color:#2e5d20;">🔀 Ô "khách chọn 1 trong nhiều món" <span style="font-weight:normal; color:#666;">(VD: Trà tắc hoặc Trà sương sáo)</span></div>
+            <div id="combo-slots" style="margin:4px 0;"></div>
+            <button type="button" onclick="comboSlotStart()" style="background:#fff; color:#2e7d32; border:1px dashed #2e7d32; padding:6px 10px; border-radius:4px; font-size:12px; cursor:pointer;">➕ Thêm ô khách chọn 1 trong nhiều món</button>
+            <div id="combo-slot-builder" style="display:none; margin-top:6px; background:#fff; border:1px solid #cfe2c5; border-radius:6px; padding:6px;">
+              <div style="font-size:12px; font-weight:bold; margin-bottom:3px;">Tick các món để khách chọn 1 trong số đó (ít nhất 2 món):</div>
+              <input type="text" id="combo-slot-search" placeholder="🔍 Tìm món..." oninput="renderSlotBuilder()" style="width:100%; padding:6px; box-sizing:border-box; border:1px solid #c5d9ba; border-radius:4px; font-size:12px; margin-bottom:4px;">
+              <div id="combo-slot-list" style="max-height:150px; overflow:auto; border:1px solid #e1ecd9; border-radius:4px; padding:3px 6px;"></div>
+              <div style="display:flex; gap:6px; margin-top:5px;"><input type="text" id="combo-slot-custom" maxlength="80" placeholder="➕ Món ngoài menu" onkeydown="if(event.key==='Enter'){event.preventDefault();slotAddCustom();}" style="flex:1; padding:6px; box-sizing:border-box; border:1px dashed #8fbf7a; border-radius:4px; font-size:12px;"><button type="button" onclick="slotAddCustom()" style="background:#4caf50; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Thêm</button></div>
+              <div style="display:flex; gap:8px; align-items:center; margin-top:6px; font-size:12px;"><span id="combo-slot-count" style="flex:1; color:#2e5d20;"></span>SL mỗi combo <input type="number" id="combo-slot-qty" min="1" max="9" value="1" style="width:50px; padding:4px; text-align:center;"><button type="button" onclick="comboSlotCreate()" style="background:#2e7d32; color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; cursor:pointer;">Tạo ô chọn</button><button type="button" onclick="comboSlotCancel()" style="background:#9e9e9e; color:#fff; border:none; padding:6px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Hủy</button></div>
+            </div>
+          </div>
+          <div id="combo-summary" style="font-size:12px; color:#1b5e20; margin-top:6px; line-height:1.5;"></div>
+        </div>
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">Chọn ghi chú mặc định hiển thị trên POS (Tích chọn):</label>
         <div id="modal-note-checkboxes" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; background:#fff; padding:8px; border:1px solid #ccc; border-radius:4px; margin-bottom:6px; font-size:11px;"></div>
         <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -638,6 +673,7 @@ main { min-height: 0; }
           <span style="font-size:11px; font-weight:bold; color:#457b9d;">Tổng số lượng món:</span>
           <span style="font-size:13px; font-weight:bold; color:#457b9d;" id="total-items-qty">0 món</span>
         </div>
+        <div id="gift-box"></div>
         <div id="discount-row-display" style="display:none; font-size:11px; color:#e65100; margin-bottom:2px; font-weight:bold;">
           <div>Tạm tính: <span id="subtotal-display">0đ</span></div>
           <div id="line-discount-row" style="display:none;">🏷️ Giảm theo món: -<span id="line-discount-display">0đ</span></div>
@@ -958,6 +994,7 @@ main { min-height: 0; }
         <button id="v-tabbtn-issue" onclick="vTab('issue')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">🎟️ Cấp mã</button>
         <button id="v-tabbtn-prog" onclick="vTab('prog')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">📋 Chương trình &amp; quy định</button>
         <button id="v-tabbtn-hist" onclick="vTab('hist')" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">📜 Lịch sử chương trình</button>
+        <button onclick="openGiftSettings()" style="padding:7px 12px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;background:#ffca28;color:#5d4300;">🎁 Chương trình tặng món</button>
       </div>
 
       <div id="v-edit-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.55); z-index:10050; align-items:center; justify-content:center; padding:10px; box-sizing:border-box;">
@@ -1151,6 +1188,38 @@ main { min-height: 0; }
         <div class="pr-sum" id="pr-summary"></div>
         <div class="pr-btns"><button class="btn-save" style="background:#2e7d32; flex:2;" onclick="savePromoRules()">💾 LƯU QUY TẮC</button><button class="btn-save" style="background:#757575; flex:1;" onclick="resetPromoRulesForm()">↺ Về mặc định</button></div>
         <div style="font-size:11px; color:#6b6b6b; margin-top:5px;" id="pr-meta"></div>
+      </div>
+
+      <div id="gift-settings">
+        <h4>🎁 Chương trình tặng món</h4>
+        <div class="gs-hint">Đặt điều kiện đơn tối thiểu để <b>tặng món</b> (VD: đơn từ 200K tặng 1 ly Trà tắc hoặc Sương sáo). Chương trình áp dụng cho <b>POS tại quầy</b> và/hoặc <b>app khách đặt món</b>, cập nhật ngay cho mọi máy. Món tặng tự vào giỏ với giá 0đ, in lên bill / phiếu bếp và ghi vào báo cáo dưới tên <i>[TẶNG] ...</i>.</div>
+        <div id="gift-list"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+          <button class="btn-save" style="background:#ef8f00; width:auto; padding:8px 14px; margin:0;" onclick="openGiftForm('')">➕ Thêm chương trình tặng món</button>
+          <button class="btn-save" style="background:#757575; width:auto; padding:8px 14px; margin:0;" onclick="openGiftForm('', true)" title="Điền sẵn: đơn từ 200K, khách chọn Trà tắc hoặc Trà sương sáo">⚡ Tạo mẫu: tặng nước đơn từ 200K</button>
+        </div>
+        <div class="gs-form" id="g-form" style="display:none;">
+          <div style="font-weight:bold; color:#8c6d00; margin-bottom:6px;" id="g-form-title">Chương trình tặng món</div>
+          <div class="gs-grid">
+            <div style="grid-column:1/-1;"><label class="gs-l">Tên chương trình</label><input type="text" id="g-name" class="gs-in" maxlength="80" placeholder="VD: Quà tặng đơn từ 200K"></div>
+            <div><label class="gs-l">Đơn từ (đ)</label><input type="number" id="g-min" class="gs-in" min="0" inputmode="numeric"><small>Để 0 nếu tặng cho mọi đơn.</small></div>
+            <div><label class="gs-l">Tính điều kiện theo</label><select id="g-basis" class="gs-in"><option value="gross">Tiền hàng trước giảm giá</option><option value="net">Tiền hàng sau giảm theo món</option></select></div>
+            <div><label class="gs-l">Cách tặng</label><select id="g-mode" class="gs-in"><option value="choose">Khách chọn 1 trong các món</option><option value="all">Tặng tất cả các món đã chọn</option></select></div>
+            <div><label class="gs-l">Số lượng mỗi món tặng</label><input type="number" id="g-qty" class="gs-in" min="1" max="5" value="1"></div>
+            <div style="grid-column:1/-1;"><label class="gs-l">Món được tặng (chọn từ menu)</label>
+              <input type="text" id="g-menu-search" class="gs-in" placeholder="🔍 Tìm món trong menu..." oninput="renderGiftMenuList()">
+              <div class="gs-menu" id="g-menu-list"></div>
+              <small id="g-sel-count"></small></div>
+            <div style="grid-column:1/-1;"><label class="gs-l">Món khác không có trong menu (mỗi dòng 1 tên)</label><textarea id="g-extra" class="gs-in" rows="2" placeholder="VD: Trà tắc tươi"></textarea><small>Món nhập tay không trừ kho, chỉ in tên lên bill.</small></div>
+            <div><label class="gs-l">Áp dụng cho</label>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:normal;font-size:13px;"><input type="checkbox" id="g-pos" style="width:18px;height:18px;"> POS tại quầy</label>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:normal;font-size:13px;margin-top:4px;"><input type="checkbox" id="g-app" style="width:18px;height:18px;"> App khách đặt món</label></div>
+            <div><label class="gs-l">Chi nhánh</label><select id="g-branch" class="gs-in"></select></div>
+            <div><label class="gs-l">Từ ngày (tùy chọn)</label><input type="date" id="g-from" class="gs-in"></div>
+            <div><label class="gs-l">Đến ngày (tùy chọn)</label><input type="date" id="g-to" class="gs-in"><small>Để trống = chạy liên tục.</small></div>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:10px;"><button class="btn-save" style="background:#ef8f00; margin:0;" onclick="saveGiftProgram()">💾 LƯU CHƯƠNG TRÌNH</button><button class="btn-cancel" style="margin:0;" onclick="document.getElementById('g-form').style.display='none'">Hủy</button></div>
+        </div>
       </div>
 
       <div style="background:#fff; padding:8px; border-radius:6px; margin-bottom:10px; border:1px solid #e2d4c3; font-size:12px;">
@@ -3527,10 +3596,12 @@ main { min-height: 0; }
           const found = consolidated.find(c => String(c.id) === String(item.id) && c.price === item.price && areNotesEqual(c.notes, item.notes));
           if (found) {
             found.qty += item.qty;
+            if (found.comboUnits) found.comboUnits = found.comboUnits.concat(comboUnitsOf(item));
             if (ld > 0) { found.lineDiscount = (found.lineDiscount || 0) + ld; if (!found.promoName) found.promoName = pn; }
           } else {
             const o = { id: String(item.id), name: item.name, price: item.price, type: item.type, qty: item.qty, notes: [...item.notes] };
             if (ld > 0) { o.lineDiscount = ld; o.promoName = pn; }
+            { const _tpl = normCombo((menuItemFor(item) || {}).components); if (_tpl.length) { if (_tpl.some(c => c.options)) o.comboUnits = comboUnitsOf(item); else o.combo = _tpl; } }
             consolidated.push(o);
           }
         }
@@ -3573,6 +3644,7 @@ main { min-height: 0; }
     }
 
     function renderCart() {
+      syncGiftLines();
       refreshPromoSelect(); renderHeldBadge();
       const list = document.getElementById('cart-list');
       const T = computeTotals();
@@ -3583,6 +3655,7 @@ main { min-height: 0; }
       list.innerHTML = cart.map((item, index) => {
         totalItemsQty += item.qty;
         const L = T.lines[index];
+        if (item.autoGift) return `<div class="cart-item gift-item"><div class="cart-row"><strong>🎁 ${escHtmlOnline(item.name)}</strong><span style="font-size:11px; color:#2e7d32; font-weight:bold;">Quà tặng${item.giftProgramName ? ' · ' + escHtmlOnline(item.giftProgramName) : ''} · SL ${item.qty} · 0đ</span></div></div>`;
 
         // Chỉ hiện những ghi chú đã tick ở Quản lý menu: món không tick gì thì không có hàng ghi chú
         let availableChips = Array.isArray(item.availableNotes) ? item.availableNotes.slice() : (() => {
@@ -3611,6 +3684,7 @@ main { min-height: 0; }
                 <button class="qty-btn" title="Xóa món này khỏi giỏ" style="background:#8b1f1f; color:#fff; margin-left:6px;" onclick="removeCartItem(${index})">✕</button>
               </div>
             </div>
+            ${comboPickHtml(item, index)}
             ${priceHtml}
             ${availableChips.length ? `<div class="note-chips">
               ${availableChips.map(chip => `
@@ -3622,6 +3696,7 @@ main { min-height: 0; }
         `;
       }).join('');
 
+      renderGiftBox();
       // ===== Hiển thị giảm giá =====
       const box = document.getElementById('discount-row-display');
       const lineRow = document.getElementById('line-discount-row');
@@ -5189,12 +5264,149 @@ function toggleKitchenBill() {
 refreshKitchenBadge();
 
 function kEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// ===== COMBO: 1 combo gồm nhiều món => in đủ 1 tem cho TỪNG món trong combo =====
+// Thành phần combo lưu ở menu (shopMenu/<id>/components = [{name, qty}]) và chốt vào từng dòng đơn lúc bán (i.combo) để in lại sau này vẫn đúng.
+function normCombo(a) {
+  const arr = Array.isArray(a) ? a : (a && typeof a === 'object' ? Object.keys(a).sort().map(k => a[k]) : []);
+  return arr.filter(c => c && (c.name || (c.options && c.options.length))).slice(0, 12).map(c => {
+    const qty = Math.min(9, Math.max(1, Math.round(Number(c.qty) || 1)));
+    const opts = (Array.isArray(c.options) ? c.options : (c.options && typeof c.options === 'object' ? Object.values(c.options) : [])).map(x => String(x || '').trim().slice(0, 80)).filter(Boolean).slice(0, 8);
+    if (opts.length >= 2) return { name: opts.join(' / ').slice(0, 80), qty, options: opts };
+    return { name: String(c.name || opts[0] || '').slice(0, 80), qty };
+  }).filter(c => c.name);
+}
+function parseComboText(t) {
+  const out = [];
+  String(t || '').split('\n').forEach(line => {
+    line = line.trim().replace(/[<>]/g, ''); if (!line) return;
+    let qty = 1, name = line, m = line.match(/^(\d{1,2})\s*[xX×*]\s*(.+)$/);
+    if (m) { qty = Number(m[1]); name = m[2]; }
+    else { m = line.match(/^(.+?)\s*[xX×*]\s*(\d{1,2})$/); if (m) { name = m[1]; qty = Number(m[2]); } }
+    name = name.trim(); if (name) out.push({ name: name.slice(0, 80), qty: Math.min(9, Math.max(1, qty || 1)) });
+  });
+  return out.slice(0, 12);
+}
+function comboToText(a) { return normCombo(a).map(c => (c.qty > 1 ? c.qty + ' x ' : '') + c.name).join('\n'); }
+// Bộ chọn thành phần combo (tick chọn + số lượng)
+let comboSel = new Map(), comboNames = [], comboSlots = [], slotTmp = new Set(), slotNames = [];
+function comboPickerSet(arr) {
+  comboSel = new Map(); comboSlots = [];
+  normCombo(arr).forEach(c => { if (c.options) comboSlots.push({ options: c.options.slice(), qty: c.qty }); else comboSel.set(c.name, c.qty); });
+  const s = document.getElementById('combo-search'); if (s) s.value = ''; comboSlotCancel(); renderComboPicker();
+}
+function comboPickerGet() {
+  const fixed = Array.from(comboSel.entries()).map(([name, qty]) => ({ name, qty: Math.min(9, Math.max(1, Number(qty) || 1)) }));
+  const slots = comboSlots.map(s => ({ name: s.options.join(' / ').slice(0, 80), qty: s.qty, options: s.options.slice() }));
+  return fixed.concat(slots).slice(0, 12);
+}
+function comboMenuNames() {
+  const editing = (document.getElementById('edit-item-id') || {}).value;
+  return Object.keys(liveMenuObject || {}).map(k => liveMenuObject[k]).filter(m => m && m.name && m.category !== 'Combo' && String(m.id) !== String(editing)).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'vi') || String(a.name).localeCompare(String(b.name), 'vi'));
+}
+function comboSlotStart() { slotTmp = new Set(); const b = document.getElementById('combo-slot-builder'); b.style.display = 'block'; document.getElementById('combo-slot-search').value = ''; document.getElementById('combo-slot-qty').value = 1; renderSlotBuilder(); }
+function comboSlotCancel() { const b = document.getElementById('combo-slot-builder'); if (b) b.style.display = 'none'; slotTmp = new Set(); }
+function renderSlotBuilder() {
+  const box = document.getElementById('combo-slot-list'); if (!box) return;
+  const q = String((document.getElementById('combo-slot-search') || {}).value || '').trim().toLowerCase(), E = escHtmlOnline, menu = comboMenuNames(), inMenu = new Set(menu.map(m => m.name));
+  slotNames = Array.from(slotTmp).filter(n => !inMenu.has(n)).concat(menu.filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.category || '').toLowerCase().includes(q)).map(m => m.name));
+  box.innerHTML = slotNames.length ? slotNames.map((n, i) => '<label style="display:flex; align-items:center; gap:8px; padding:3px 2px; margin:0; font-size:13px; cursor:pointer;"><input type="checkbox" ' + (slotTmp.has(n) ? 'checked ' : '') + 'onchange="slotTick(' + i + ', this.checked)" style="width:18px; height:18px; accent-color:#2e7d32;"> <span>' + E(n) + '</span></label>').join('') : '<small style="color:#888;">Không có món phù hợp.</small>';
+  const c = document.getElementById('combo-slot-count'); if (c) c.textContent = slotTmp.size ? 'Đã tick ' + slotTmp.size + ': ' + Array.from(slotTmp).join(' / ') : 'Chưa tick món nào';
+}
+function slotTick(i, on) { const n = slotNames[i]; if (n == null) return; if (on) { if (slotTmp.size >= 8) { alert('Tối đa 8 lựa chọn trong 1 ô.'); renderSlotBuilder(); return; } slotTmp.add(n); } else slotTmp.delete(n); renderSlotBuilder(); }
+function slotAddCustom() { const inp = document.getElementById('combo-slot-custom'), n = String(inp.value || '').trim().replace(/[<>]/g, '').replace(/\s+/g, ' ').slice(0, 80); if (!n) return; if (slotTmp.size < 8) slotTmp.add(n); inp.value = ''; renderSlotBuilder(); }
+function comboSlotCreate() {
+  const opts = Array.from(slotTmp); if (opts.length < 2) return alert('Tick ít nhất 2 món để khách chọn 1 trong số đó.');
+  if (comboSel.size + comboSlots.length >= 12) return alert('Tối đa 12 mục trong 1 combo.');
+  comboSlots.push({ options: opts.slice(0, 8), qty: Math.min(9, Math.max(1, Math.round(Number(document.getElementById('combo-slot-qty').value) || 1))) });
+  comboSlotCancel(); renderComboPicker();
+}
+function comboSlotRemove(i) { comboSlots.splice(i, 1); renderComboPicker(); }
+function renderComboPicker() {
+  const box = document.getElementById('combo-list'); if (!box) return;
+  const q = String((document.getElementById('combo-search') || {}).value || '').trim().toLowerCase(), E = escHtmlOnline, editing = (document.getElementById('edit-item-id') || {}).value;
+  const menu = Object.keys(liveMenuObject || {}).map(k => liveMenuObject[k]).filter(m => m && m.name && m.category !== 'Combo' && String(m.id) !== String(editing)).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'vi') || String(a.name).localeCompare(String(b.name), 'vi'));
+  const inMenu = new Set(menu.map(m => m.name));
+  const extra = Array.from(comboSel.keys()).filter(n => !inMenu.has(n));
+  comboNames = extra.concat(menu.filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.category || '').toLowerCase().includes(q)).map(m => m.name));
+  const row = (n, i, custom) => { const on = comboSel.has(n); return '<div style="display:flex; align-items:center; gap:8px; padding:3px 2px; border-bottom:1px solid #f0f4ee;"><label style="flex:1; display:flex; align-items:center; gap:8px; margin:0; font-size:13px; cursor:pointer;"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="comboTick(' + i + ', this.checked)" style="width:18px; height:18px; accent-color:#2e7d32;"> <span>' + E(n) + (custom ? ' <small style="color:#e65100;">(ngoài menu)</small>' : '') + '</span></label>' + (on ? '<span style="font-size:11px; color:#555;">SL <input type="number" min="1" max="9" value="' + comboSel.get(n) + '" onchange="comboQty(' + i + ', this.value)" style="width:48px; padding:3px; font-size:12px; text-align:center;"></span>' : '') + '</div>'; };
+  box.innerHTML = comboNames.length ? comboNames.map((n, i) => row(n, i, i < extra.length)).join('') : '<small style="color:#888;">Không có món phù hợp.</small>';
+  const arr = comboPickerGet(), sm = document.getElementById('combo-summary');
+  const sl = document.getElementById('combo-slots'); if (sl) sl.innerHTML = comboSlots.map((s, i) => '<div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #cfe2c5; border-radius:4px; padding:4px 6px; margin-bottom:3px; font-size:12px;"><span style="flex:1;">🔀 Khách chọn 1: <b>' + s.options.map(E).join(' / ') + '</b>' + (s.qty > 1 ? ' · SL ' + s.qty : '') + '</span><button type="button" onclick="comboSlotRemove(' + i + ')" style="background:#8b1f1f; color:#fff; border:none; border-radius:3px; padding:2px 8px; cursor:pointer;">✕</button></div>').join('');
+  if (sm) sm.innerHTML = arr.length ? '✅ Combo gồm: <b>' + arr.map(c => (c.qty > 1 ? c.qty + ' ' : '') + (c.options ? '(' + c.options.map(E).join(' hoặc ') + ')' : E(c.name))).join(' + ') + '</b> → in ' + arr.reduce((a, c) => a + c.qty, 0) + ' tem cho mỗi combo' : '<span style="color:#888;">Chưa tick món nào (món này in 1 tem như bình thường).</span>';
+}
+function comboTick(i, on) { const n = comboNames[i]; if (n == null) return; if (on) { if (comboSel.size + comboSlots.length >= 12) { alert('Tối đa 12 món trong 1 combo.'); renderComboPicker(); return; } if (!comboSel.has(n)) comboSel.set(n, 1); } else comboSel.delete(n); renderComboPicker(); }
+function comboQty(i, v) { const n = comboNames[i]; if (n != null && comboSel.has(n)) comboSel.set(n, Math.min(9, Math.max(1, Math.round(Number(v) || 1)))); renderComboPicker(); }
+function comboAddCustom() {
+  const inp = document.getElementById('combo-custom'), n = String(inp.value || '').trim().replace(/[<>]/g, '').replace(/\s+/g, ' ').slice(0, 80); if (!n) return;
+  if (comboSel.size + comboSlots.length >= 12 && !comboSel.has(n)) return alert('Tối đa 12 mục trong 1 combo.');
+  if (!comboSel.has(n)) comboSel.set(n, 1); inp.value = ''; renderComboPicker();
+}
+function menuItemFor(i) {
+  try {
+    const M = liveMenuObject || {}, id = String(i && i.id != null ? i.id : '');
+    return M[id] || M['item_' + id] || Object.values(M).find(x => x && ((id && String(x.id) === id) || (x.name && i && x.name === i.name))) || null;
+  } catch (e) { return null; }
+}
+// Khuôn thành phần (có thể có ô "chọn 1 trong nhiều"): ưu tiên bản chốt trong đơn, không có thì lấy menu hiện tại
+function comboTemplate(i) {
+  if (i && i.combo) { const c = normCombo(i.combo); if (c.length) return c; }
+  const m = menuItemFor(i); return m ? normCombo(m.components) : [];
+}
+// Mỗi combo (theo SL) -> danh sách món thật sau khi đã chọn. Đơn đã lưu: i.comboUnits; giỏ hàng: i.picks[đơn vị][vị trí thành phần]
+function comboUnitsOf(i) {
+  if (i && Array.isArray(i.comboUnits) && i.comboUnits.length) return i.comboUnits.map(u => (Array.isArray(u) ? u : Object.values(u || {})).filter(c => c && c.name).map(c => ({ name: String(c.name), qty: Math.max(1, Number(c.qty) || 1), chosen: !!c.chosen })));
+  const tpl = comboTemplate(i); if (!tpl.length) return [];
+  const q = Math.max(0, Number(i && i.qty) || 0), out = [];
+  for (let u = 0; u < q; u++) {
+    const pk = (i.picks && i.picks[u]) || [];
+    out.push(tpl.map((c, s) => c.options ? { name: c.options[Math.min(Math.max(0, Number(pk[s]) || 0), c.options.length - 1)], qty: c.qty, chosen: true } : { name: c.name, qty: c.qty, chosen: false }));
+  }
+  return out;
+}
+function comboAgg(units) { const m = new Map(); units.forEach(u => u.forEach(c => m.set(c.name, (m.get(c.name) || 0) + c.qty))); return Array.from(m, ([name, qty]) => ({ name, qty })); }
+function comboKitchenText(i) { const us = comboUnitsOf(i); if (!us.length) return ''; return (us.length > 1 ? 'tổng ' + us.length + ' combo: ' : '') + comboAgg(us).map(c => (c.qty > 1 ? c.qty + ' ' : '') + c.name).join(' + '); }
+// Chỉ phần KHÁCH ĐÃ CHỌN (ô chọn 1 trong nhiều) mới hiện trên bill khách; món cố định trong combo không hiện
+function comboChosenText(i) {
+  const us = comboUnitsOf(i); if (!us.length) return ''; const m = new Map();
+  us.forEach(u => u.forEach(c => { if (c.chosen) m.set(c.name, (m.get(c.name) || 0) + c.qty); }));
+  return Array.from(m, ([n, k]) => n + (k > 1 ? ' x' + k : '')).join(', ');
+}
+function comboPickHtml(item, index) {
+  const tpl = comboTemplate(item); if (!tpl.some(c => c.options)) return '';
+  const q = Number(item.qty) || 0, E = escHtmlOnline; let h = '<div style="background:#fffbe6; border:1px solid #f0e2a0; border-radius:5px; padding:4px 6px; margin:3px 0; font-size:12px;">';
+  for (let u = 0; u < q; u++) {
+    const pk = (item.picks && item.picks[u]) || [];
+    h += '<div style="margin:2px 0;">' + (q > 1 ? '<b>Combo ' + (u + 1) + ':</b> ' : '<b>Khách chọn:</b> ') + tpl.map((c, s) => c.options ? '<select onchange="comboPick(' + index + ',' + u + ',' + s + ',this.value)" style="padding:3px 5px; font-size:12px; border:1px solid #d9c27a; border-radius:4px; width:auto; max-width:100%;">' + c.options.map((o, k) => '<option value="' + k + '"' + ((Number(pk[s]) || 0) === k ? ' selected' : '') + '>' + E(o) + '</option>').join('') + '</select>' : '').filter(Boolean).join(' ') + '</div>';
+  }
+  return h + '</div>';
+}
+function comboPick(index, u, s, v) { const it = cart[index]; if (!it) return; it.picks = it.picks || []; it.picks[u] = it.picks[u] || []; it.picks[u][s] = Number(v) || 0; renderCart(); }
+function menuTypeByName(name) {
+  try { const n = String(name).trim().toLowerCase(), m = Object.values(liveMenuObject || {}).find(x => x && String(x.name).trim().toLowerCase() === n); return m ? (m.type || '') : ''; } catch (e) { return ''; }
+}
+// Danh sách "tem cần in": mỗi ly / phần / món trong combo = 1 tem
+function labelUnits(o) {
+  const out = [];
+  (o.items || []).forEach(i => {
+    const q = Number(i.qty) || 0, us = comboUnitsOf(i), notes = labelNotesText(i);
+    for (let k = 0; k < q; k++) {
+      const cb = us.length ? (us[k] || us[us.length - 1]) : null;
+      if (!cb) { out.push({ name: String(i.name || ''), note: notes }); continue; }
+      cb.forEach(c => {
+        const noteOk = menuTypeByName(c.name) !== 'drink';   // ghi chú cuốn (không rau, sốt riêng...) không in lên tem nước
+        for (let j = 0; j < c.qty; j++) out.push({ name: c.name, note: '[' + String(i.name || '') + ']' + (noteOk && notes ? ' ' + notes : '') });
+      });
+    }
+  });
+  return out;
+}
 function kitchenTotalQty(o) { return (o.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0); }
 
 function prepareKitchenHTML(o, branchName) {
   const items = (o.items || []).map(i => {
     const notes = (i.notes && i.notes.length) ? `<div class="k-note">&gt;&gt; ${kEsc(i.notes.join(', '))}</div>` : '';
-    return `<div class="k-item">${Number(i.qty) || 0} x ${kEsc(i.name)}</div>${notes}`;
+    const kt = comboKitchenText(i), cbTxt = kt ? `<div class="k-note">gồm: ${kEsc(kt)}</div>` : '';
+    return `<div class="k-item">${Number(i.qty) || 0} x ${kEsc(i.name)}</div>${cbTxt}${notes}`;
   }).join('');
   const orderNote = o.orderNote ? `<div class="k-line"></div><div>GHI CHÚ ĐƠN: ${kEsc(o.orderNote)}</div>` : '';
   document.getElementById('kitchen-print').innerHTML = `
@@ -5298,6 +5510,7 @@ function buildKitchenLines(o, branchName) {
   L.push(btDash);
   (o.items || []).forEach(i => {
     wrapPlain((Number(i.qty) || 0) + ' x ' + i.name, BT_LINE_CHARS).forEach(l => L.push(l));
+    { const kt = comboKitchenText(i); if (kt) wrapPlain('gom: ' + kt, BT_LINE_CHARS - 2).forEach(l => L.push('  ' + l)); }
     if (i.notes && i.notes.length) wrapPlain('>> ' + i.notes.join(', '), BT_LINE_CHARS - 2).forEach(l => L.push('  ' + l));
   });
   L.push(btDash);
@@ -6316,6 +6529,7 @@ function buildCustomerLines(o, branchName) {
     const qty = Number(i.qty) || 0, price = Number(i.price) || 0, ld = Number(i.lineDiscount) || 0;
     itemsTotal += price * qty; lineDisc += ld;
     wrapPlain(i.name, W).forEach(l => L.push(l));
+    { const ct = comboChosenText(i); if (ct) wrapPlain('+ ' + ct, W - 2).forEach(l => L.push('  ' + l)); }
     if (i.notes && i.notes.length) wrapPlain('(' + i.notes.join(', ') + ')', W - 2).forEach(l => L.push('  ' + l));
     if (ld > 0) wrapPlain('KM ' + (i.promoName || '') + ': -' + money(ld), W - 2).forEach(l => L.push('  ' + l));
     push(btLR('  ' + qty + ' x ' + money(price), money(price * qty)));
@@ -6618,23 +6832,21 @@ function fitLabel(l) {
 }
 function prepareLabelHTML(o, branchName) {
   const box = document.getElementById('label-print'), C = LABEL_CFG;
-  const total = kitchenTotalQty(o);
+  const units = labelUnits(o), total = units.length;
   const dt = labelDateTime(o);
   const cust = (o.name && o.name !== 'Khách Lẻ') ? o.name : '';
   let n = 0, html = '';
-  (o.items || []).forEach(i => {
-    const notes = labelNotesText(i);
-    for (let k = 0; k < (Number(i.qty) || 0); k++) {
-      n++;
-      const topParts = (C.showNum ? '<span>#' + kEsc(o.order_number) + '</span>' : (C.showTime ? '<span></span>' : '')) + (C.showTime ? '<span>' + kEsc(dt) + '</span>' : '');
-      html += `<div class="lbl">
+  units.forEach(u => {
+    const notes = u.note;
+    n++;
+    const topParts = (C.showNum ? '<span>#' + kEsc(o.order_number) + '</span>' : (C.showTime ? '<span></span>' : '')) + (C.showTime ? '<span>' + kEsc(dt) + '</span>' : '');
+    html += `<div class="lbl">
         ${topParts ? `<div class="l-top">${topParts}</div>` : ''}
         ${cust && C.showCust ? `<div class="l-cust">${kEsc(cust)}</div>` : ''}
-        <div class="l-main"><div class="l-name">${kEsc(i.name)}</div>${C.showCount ? `<div class="l-n">${n}/${total}</div>` : ''}</div>
+        <div class="l-main"><div class="l-name">${kEsc(u.name)}</div>${C.showCount ? `<div class="l-n">${n}/${total}</div>` : ''}</div>
         ${notes && C.showNote ? `<div class="l-note">» ${kEsc(notes)}</div>` : ''}
         ${labelFoot ? `<div class="l-foot">${kEsc(labelFoot)}</div>` : ''}
       </div>`;
-    }
   });
   box.style.setProperty('--lw', labelW + 'mm');
   box.style.setProperty('--lh', labelH + 'mm');
@@ -6884,13 +7096,8 @@ async function labelSend(data) {
   }
 }
 function buildLabelSpecs(o) {
-  const total = kitchenTotalQty(o), dt = labelDateTime(o), cust = (o.name && o.name !== 'Khách Lẻ') ? o.name : '';
-  const specs = []; let n = 0;
-  (o.items || []).forEach(i => {
-    const notes = labelNotesText(i);
-    for (let k = 0; k < (Number(i.qty) || 0); k++) { n++; specs.push({ top1: '#' + o.order_number, top2: dt, cust, name: String(i.name || ''), n, total, note: notes, foot: labelFoot }); }
-  });
-  return specs;
+  const units = labelUnits(o), total = units.length, dt = labelDateTime(o), cust = (o.name && o.name !== 'Khách Lẻ') ? o.name : '';
+  return units.map((u, idx) => ({ top1: '#' + o.order_number, top2: dt, cust, name: u.name, n: idx + 1, total, note: u.note, foot: labelFoot }));
 }
 async function printLabelsBT(o) {
   const specs = buildLabelSpecs(o); if (!specs.length) return;
@@ -6981,9 +7188,10 @@ function prepareBillHTML(orderData, branchNameOverride) {
         if (i.notes && i.notes.length > 0) {
           notesText = `<br><span style="font-size:9px; font-style:italic; color:#000;">(${escHtmlOnline([].concat(i.notes).join(', '))})</span>`;
         }
+        const _ct = comboChosenText(i), chosenHtml = _ct ? `<br><span style="font-size:9px; color:#000;">+ ${escHtmlOnline(_ct)}</span>` : '';
         const promoText = ld > 0 ? `<br><span style="font-size:9px; color:#000;">KM ${escHtmlOnline(i.promoName || '')}: -${ld.toLocaleString()}</span>` : '';
 
-        itemsHtml += `<tr><td>${escHtmlOnline(i.name)}${notesText}${promoText}</td><td class="bill-center">${i.qty}</td><td class="bill-right">${(i.price || 0).toLocaleString()}</td><td class="bill-right">${((i.price || 0) * i.qty).toLocaleString()}</td></tr>`;
+        itemsHtml += `<tr><td>${escHtmlOnline(i.name)}${chosenHtml}${notesText}${promoText}</td><td class="bill-center">${i.qty}</td><td class="bill-right">${(i.price || 0).toLocaleString()}</td><td class="bill-right">${((i.price || 0) * i.qty).toLocaleString()}</td></tr>`;
       });
       document.getElementById('b-items-body').innerHTML = itemsHtml;
       document.getElementById('b-items-total').innerText = itemsOnlyTotal.toLocaleString();
@@ -7064,6 +7272,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (ONLINE_DELIVERY) orderData.deliveryType = ONLINE_DELIVERY;   // lưu cách nhận hàng vào lịch sử
       if (ONLINE_ORDER_ID) orderData.onlineOrderId = ONLINE_ORDER_ID;
       if (T.voucher) { orderData.voucherCode = T.voucher; orderData.voucherDiscount = T.voucherDiscount || 0; orderData.voucherProgramId = (APPLIED_VOUCHER && APPLIED_VOUCHER.programId) || ''; orderData.voucherProgram = (APPLIED_VOUCHER && APPLIED_VOUCHER.name) || ''; }
+      { const _gl = cart.filter(it => Number(it.price) === 0 && /\[TẶNG/.test(it.name || '')); if (_gl.length) orderData.gifts = _gl.map(it => (it.giftProgramName || 'Quà tặng') + ': ' + String(it.name).replace(/\s*\[TẶNG[^\]]*\]\s*/g, ' ').trim() + (it.qty > 1 ? ' x' + it.qty : '')); }
       if (T.billLabel && T.billLabel.indexOf('Giảm tay') === 0) {   // mọi lần giảm tay đều để lại dấu vết
         orderData.manualDiscountBy = CURRENT_USER_NAME || '';
         auditEvent('giảm giá tay', [nextData.invoice_code + ': ' + T.billLabel + ' −' + fmtMoney(T.billDiscount) + 'đ']);
@@ -8144,8 +8353,155 @@ function escHtmlOnline(t) {
       if (Array.isArray(o.items)) return o.items.filter(Boolean);
       return typeof o.items === 'object' ? Object.values(o.items).filter(Boolean) : [];
     }
+    // ====================== CHƯƠNG TRÌNH TẶNG MÓN ======================
+    // Lưu ở promoSettings/gifts (app khách đặt món đọc chung). Chưa cài thì dùng chương trình mặc định cũ: đơn từ 200K tặng Trà tắc / Sương sáo.
+    const GIFT_LEGACY = [{ id: 'legacy200', name: 'Quà tặng đơn từ 200K', minOrder: 200000, basis: 'gross', mode: 'choose', qty: 1, pos: true, app: true, active: true, branch: 'ALL', startDate: '', endDate: '', choices: [{ id: '9998', name: 'Trà tắc tươi', type: 'drink' }, { id: '9998', name: 'Trà sương sáo', type: 'drink' }] }];
+    let giftPick = {}, giftEditId = '', giftSel = new Set();
+    const giftArr = x => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.keys(x).sort().map(k => x[k]).filter(Boolean) : []);
+    function giftProgramsAll() {
+      if (!promoSettings.giftsConfigured) return GIFT_LEGACY.map(g => Object.assign({}, g, { choices: g.choices.slice() }));
+      const m = promoSettings.gifts || {};
+      return Object.keys(m).map(k => Object.assign({}, m[k], { id: k, choices: giftArr(m[k].choices).filter(c => c && c.name) }));
+    }
+    function isGiftRunning(g, ch) {
+      if (!g || g.active === false || !g.choices || !g.choices.length) return false;
+      if (ch === 'pos' && g.pos === false) return false;
+      if (ch === 'app' && g.app === false) return false;
+      const t = todayStr();
+      if (g.startDate && t < g.startDate) return false;
+      if (g.endDate && t > g.endDate) return false;
+      if (g.branch && g.branch !== 'ALL' && g.branch !== CURRENT_BRANCH) return false;
+      return true;
+    }
+    const giftBasisVal = (g, T) => g.basis === 'net' ? T.itemsAfterLine : T.itemsGross;
+    function giftLine(g, c) { return { id: String(c.id || '9998'), name: '[TẶNG] ' + c.name, price: 0, type: c.type || 'drink', qty: Math.min(5, Math.max(1, Number(g.qty) || 1)), notes: [], availableNotes: [], autoGift: true, giftProgramId: g.id, giftProgramName: g.name }; }
+    // Tự thêm / bỏ dòng quà trong giỏ theo tổng tiền hiện tại (chạy đầu mỗi lần vẽ giỏ hàng)
+    function syncGiftLines() {
+      cart = cart.filter(it => !it.autoGift);
+      window.GIFT_UI = { eligible: [], next: null };
+      if (!cart.length) { giftPick = {}; return; }
+      if (ONLINE_PAID_CART) return;   // đơn online: quà đã nạp riêng lúc nhận đơn
+      const T0 = computeTotals();
+      giftProgramsAll().filter(g => isGiftRunning(g, 'pos')).forEach(g => {
+        const need = Number(g.minOrder) || 0, val = giftBasisVal(g, T0);
+        if (val > 0 && val >= need) {
+          if (g.mode === 'all') { g.choices.forEach(c => cart.push(giftLine(g, c))); GIFT_UI.eligible.push({ g, picked: -2 }); }
+          else {
+            let pk = giftPick[g.id]; if (pk === undefined || pk >= g.choices.length) pk = 0; giftPick[g.id] = pk;
+            if (pk >= 0) cart.push(giftLine(g, g.choices[pk]));
+            GIFT_UI.eligible.push({ g, picked: pk });
+          }
+        } else if (need > val && (!GIFT_UI.next || need - val < GIFT_UI.next.gap)) GIFT_UI.next = { g, gap: need - val };
+      });
+    }
+    function giftChoose(id, v) { giftPick[id] = Number(v); renderCart(); }
+    function renderGiftBox() {
+      const box = document.getElementById('gift-box'); if (!box) return;
+      const U = window.GIFT_UI || { eligible: [], next: null }, E = escHtmlOnline; let h = '';
+      U.eligible.forEach(e => {
+        const g = e.g;
+        if (g.mode === 'all') h += '<div><b>🎁 ' + E(g.name) + ':</b> tặng ' + g.choices.map(c => E(c.name)).join(' + ') + '</div>';
+        else h += '<div><b>🎁 ' + E(g.name) + ':</b> <select onchange="giftChoose(\'' + g.id + '\', this.value)">' + g.choices.map((c, i) => '<option value="' + i + '"' + (e.picked === i ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '<option value="-1"' + (e.picked < 0 ? ' selected' : '') + '>— Không tặng —</option></select></div>';
+      });
+      if (U.next) h += '<div>Mua thêm <b>' + fmtMoney(U.next.gap) + 'đ</b> để được tặng: ' + E(U.next.g.name) + '</div>';
+      box.innerHTML = h; box.style.display = h ? 'block' : 'none';
+    }
+    function onlineGiftItemsOf(o) {
+      return giftArr(o && o.giftItems).map(x => ({ programId: cleanOnlineTxt(x.programId || '', 40), programName: cleanOnlineTxt(x.programName || '', 80), id: cleanOnlineTxt(x.id || '', 60), name: cleanOnlineTxt(x.name || '', 100), qty: parseMoney(x.qty) || 1, min: parseMoney(x.min) })).filter(x => x.name);
+    }
+    // ----- Cài đặt (BOD) -----
+    function openGiftSettings() {
+      if (!can('promoManage')) return alert('⚠️ Bạn chưa được cấp quyền quản lý khuyến mãi.');
+      closeVoucherModal(); openPromoModal();
+      setTimeout(() => { const e = document.getElementById('gift-settings'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
+    }
+    function giftCondText(g) { return (Number(g.minOrder) ? 'Đơn từ <b>' + fmtMoney(g.minOrder) + 'đ</b>' : '<b>Mọi đơn</b>') + '<br><small>' + (g.basis === 'net' ? 'tính sau giảm món' : 'tính trước giảm giá') + '</small>'; }
+    function renderGiftList() {
+      const box = document.getElementById('gift-list'); if (!box) return;
+      const list = giftProgramsAll().concat(promoSettings.giftsConfigured ? [] : []), E = escHtmlOnline, legacy = !promoSettings.giftsConfigured;
+      if (!list.length) { box.innerHTML = '<p style="font-size:12px;color:#777;margin:4px 0;">Chưa có chương trình tặng món nào.</p>'; return; }
+      box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Điều kiện</th><th>Quà tặng</th><th>Áp dụng</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + list.map(g => {
+        const on = g.active !== false, i = '\'' + g.id + '\'';
+        return '<tr><td><b>' + E(g.name) + '</b>' + (legacy ? '<br><small style="color:#e65100;">Mặc định có sẵn (bấm Sửa để tùy chỉnh)</small>' : '') + '</td><td>' + giftCondText(g) + '</td>'
+          + '<td style="text-align:left;font-size:12px;">' + (g.mode === 'all' ? 'Tặng tất cả: ' : 'Khách chọn 1: ') + g.choices.map(c => E(c.name)).join(' / ') + (Number(g.qty) > 1 ? ' (mỗi món x' + g.qty + ')' : '') + '</td>'
+          + '<td style="font-size:12px;">' + (g.pos === false ? '' : '🏪 POS<br>') + (g.app === false ? '' : '📱 App order<br>') + '<small>' + (g.branch && g.branch !== 'ALL' ? 'Chỉ ' + E(g.branch) : 'Mọi chi nhánh') + (g.startDate || g.endDate ? '<br>' + E(g.startDate || '…') + ' → ' + E(g.endDate || '…') : '') + '</small></td>'
+          + '<td style="font-weight:bold;color:' + (on ? '#1b6e4a' : '#777') + ';">' + (on ? 'Đang bật' : 'Tạm tắt') + '</td>'
+          + '<td style="white-space:nowrap;"><button class="btn-action btn-edit" onclick="openGiftForm(' + i + ')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleGiftProgram(' + i + ')">' + (on ? '⏸ Tắt' : '▶ Bật') + '</button> <button class="btn-action btn-del" onclick="deleteGiftProgram(' + i + ')">🗑 Xóa</button></td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    function renderGiftMenuList() {
+      const box = document.getElementById('g-menu-list'); if (!box) return;
+      const q = String((document.getElementById('g-menu-search') || {}).value || '').trim().toLowerCase(), E = escHtmlOnline;
+      const items = Object.keys(liveMenuObject || {}).map(k => liveMenuObject[k]).filter(m => m && typeof m === 'object' && m.name).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'vi') || String(a.name).localeCompare(String(b.name), 'vi'));
+      const shown = items.filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.category || '').toLowerCase().includes(q));
+      box.innerHTML = shown.length ? shown.map(m => { const id = String(m.id != null ? m.id : ''); return '<label><input type="checkbox" ' + (giftSel.has(id) ? 'checked' : '') + ' onchange="giftToggleSel(\'' + id.replace(/['\\]/g, '') + '\', this.checked)"> <span>' + E(m.name) + ' <small style="display:inline;color:#888;">· ' + E(m.category || '') + ' · ' + fmtMoney(parseMoney(m.price)) + 'đ</small></span></label>'; }).join('') : '<small>Không có món phù hợp.</small>';
+      const c = document.getElementById('g-sel-count'); if (c) c.textContent = 'Đã chọn ' + giftSel.size + ' món từ menu.';
+    }
+    function giftToggleSel(id, on) { if (on) giftSel.add(String(id)); else giftSel.delete(String(id)); const c = document.getElementById('g-sel-count'); if (c) c.textContent = 'Đã chọn ' + giftSel.size + ' món từ menu.'; }
+    function openGiftForm(id, template) {
+      if (!can('promoManage')) return;
+      const g = id ? giftProgramsAll().find(x => x.id === id) : null, s = (i, v) => { document.getElementById(i).value = v; };
+      giftEditId = g ? g.id : '';
+      giftSel = new Set(); document.getElementById('g-menu-search').value = '';
+      const menuIds = new Set(Object.keys(liveMenuObject || {}).map(k => String((liveMenuObject[k] || {}).id != null ? liveMenuObject[k].id : '')));
+      const extra = [];
+      if (g) g.choices.forEach(c => { if (menuIds.has(String(c.id)) && String(c.id) !== '9998') giftSel.add(String(c.id)); else extra.push(c.name); });
+      s('g-name', g ? g.name : (template ? 'Quà tặng đơn từ 200K' : '')); s('g-min', g ? (Number(g.minOrder) || 0) : (template ? 200000 : 0));
+      s('g-basis', g ? (g.basis || 'gross') : 'gross'); s('g-mode', g ? (g.mode || 'choose') : 'choose'); s('g-qty', g ? (Number(g.qty) || 1) : 1);
+      s('g-extra', g ? extra.join('\n') : (template ? 'Trà tắc tươi\nTrà sương sáo' : ''));
+      document.getElementById('g-pos').checked = g ? g.pos !== false : true; document.getElementById('g-app').checked = g ? g.app !== false : true;
+      document.getElementById('g-branch').innerHTML = '<option value="ALL">Tất cả chi nhánh</option>' + branchList.map(b => '<option value="' + b + '">Chỉ ' + b + '</option>').join(''); s('g-branch', g ? (g.branch || 'ALL') : 'ALL');
+      s('g-from', g ? (g.startDate || '') : ''); s('g-to', g ? (g.endDate || '') : '');
+      document.getElementById('g-form-title').textContent = g ? '✏️ Sửa: ' + g.name : (template ? '⚡ Tạo mẫu: tặng nước đơn từ 200K' : '➕ Thêm chương trình tặng món');
+      renderGiftMenuList(); document.getElementById('g-form').style.display = 'block'; document.getElementById('g-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    async function saveGiftProgram() {
+      if (!can('promoManage')) return alert('⚠️ Bạn chưa được cấp quyền quản lý khuyến mãi.');
+      if (!db) return alert('Chưa kết nối Firebase!');
+      const g = i => document.getElementById(i).value, name = g('g-name').trim().replace(/[<>]/g, '').slice(0, 80);
+      if (!name) return alert('Nhập tên chương trình.');
+      const min = Math.max(0, Math.round(Number(g('g-min')) || 0)), qty = Math.min(5, Math.max(1, Math.round(Number(g('g-qty')) || 1)));
+      const choices = []; giftSel.forEach(id => { const m = (liveMenuObject || {})[id] || Object.values(liveMenuObject || {}).find(x => x && String(x.id) === id); if (m && m.name) choices.push({ id: String(id), name: String(m.name).slice(0, 100), type: m.type || 'drink' }); });
+      g('g-extra').split('\n').map(x => x.trim().replace(/[<>]/g, '').slice(0, 100)).filter(Boolean).forEach(n => choices.push({ id: '9998', name: n, type: 'drink' }));
+      if (!choices.length) return alert('Chọn ít nhất 1 món để tặng (từ menu hoặc nhập tay).');
+      if (choices.length > 12) return alert('Tối đa 12 món tặng cho 1 chương trình.');
+      const pos = document.getElementById('g-pos').checked, app = document.getElementById('g-app').checked;
+      if (!pos && !app) return alert('Chọn ít nhất 1 nơi áp dụng (POS hoặc App order).');
+      if (g('g-from') && g('g-to') && g('g-to') < g('g-from')) return alert('Ngày kết thúc phải sau ngày bắt đầu.');
+      const old = giftEditId ? giftProgramsAll().find(x => x.id === giftEditId) : null, who = CURRENT_USER_NAME || '';
+      const prog = { name, active: old ? old.active !== false : true, minOrder: min, basis: g('g-basis'), mode: g('g-mode'), qty, choices, pos, app, branch: g('g-branch') || 'ALL', startDate: g('g-from') || '', endDate: g('g-to') || '',
+        createdAt: old && old.createdAt ? old.createdAt : Date.now(), createdBy: old && old.createdBy ? old.createdBy : who, updatedAt: Date.now(), updatedBy: who };
+      const id = giftEditId || db.ref('promoSettings/gifts').push().key, up = {};
+      up['gifts/' + id] = prog; up['giftsConfigured'] = true;
+      if (!promoSettings.giftsConfigured && id !== 'legacy200') up['gifts/legacy200'] = Object.assign({}, GIFT_LEGACY[0], { createdAt: Date.now(), createdBy: 'Mặc định' });   // giữ chương trình 200K cũ, không tự mất
+      try {
+        await db.ref('promoSettings').update(up);
+        auditEvent(old ? 'sửa chương trình tặng món' : 'tạo chương trình tặng món', [name + ' · từ ' + fmtMoney(min) + 'đ · ' + choices.map(c => c.name).join(' / ')]);
+        document.getElementById('g-form').style.display = 'none'; posToast('✅ Đã lưu chương trình tặng món');
+      } catch (e) { alert('Không lưu được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function toggleGiftProgram(id) {
+      if (!can('promoManage') || !db) return;
+      const g = giftProgramsAll().find(x => x.id === id); if (!g) return;
+      try {
+        if (!promoSettings.giftsConfigured) await db.ref('promoSettings').update({ giftsConfigured: true, ['gifts/' + id]: Object.assign({}, GIFT_LEGACY[0], { active: false }) });
+        else await db.ref('promoSettings/gifts/' + id + '/active').set(g.active === false);
+        auditEvent(g.active === false ? 'bật chương trình tặng món' : 'tắt chương trình tặng món', [g.name]);
+      } catch (e) { alert('Không đổi được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function deleteGiftProgram(id) {
+      if (!can('promoManage') || !db) return;
+      const g = giftProgramsAll().find(x => x.id === id); if (!g) return;
+      if (!confirm('Xóa chương trình tặng món "' + g.name + '"?\nĐơn đã bán không bị ảnh hưởng.')) return;
+      try {
+        if (!promoSettings.giftsConfigured) await db.ref('promoSettings').update({ giftsConfigured: true, gifts: null });
+        else await db.ref('promoSettings/gifts/' + id).remove();
+        auditEvent('xóa chương trình tặng món', [g.name]); posToast('🗑 Đã xóa ' + g.name);
+      } catch (e) { alert('Không xóa được: ' + (e && e.message ? e.message : e)); }
+    }
     // Quà tặng đơn từ 200K: app order lưu ở mục riêng "gifts", ví dụ ["Quà 200k: Trà tắc tươi"]
     function onlineGiftsOf(o) {
+      const gi = onlineGiftItemsOf(o); if (gi.length) return gi.map(x => x.name + (x.qty > 1 ? ' x' + x.qty : ''));
       if (!o || !o.gifts) return [];
       const arr = Array.isArray(o.gifts) ? o.gifts : (typeof o.gifts === 'object' ? Object.values(o.gifts) : [o.gifts]);
       return arr.filter(Boolean).slice(0, 1).map(g => { const t = cleanOnlineTxt(String(g), 120), k = t.indexOf(':'); return (k >= 0 ? t.slice(k + 1) : t).trim(); }).filter(Boolean);
@@ -8505,9 +8861,20 @@ function escHtmlOnline(t) {
       }));
       let _giftTxt = '';
       {
-        const gross = cart.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0), gifts = onlineGiftsOf(order);
-        if (gifts.length && gross >= 200000) gifts.forEach(g => { cart.push({ id: "9998", name: g + ' [TẶNG 200K]', price: 0, type: 'drink', qty: 1, notes: [] }); _giftTxt += '\n🎁 Đã thêm ly tặng: ' + g + ' (0đ)'; });
-        else if (gifts.length) _giftTxt = '\n⚠️ Đơn có ghi quà tặng nhưng tổng món chưa đủ 200K nên KHÔNG thêm ly tặng.';
+        const gItems = onlineGiftItemsOf(order);
+        if (gItems.length) {   // app order mới: quà theo chương trình do BOD cài, POS kiểm tra lại điều kiện
+          const T0 = computeTotals(), progs = giftProgramsAll();
+          gItems.slice(0, 6).forEach(gi => {
+            const g = progs.find(x => x.id === gi.programId), need = g ? (Number(g.minOrder) || 0) : (Number(gi.min) || 0), val = g && g.basis === 'net' ? T0.itemsAfterLine : T0.itemsGross;
+            const okName = !g || g.choices.some(c => String(c.name).trim().toLowerCase() === gi.name.toLowerCase());
+            if (val >= need && okName) { cart.push({ id: gi.id || '9998', name: '[TẶNG] ' + gi.name, price: 0, type: 'drink', qty: Math.min(3, Math.max(1, gi.qty || 1)), notes: [], giftProgramName: gi.programName || (g && g.name) || 'Quà tặng' }); _giftTxt += '\n🎁 Đã thêm quà tặng: ' + gi.name + ' (0đ)'; }
+            else _giftTxt += '\n⚠️ Quà "' + gi.name + '" KHÔNG thêm: ' + (okName ? 'đơn chưa đủ ' + fmtMoney(need) + 'đ' : 'món không thuộc chương trình tặng') + '.';
+          });
+        } else {   // app order cũ chỉ gửi chữ "gifts": giữ cách cũ (đơn từ 200K, 1 ly)
+          const gross = cart.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0), gifts = onlineGiftsOf(order);
+          if (gifts.length && gross >= 200000) gifts.forEach(g => { cart.push({ id: "9998", name: g + ' [TẶNG 200K]', price: 0, type: 'drink', qty: 1, notes: [] }); _giftTxt += '\n🎁 Đã thêm ly tặng: ' + g + ' (0đ)'; });
+          else if (gifts.length) _giftTxt = '\n⚠️ Đơn có ghi quà tặng nhưng tổng món chưa đủ 200K nên KHÔNG thêm ly tặng.';
+        }
       }
       ONLINE_PAID_CART = true; ONLINE_ORDER_ID = orderId; ONLINE_DELIVERY = ['pickup', 'customer_ship', 'shop_ship'].includes(order.deliveryType) ? order.deliveryType : '';
       document.getElementById('cust-phone').value = normalizePhoneVN(cleanOnlineTxt(order.phone || '', 20));
@@ -8633,7 +9000,8 @@ function escHtmlOnline(t) {
           : (pendingMenuImage === '' ? db.ref('shopMenuImages/' + id).remove() : db.ref('shopMenuImages/' + id).set(pendingMenuImage));
         const _oldItem = liveMenuObject[String(id)];
         db.ref('shopMenu/' + id).set({
-          id: String(id), name, price, appPrice, category, type, notes: selectedNotes, desc, labelNote: (document.getElementById('menu-item-label-note').value || '').trim().slice(0, 80)
+          id: String(id), name, price, appPrice, category, type, notes: selectedNotes, desc, labelNote: (document.getElementById('menu-item-label-note').value || '').trim().slice(0, 80),
+          components: comboPickerGet()
         }).then(() => imgTask).then(() => {
           if (!_oldItem) auditEvent('thêm món', [name + ' — ' + fmtMoney(price) + 'đ']);
           else if (Number(_oldItem.price) !== price) auditEvent('đổi giá món', [name + ': ' + fmtMoney(_oldItem.price) + 'đ → ' + fmtMoney(price) + 'đ']);
@@ -8681,6 +9049,7 @@ function escHtmlOnline(t) {
       document.getElementById('menu-form-title').innerText = '✏️ Sửa Món: ' + item.name;
       document.getElementById('menu-item-desc').value = item.desc || '';
       document.getElementById('menu-item-label-note').value = item.labelNote || '';
+      comboPickerSet(item.components);
       pendingMenuImage = null;
       document.getElementById('menu-item-image-file').value = '';
       const pv = document.getElementById('menu-item-image-preview');
@@ -8698,6 +9067,7 @@ function escHtmlOnline(t) {
       document.getElementById('menu-form-title').innerText = '➕ Thêm / Cập nhật Món';
       document.getElementById('menu-item-desc').value = '';
       document.getElementById('menu-item-label-note').value = '';
+      comboPickerSet([]);
       pendingMenuImage = null;
       document.getElementById('menu-item-image-file').value = '';
       const pv = document.getElementById('menu-item-image-preview');
@@ -8908,7 +9278,7 @@ function escHtmlOnline(t) {
             "item_91": { id: 91, name: "Panna cheese", price: 10000, category: "Topping nước", type: "drink", notes: ["nguyên bản 100%", "ít ngọt 50%", "đá chung", "đá riêng", "not applicable"] }
           };
           db.ref('shopMenu').set(fullMenuObject);
-          liveMenuObject = fullMenuObject;
+          liveMenuObject = fullMenuObject; try { renderComboPicker(); } catch (e) {}
         } else {
           let formattedMenu = {};
           if (Array.isArray(rawData)) {
@@ -8927,7 +9297,7 @@ function escHtmlOnline(t) {
               }
             });
           }
-          liveMenuObject = Object.keys(formattedMenu).length > 0 ? formattedMenu : rawData;
+          liveMenuObject = Object.keys(formattedMenu).length > 0 ? formattedMenu : rawData; try { renderComboPicker(); } catch (e) {}
         }
 
         renderPOSMenuAdmin(liveMenuObject);
@@ -8948,8 +9318,8 @@ function escHtmlOnline(t) {
       }, err => console.warn('Không đọc được promotions:', err.message));
       db.ref('promoSettings').on('value', snap => {
         const v = snap.val() || {};
-        promoSettings = { roundTo: v.roundTo != null ? Number(v.roundTo) : 1000, rules: v.rules || {}, rulesMeta: v.rulesMeta || null };
-        if (document.getElementById('promo-modal').style.display === 'flex') renderPromoRules();
+        promoSettings = { roundTo: v.roundTo != null ? Number(v.roundTo) : 1000, rules: v.rules || {}, rulesMeta: v.rulesMeta || null, gifts: v.gifts || {}, giftsConfigured: !!v.giftsConfigured };
+        if (document.getElementById('promo-modal').style.display === 'flex') { renderPromoRules(); renderGiftList(); }
         const sel = document.getElementById('promo-round');
         if (sel) sel.value = String(promoSettings.roundTo);
         renderCart();
@@ -8962,6 +9332,7 @@ function escHtmlOnline(t) {
       document.getElementById('promo-branch').innerHTML = '<option value="ALL">Tất cả chi nhánh</option>' + branchList.map(b => `<option value="${b}">Chỉ ${b}</option>`).join('');
       document.getElementById('promo-round').value = String(promoSettings.roundTo);
       renderPromoRules();
+      renderGiftList();
       buildPromoTargets();
       resetPromoForm();
       renderPromoTable();
