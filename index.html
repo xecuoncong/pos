@@ -8424,7 +8424,21 @@ function escHtmlOnline(t) {
       box.innerHTML = h; box.style.display = h ? 'block' : 'none';
     }
     function onlineGiftItemsOf(o) {
-      return giftArr(o && o.giftItems).map(x => ({ programId: cleanOnlineTxt(x.programId || '', 40), programName: cleanOnlineTxt(x.programName || '', 80), id: cleanOnlineTxt(x.id || '', 60), name: cleanOnlineTxt(x.name || '', 100), qty: parseMoney(x.qty) || 1, min: parseMoney(x.min) })).filter(x => x.name);
+      const gi = giftArr(o && o.giftItems).map(x => ({ programId: cleanOnlineTxt(x.programId || '', 40), programName: cleanOnlineTxt(x.programName || '', 80), id: cleanOnlineTxt(x.id || '', 60), name: cleanOnlineTxt(x.name || '', 100), qty: parseMoney(x.qty) || 1, min: parseMoney(x.min) })).filter(x => x.name);
+      if (gi.length) return gi;
+      // App order gửi quà dạng chữ "Tên chương trình: Tên món [xN]" (Firebase không nhận trường khác): ghép lại theo chương trình đang cài
+      const out = [], progs = giftProgramsAll();
+      giftArr(o && o.gifts).slice(0, 6).forEach(t => {
+        const txt = cleanOnlineTxt(String(t || ''), 160);
+        for (const g of progs) {
+          const pre = g.name + ': ';
+          if (!txt.startsWith(pre)) continue;
+          let rest = txt.slice(pre.length).trim(), qty = 1; const m = rest.match(/^(.*?)\s+x(\d)$/); if (m) { rest = m[1].trim(); qty = Number(m[2]); }
+          const c = g.choices.find(x => String(x.name).trim().toLowerCase() === rest.toLowerCase());
+          if (c) { out.push({ programId: g.id, programName: g.name, id: String(c.id || '9998'), name: c.name, qty, min: Number(g.minOrder) || 0 }); break; }
+        }
+      });
+      return out;
     }
     // ----- Cài đặt (BOD) -----
     function openGiftSettings() {
