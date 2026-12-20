@@ -2438,7 +2438,45 @@ main { min-height: 0; }
       hours: ['info', 'Thay đổi giờ mở cửa', 'Từ hôm nay quán mở cửa từ ... đến ...\nCảm ơn khách iu!'],
       promo: ['promo', 'Khuyến mãi hôm nay', 'Hôm nay quán có chương trình: ...']
     };
-    let _ntData = {}, _ntLog = {}, _ntEditId = null;
+    let _ntData = {}, _ntLog = {}, _ntEditId = null, _ntImage = '';
+    // Ảnh thông báo / chương trình: thu nhỏ rồi lưu thẳng trong thông báo (khoảng ≤ 125KB) để app khách tải nhanh
+    function compressNoticeImage(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader(); r.onerror = reject;
+        r.onload = () => {
+          const img = new Image(); img.onerror = reject;
+          img.onload = () => {
+            let side = 1000, out = '';
+            for (let t = 0; t < 4; t++) {
+              const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+              const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+              let q = 0.82; out = c.toDataURL('image/webp', q); const web = out.startsWith('data:image/webp'); if (!web) out = c.toDataURL('image/jpeg', q);
+              while (out.length > 170000 && q > 0.45) { q -= 0.1; out = c.toDataURL(web ? 'image/webp' : 'image/jpeg', q); }
+              if (out.length <= 170000) return resolve(out);
+              side = Math.round(side * 0.75);
+            }
+            resolve(out);
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    function ntShowImage() {
+      const w = document.getElementById('nt-img-wrap'), p = document.getElementById('nt-img-preview'); if (!w || !p) return;
+      if (_ntImage) { p.src = _ntImage; w.style.display = 'block'; } else { p.removeAttribute('src'); w.style.display = 'none'; }
+      const f = document.getElementById('nt-img-file'); if (f && !_ntImage) f.value = '';
+    }
+    async function onNoticeImagePicked(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try {
+        const out = await compressNoticeImage(f);
+        if (out.length > 260000) { inp.value = ''; return shMsg('Ảnh quá nặng, hãy chọn ảnh khác hoặc cắt nhỏ bớt.'); }
+        _ntImage = out; ntShowImage(); shMsg('');
+      } catch (e) { inp.value = ''; shMsg('Không đọc được ảnh này, thử ảnh khác nhé!'); }
+    }
+    function clearNoticeImage() { _ntImage = ''; ntShowImage(); }
     const ntEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const ntTime = n => n ? new Date(+n).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     const ntTypeLbl = { closed: '🔴 Nghỉ', info: '📢 Thường', promo: '🎁 KM' };
@@ -2456,7 +2494,7 @@ main { min-height: 0; }
         const r = _ntLog[id] || {}, on = live(id);
         return '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin-bottom:6px;' + (_ntEditId === id ? 'background:#fff7e0;' : '') + '">'
           + '<div style="display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#555;"><span>' + (on ? '<b style="color:#2a9d8f;">✅ ĐANG HIỆN</b>' : '⏸ Đã tắt') + ' · ' + ntTime(id) + '</span><span>' + (r.scope === 'ALL' ? 'Tất cả' : ntEsc(r.scope)) + ' · ' + (ntTypeLbl[r.type] || '') + '</span></div>'
-          + '<div style="font-weight:bold;margin:3px 0;">' + ntEsc(r.title || (r.message || '').slice(0, 50)) + '</div>'
+          + '<div style="font-weight:bold;margin:3px 0;">' + (r.image ? '🖼 ' : '') + ntEsc(r.title || (r.message || '').slice(0, 50) || '(chỉ có ảnh)') + '</div>'
           + '<div style="display:flex;gap:6px;"><button type="button" style="flex:1;padding:6px;border:0;border-radius:6px;background:#457b9d;color:#fff;font-weight:bold;" onclick="viewNotice(\'' + id + '\')">👁 Xem</button>'
           + '<button type="button" style="flex:1;padding:6px;border:0;border-radius:6px;background:#e07a00;color:#fff;font-weight:bold;" onclick="editNotice(\'' + id + '\')">✏️ Sửa</button></div></div>';
       }).join('') || '<div style="color:#888;font-size:12px;">Chưa có thông báo nào được đăng.</div>';
@@ -2469,6 +2507,9 @@ main { min-height: 0; }
         + '<label style="' + lab + '">Loại:</label><select id="nt-type" style="' + shInp + 'font-size:13px;">' + opt('closed', '🔴 Nghỉ / đóng cửa') + opt('info', '📢 Thông báo thường') + opt('promo', '🎁 Khuyến mãi') + '</select>'
         + '<label style="' + lab + '">Tiêu đề:</label><input id="nt-title" maxlength="80" style="' + shInp + 'font-size:13px;">'
         + '<label style="' + lab + '">Nội dung khách sẽ thấy:</label><textarea id="nt-msg" rows="4" maxlength="600" style="' + shInp + 'font-size:13px;font-family:inherit;"></textarea>'
+        + '<label style="' + lab + '">🖼 Ảnh thông báo / chương trình (tùy chọn):</label><input type="file" id="nt-img-file" accept="image/*" onchange="onNoticeImagePicked(this)" style="' + shInp + 'font-size:13px;">'
+        + '<div id="nt-img-wrap" style="display:none;margin:-2px 0 8px;"><img id="nt-img-preview" alt="" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #ddd;display:block;margin-bottom:4px;"><button type="button" onclick="clearNoticeImage()" style="padding:4px 10px;border:0;border-radius:6px;background:#8b1f1f;color:#fff;font-size:12px;">🗑 Bỏ ảnh</button></div>'
+        + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Ảnh tự thu nhỏ để khách tải nhanh. Có thể đăng chỉ ảnh (không cần chữ). Ảnh hiện ở đầu pop-up và thu nhỏ trên thanh thông báo của app khách.</div>'
         + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Hiện từ ngày:</label><input id="nt-from" type="date" style="' + shInp + 'font-size:13px;"></div><div style="flex:1;"><label style="' + lab + '">Đến hết ngày:</label><input id="nt-to" type="date" style="' + shInp + 'font-size:13px;"></div></div>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 6px;">Để trống ngày = hiện liên tục cho tới khi bấm Tắt.</div>'
         + '<label style="font-size:13px;display:block;margin-bottom:8px;"><input type="checkbox" id="nt-block"> ⛔ Chặn khách đặt món online trong thời gian này (chỉ áp dụng cho loại "Nghỉ")</label>'
@@ -2482,7 +2523,7 @@ main { min-height: 0; }
         + '<h4 style="margin:14px 0 6px;color:#8b1f1f;">🕘 Lịch sử thông báo</h4>' + hist);
       if (_ntEditId && _ntLog[_ntEditId]) {
         const r = _ntLog[_ntEditId], set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-        set('nt-scope', r.scope); set('nt-type', r.type); set('nt-title', r.title); set('nt-msg', r.message); set('nt-from', r.from); set('nt-to', r.to);
+        set('nt-scope', r.scope); set('nt-type', r.type); set('nt-title', r.title); set('nt-msg', r.message); set('nt-from', r.from); set('nt-to', r.to); _ntImage = r.image || ''; ntShowImage();
         const b = document.getElementById('nt-block'); if (b) b.checked = !!r.block;
       } else fillNoticeForm();
     }
@@ -2490,6 +2531,7 @@ main { min-height: 0; }
       const r = _ntLog[id]; if (!r) return;
       const on = Object.keys(_ntData).some(k => _ntData[k] && _ntData[k].enabled && _ntData[k].logId === id);
       document.getElementById('nt-view').innerHTML = '<div style="margin-top:10px;border:2px solid #457b9d;border-radius:8px;padding:8px;background:#f1f7fb;">'
+        + (/^data:image\//.test(r.image || '') ? '<img alt="" src="' + r.image + '" style="max-width:100%;max-height:240px;border-radius:8px;display:block;margin:0 auto 6px;">' : '')
         + '<div style="font-weight:bold;">👁 ' + ntEsc(r.title || '(không tiêu đề)') + '</div>'
         + '<div style="white-space:pre-line;margin:6px 0;">' + ntEsc(r.message) + '</div>'
         + '<div style="font-size:11px;color:#555;">Loại: ' + (ntTypeLbl[r.type] || '') + ' · Áp dụng: ' + (r.scope === 'ALL' ? 'Tất cả chi nhánh' : ntEsc(r.scope)) + (r.block ? ' · ⛔ chặn đặt món' : '') + '<br>Hiện: ' + (r.from || 'ngay') + ' → ' + (r.to || 'khi bấm tắt') + '<br>Đăng lúc ' + ntTime(r.createdAt || id) + ' bởi ' + ntEsc(r.createdBy || '') + (r.updatedAt && r.updatedAt !== r.createdAt ? ' · sửa lúc ' + ntTime(r.updatedAt) + ' bởi ' + ntEsc(r.updatedBy || '') : '') + '<br>Trạng thái: ' + (on ? '<b style="color:#2a9d8f;">đang hiện cho khách</b>' : 'đã tắt') + '</div>'
@@ -2500,7 +2542,7 @@ main { min-height: 0; }
     function fillNoticeForm() {
       if (_ntEditId) return;
       const k = shVal('nt-scope') || 'ALL', n = _ntData[k] || {}, set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-      set('nt-type', n.type || 'closed'); set('nt-title', n.title); set('nt-msg', n.message); set('nt-from', n.from); set('nt-to', n.to);
+      set('nt-type', n.type || 'closed'); set('nt-title', n.title); set('nt-msg', n.message); set('nt-from', n.from); set('nt-to', n.to); _ntImage = n.image || ''; ntShowImage();
       const b = document.getElementById('nt-block'); if (b) b.checked = !!n.block; set('nt-tpl', '');
     }
     function applyNoticeTpl() {
@@ -2519,14 +2561,14 @@ main { min-height: 0; }
           auditEvent('tắt thông báo khách', [scope === 'ALL' ? 'Tất cả chi nhánh' : scope]);
           alert('✔ Đã tắt thông báo. Khách không còn thấy pop-up này.'); _ntEditId = null; return openNoticeModal();
         }
-        if (!title && !msg) return shMsg('Nhập tiêu đề hoặc nội dung.');
+        if (!title && !msg && !_ntImage) return shMsg('Nhập tiêu đề, nội dung hoặc chọn ảnh.');
         if (from && to && to < from) return shMsg('Ngày kết thúc phải sau ngày bắt đầu.');
         const block = type === 'closed' && document.getElementById('nt-block').checked;
         const logId = _ntEditId || String(now), old = _ntLog[logId] || {};
-        await db.ref('shopNoticeLog/' + logId).set({ scope, type, title, message: msg, from: from || '', to: to || '', block, createdAt: old.createdAt || now, createdBy: old.createdBy || who, updatedAt: now, updatedBy: who });
+        await db.ref('shopNoticeLog/' + logId).set({ scope, type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, createdAt: old.createdAt || now, createdBy: old.createdBy || who, updatedAt: now, updatedBy: who });
         const isLive = _ntData[scope] && _ntData[scope].logId === logId;
-        if (histOnly) { if (isLive) await db.ref('shopNotice/' + scope).update({ type, title, message: msg, from: from || '', to: to || '', block, updatedAt: now, updatedBy: who }); }
-        else await db.ref('shopNotice/' + scope).set({ enabled: true, type, title, message: msg, from: from || '', to: to || '', block, id: now, logId, updatedAt: now, updatedBy: who });
+        if (histOnly) { if (isLive) await db.ref('shopNotice/' + scope).update({ type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, updatedAt: now, updatedBy: who }); }
+        else await db.ref('shopNotice/' + scope).set({ enabled: true, type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, id: now, logId, updatedAt: now, updatedBy: who });
         auditEvent((_ntEditId ? 'sửa' : 'đăng') + ' thông báo khách', [(scope === 'ALL' ? 'Tất cả chi nhánh' : scope) + ': ' + (title || msg).slice(0, 80)]);
         alert(histOnly ? '✔ Đã lưu bản sửa.' : '✔ Đã đăng. Khách mở app (hoặc đang mở sẵn) sẽ thấy pop-up ngay.'); _ntEditId = null; openNoticeModal();
       } catch (e) { shMsg('Không lưu được: ' + (e && e.message ? e.message : e)); }
