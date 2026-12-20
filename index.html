@@ -684,6 +684,7 @@ main { min-height: 0; }
           <div>Tiền hàng: <span id="goods-display">0đ</span></div>
           <div style="color:#457b9d;">🛵 Phí ship (hộ shipper): +<span id="ship-display">0đ</span></div>
         </div>
+        <div id="holiday-row-display" style="display:none; font-size:12px; font-weight:bold; margin-bottom:3px; color:#b45309;">🎊 <span id="holiday-label">Phụ thu Lễ/Tết</span> (<span id="holiday-rate">5</span>%): +<span id="holiday-amount">0đ</span></div>
         <div>Tổng thanh toán:</div>
         <div class="total-price" id="total-price">0đ</div>
         <div style="font-size:10px; color:#666; margin-top:2px;">Điểm cộng đơn này: +<span id="points-to-add">0</span> đ</div>
@@ -710,6 +711,7 @@ main { min-height: 0; }
       <div style="display:flex; gap:6px; margin-bottom:8px;">
         <button class="btn-quick-filter" id="online-tab-pending" onclick="switchOnlineTab('pending')">📲 Đơn chờ (<span id="online-tab-pending-count">0</span>)</button>
         <button class="btn-quick-filter" id="online-tab-scheduled" onclick="switchOnlineTab('scheduled')">📅 Đặt trước đã nhận (<span id="online-tab-scheduled-count">0</span>)</button>
+        <button class="btn-quick-filter" id="online-tab-processing" onclick="switchOnlineTab('processing')">⏳ Đã nhận, chưa lưu (<span id="online-tab-processing-count">0</span>)</button>
         <button class="btn-quick-filter" id="online-tab-cancelled" onclick="switchOnlineTab('cancelled')">❌ Đơn đã hủy (<span id="online-tab-cancelled-count">0</span>)</button>
       </div>
       <div id="online-orders-container" style="overflow-x:auto;">Đang tải danh sách đơn trực tuyến...</div>
@@ -909,6 +911,30 @@ main { min-height: 0; }
             <input type="number" id="cfg-invoice-padding" value="6" min="3" max="10" placeholder="6">
           </div>
         </div>
+
+        <h4 style="font-size:11px; color:#8b1f1f; margin:8px 0 4px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">🎊 Phụ Thu Lễ / Tết (BOD):</h4>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="form-group" style="grid-column:1/-1;">
+            <label style="color:#b45309;"><input type="checkbox" id="cfg-holiday-on"> Bật phụ thu Lễ/Tết (hiện ở cuối phần thanh toán và in trên bill)</label>
+          </div>
+          <div class="form-group">
+            <label>Mức phụ thu (từ 5% đến 10%):</label>
+            <input type="number" id="cfg-holiday-rate" value="5" min="5" max="10" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>Tên hiển thị trên bill:</label>
+            <input type="text" id="cfg-holiday-label" value="Phụ thu Lễ/Tết" maxlength="30">
+          </div>
+          <div class="form-group">
+            <label>Áp dụng từ ngày (tùy chọn):</label>
+            <input type="date" id="cfg-holiday-from">
+          </div>
+          <div class="form-group">
+            <label>Đến hết ngày (tùy chọn):</label>
+            <input type="date" id="cfg-holiday-to">
+          </div>
+        </div>
+        <div style="font-size:10.5px; color:#777; margin:2px 0 6px;">Phụ thu tính trên tiền hàng <b>sau giảm giá</b>, không tính phí ship. Để trống ngày thì áp dụng liên tục cho tới khi BOD tắt. Mỗi chi nhánh cấu hình riêng.</div>
 
         <h4 style="font-size:11px; color:#8b1f1f; margin:8px 0 4px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">Cấu Hình Thuế:</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
@@ -1674,6 +1700,7 @@ main { min-height: 0; }
       <div class="bill-row"><span>Tổng tiền hàng:</span><strong id="b-items-total">0</strong></div>
       <div class="bill-row" id="p-row-line-discount-bill" style="display:none;"><span>Giảm giá món (KM):</span><span>-<strong id="b-line-discount">0</strong></span></div>
       <div class="bill-row" id="p-row-discount-bill" style="display:none;"><span id="b-discount-label">Giảm giá:</span><span>-<strong id="b-discount-fee">0</strong></span></div>
+      <div class="bill-row" id="p-row-holiday-bill" style="display:none;"><span id="b-holiday-label">Phụ thu Lễ/Tết:</span><span>+<strong id="b-holiday">0</strong></span></div>
 
             <div id="p-tax-section">
         <div class="bill-row"><span>Trước thuế:</span><span id="b-pre-tax">0</span></div>
@@ -1755,6 +1782,7 @@ main { min-height: 0; }
       hours: "11h30 - 21h30",
       vatRate: 3,
       pitRate: 1.5,
+      holidayOn: false, holidayRate: 5, holidayLabel: 'Phụ thu Lễ/Tết', holidayFrom: '', holidayTo: '',
       pointRate: 10000,
       giftTier: 50,
       discountTier: 100,
@@ -3047,13 +3075,23 @@ main { min-height: 0; }
           document.getElementById('cfg-shift-required').checked = cfg.shiftRequired === true;
           document.getElementById('cfg-vat-rate').value = cfg.vatRate !== undefined ? cfg.vatRate : 3;
           document.getElementById('cfg-pit-rate').value = cfg.pitRate !== undefined ? cfg.pitRate : 1.5;
+          document.getElementById('cfg-holiday-on').checked = cfg.holidayOn === true;
+          document.getElementById('cfg-holiday-rate').value = cfg.holidayRate !== undefined ? cfg.holidayRate : 5;
+          document.getElementById('cfg-holiday-label').value = cfg.holidayLabel || 'Phụ thu Lễ/Tết';
+          document.getElementById('cfg-holiday-from').value = cfg.holidayFrom || '';
+          document.getElementById('cfg-holiday-to').value = cfg.holidayTo || '';
         });
       }
     }
 
     function saveShopConfig() {
       const targetBranch = document.getElementById('shop-cfg-branch').value;
+      const hOn = document.getElementById('cfg-holiday-on').checked, hRate = parseFloat(document.getElementById('cfg-holiday-rate').value);
+      const hFrom = document.getElementById('cfg-holiday-from').value, hTo = document.getElementById('cfg-holiday-to').value;
+      if (hOn && !(hRate >= 5 && hRate <= 10)) return alert('⚠️ Phụ thu Lễ/Tết chỉ được đặt từ 5% đến 10%.');
+      if (hFrom && hTo && hTo < hFrom) return alert('⚠️ Ngày kết thúc phụ thu phải sau ngày bắt đầu.');
       const cfgData = {
+        holidayOn: hOn, holidayRate: (hRate >= 5 && hRate <= 10) ? hRate : 5, holidayLabel: (document.getElementById('cfg-holiday-label').value.trim() || 'Phụ thu Lễ/Tết').replace(/[<>]/g, ''), holidayFrom: hFrom, holidayTo: hTo,
         shopName: document.getElementById('cfg-shop-name').value.trim() || 'CUỐN +',
         branchTitle: document.getElementById('cfg-branch-title').value.trim(),
         address: document.getElementById('cfg-shop-address').value.trim(),
@@ -3080,9 +3118,10 @@ main { min-height: 0; }
       if (db) {
         db.ref('branches/' + targetBranch + '/config').set(cfgData).then(() => {
           alert(`Đã lưu cấu hình cửa hàng & mốc tích điểm cho [${targetBranch}]!`);
+          try { auditEvent('cấu hình phụ thu Lễ/Tết', [targetBranch + ': ' + (hOn ? 'BẬT ' + cfgData.holidayRate + '%' + (hFrom || hTo ? ' (' + (hFrom || '…') + ' → ' + (hTo || '…') + ')' : '') : 'TẮT')]); } catch (e) {}
           if (targetBranch === CURRENT_BRANCH) {
             currentShopConfig = cfgData; SHIFT_ENABLED = cfgData.shiftRequired === true; shiftButtons();
-            applyShopConfigToUI();
+            applyShopConfigToUI(); renderCart();
           }
           closeShopConfigModal();
         });
@@ -3488,6 +3527,17 @@ main { min-height: 0; }
       if (p.branch && p.branch !== 'ALL' && p.branch !== CURRENT_BRANCH) return false;
       return true;
     }
+    // Phụ thu Lễ/Tết đang áp dụng (null nếu BOD tắt hoặc ngoài khoảng ngày)
+    function holidayInfo() {
+      const c = currentShopConfig || {};
+      if (c.holidayOn !== true) return null;
+      const rate = Number(c.holidayRate);
+      if (!(rate > 0)) return null;
+      const t = new Date(), p2 = n => String(n).padStart(2, '0'), today = t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate());
+      if (c.holidayFrom && today < c.holidayFrom) return null;
+      if (c.holidayTo && today > c.holidayTo) return null;
+      return { rate: Math.min(10, Math.max(5, rate)), label: c.holidayLabel || 'Phụ thu Lễ/Tết' };
+    }
     function roundMoney(x) {
       x = x > 0 ? x : 0;
       const step = Number(promoSettings.roundTo) || 0;
@@ -3584,10 +3634,12 @@ main { min-height: 0; }
       billDiscount = Math.min(billDiscount, itemsAfterLine);
 
       const shipFee = parseFloat((document.getElementById('ship-fee') || {}).value) || 0;
-      const rawTotal = itemsAfterLine - billDiscount + shipFee;
+      const hol = ONLINE_PAID_CART ? null : holidayInfo();   // đơn khách đã trả sẵn trên app thì không cộng thêm
+      const holBase = Math.max(0, itemsAfterLine - billDiscount), holidaySurcharge = hol && holBase > 0 ? Math.round(holBase * hol.rate / 100) : 0;
+      const rawTotal = itemsAfterLine - billDiscount + holidaySurcharge + shipFee;
       return {
         lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, billNote, warning, promoApplied, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
-        discountTotal: lineDiscountTotal + billDiscount, shipFee, rawTotal, total: roundMoney(rawTotal)
+        discountTotal: lineDiscountTotal + billDiscount, shipFee, holidaySurcharge, holidayRate: holidaySurcharge > 0 ? hol.rate : 0, holidayLabel: holidaySurcharge > 0 ? hol.label : '', rawTotal, total: roundMoney(rawTotal)
       };
     }
 
@@ -3732,8 +3784,13 @@ main { min-height: 0; }
       const shipRow = document.getElementById('ship-row-display');
       if (shipRow) {
         shipRow.style.display = T.shipFee > 0 ? 'block' : 'none';
-        document.getElementById('goods-display').innerText = Math.max(0, total - T.shipFee).toLocaleString() + 'đ';
+        document.getElementById('goods-display').innerText = Math.max(0, total - T.shipFee - (T.holidaySurcharge || 0)).toLocaleString() + 'đ';
         document.getElementById('ship-display').innerText = T.shipFee.toLocaleString() + 'đ';
+      }
+      const holRow = document.getElementById('holiday-row-display');
+      if (holRow) {
+        holRow.style.display = T.holidaySurcharge > 0 ? 'block' : 'none';
+        if (T.holidaySurcharge > 0) { document.getElementById('holiday-label').innerText = T.holidayLabel; document.getElementById('holiday-rate').innerText = T.holidayRate; document.getElementById('holiday-amount').innerText = T.holidaySurcharge.toLocaleString() + 'đ'; }
       }
       const pointsToAdd = Math.floor(T.itemsGross / (currentShopConfig.pointRate || 10000));
       document.getElementById('points-to-add').innerText = pointsToAdd;
@@ -4215,10 +4272,11 @@ function setHistoryFilterRange(rangeType) {
       });
       const ship = Math.max(0, Number(document.getElementById('eo-ship').value) || 0);
       const billDisc = Math.min(Math.max(0, Number(document.getElementById('eo-billdisc').value) || 0), Math.max(0, gross - lineDisc));
-      const total = Math.max(0, gross - lineDisc - billDisc + ship);
+      const holRate = Number((E.orig || {}).holidayRate) || 0, sur = holRate > 0 ? Math.round(Math.max(0, gross - lineDisc - billDisc) * holRate / 100) : 0;   // phụ thu giữ đúng % lúc bán
+      const total = Math.max(0, gross - lineDisc - billDisc + sur + ship);
       const vatR = (currentShopConfig.vatRate || 0) / 100, pitR = (currentShopConfig.pitRate || 0) / 100;
       const preTax = Math.round(Math.max(0, total - ship) / (1 + vatR + pitR));
-      return { gross, lineDisc, billDisc, ship, total, preTax, vat: Math.round(preTax * vatR), pit: Math.round(preTax * pitR) };
+      return { gross, lineDisc, billDisc, ship, sur, holRate, total, preTax, vat: Math.round(preTax * vatR), pit: Math.round(preTax * pitR) };
     }
     function recalcEditOrder() {
       if (!editingOrder) return;
@@ -4227,6 +4285,7 @@ function setHistoryFilterRange(rangeType) {
         '<div><span>Tiền hàng:</span><span>' + m(T.gross) + '</span></div>' +
         (T.lineDisc ? '<div><span>Giảm theo món:</span><span>-' + m(T.lineDisc) + '</span></div>' : '') +
         (T.billDisc ? '<div><span>Giảm toàn đơn:</span><span>-' + m(T.billDisc) + '</span></div>' : '') +
+        (T.sur ? '<div><span>Phụ thu Lễ/Tết (' + T.holRate + '%):</span><span>+' + m(T.sur) + '</span></div>' : '') +
         (T.ship ? '<div><span>Phí ship:</span><span>' + m(T.ship) + '</span></div>' : '') +
         '<div class="eo-total"><span>Tổng thanh toán mới:</span><span>' + m(T.total) + '</span></div>' +
         '<div style="font-size:10px; color:#8a7260;"><span>Tổng cũ: ' + m(old) + '</span><span>Chênh lệch: ' + (T.total - old >= 0 ? '+' : '-') + m(Math.abs(T.total - old)) + '</span></div>';
@@ -4347,7 +4406,7 @@ function setHistoryFilterRange(rangeType) {
         payMethod: document.getElementById('eo-pay').value, orderNote: document.getElementById('eo-note').value.trim(),
         items, itemsTotal: T.gross, lineDiscount: T.lineDisc, billDiscount: T.billDisc,
         discountLabel: T.billDisc > 0 ? (E.billLabel || 'Giảm giá') : '', discountAmount: T.lineDisc + T.billDisc,
-        shipFee: T.ship, shipOut: (String(prev.payMethod || '').indexOf('Sàn') >= 0 ? 0 : T.ship), total: T.total, cashGiven: cash, change: cash - T.total,
+        shipFee: T.ship, shipOut: (String(prev.payMethod || '').indexOf('Sàn') >= 0 ? 0 : T.ship), holidaySurcharge: T.sur > 0 ? T.sur : null, total: T.total, cashGiven: cash, change: cash - T.total,
         preTax: T.preTax, vat: T.vat, pit: T.pit, pointsEarned,
         editedAt: now, editedBy: CURRENT_USER_NAME || CURRENT_ROLE || '', editCount: (Number(prev.editCount) || 0) + 1, editLog: log
       };
@@ -6551,6 +6610,7 @@ function buildCustomerLines(o, branchName) {
   push(btLR('Tổng tiền hàng:', money(itemsTotal)));
   if (lineDisc > 0) push(btLR('Giảm giá món (KM):', '-' + money(lineDisc)));
   if (billDisc > 0) push(btLR((o.discountLabel || 'Giảm giá') + ':', '-' + money(billDisc)));
+  if ((Number(o.holidaySurcharge) || 0) > 0) push(btLR((o.holidayLabel || 'Phu thu Le/Tet') + (o.holidayRate ? ' (' + o.holidayRate + '%)' : '') + ':', '+' + money(o.holidaySurcharge)));
   if (cfg.showTaxOnBill !== false) {
     push(btLR('Trước thuế:', money(o.preTax)));
     push(btLR('Thuế GTGT (' + (cfg.vatRate != null ? cfg.vatRate : 3) + '%):', money(o.vat)));
@@ -7215,6 +7275,8 @@ function prepareBillHTML(orderData, branchNameOverride) {
       billRow.style.display = billDisc > 0 ? 'flex' : 'none';
       document.getElementById('b-discount-label').innerText = (orderData.discountLabel || 'Giảm giá') + ':';
       document.getElementById('b-discount-fee').innerText = billDisc.toLocaleString();
+      { const hr = document.getElementById('p-row-holiday-bill'), sur = Number(orderData.holidaySurcharge) || 0;
+        if (hr) { hr.style.display = sur > 0 ? 'flex' : 'none'; document.getElementById('b-holiday-label').innerText = (orderData.holidayLabel || 'Phụ thu Lễ/Tết') + (orderData.holidayRate ? ' (' + orderData.holidayRate + '%)' : '') + ':'; document.getElementById('b-holiday').innerText = sur.toLocaleString(); } }
       const shipRow = document.getElementById('p-row-ship-fee-bill');
       const ship = Number(orderData.shipFee) || 0;
       shipRow.style.display = ship > 0 ? 'flex' : 'none';
@@ -7278,6 +7340,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
         pointsEarned, createdBy: CURRENT_USER_NAME || "Thu ngân", createdByPhone: CURRENT_USER_PHONE || '', shiftId: CURRENT_SHIFT ? CURRENT_SHIFT.id : ''
       };
       if (ONLINE_PAID_CART) orderData.paidOnline = true;   // đơn khách đã chuyển khoản qua app
+      if (T.holidaySurcharge > 0) { orderData.holidaySurcharge = T.holidaySurcharge; orderData.holidayRate = T.holidayRate; orderData.holidayLabel = T.holidayLabel; }
       if (ONLINE_DELIVERY) orderData.deliveryType = ONLINE_DELIVERY;   // lưu cách nhận hàng vào lịch sử
       if (ONLINE_ORDER_ID) orderData.onlineOrderId = ONLINE_ORDER_ID;
       if (T.voucher) { orderData.voucherCode = T.voucher; orderData.voucherDiscount = T.voucherDiscount || 0; orderData.voucherProgramId = (APPLIED_VOUCHER && APPLIED_VOUCHER.programId) || ''; orderData.voucherProgram = (APPLIED_VOUCHER && APPLIED_VOUCHER.name) || ''; }
@@ -7303,6 +7366,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
           alert('⚠️ Không lưu được đơn: ' + (e && e.message ? e.message : e) + (_vRedeemed ? '\nVoucher đã được trả lại, chưa bị tính là đã dùng.' : ''));
           return;
         }
+        if (orderData.onlineOrderId) db.ref('branches/' + CURRENT_BRANCH + '/online_orders/' + orderData.onlineOrderId).update({ status: 'Đã lưu', savedAt: Date.now(), savedInvoice: nextData.invoice_code }).catch(err => console.warn('đánh dấu đơn online đã lưu', err));
         if (_vRedeemed) { auditEvent('dùng voucher', [vFmt(_vRedeemed) + ' · HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ']); vLog('dùng mã', { programId: orderData.voucherProgramId, name: orderData.voucherProgram }, 'HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ · tổng thu ' + fmtMoney(T.total) + 'đ · ' + (CURRENT_BRANCH || ''), { code: _vRedeemed }); }
 
         if (phone) {
@@ -8338,6 +8402,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
     }
 
     let onlineOrdersCache = [];
+    let processingOnlineOrdersCache = [], _procSavedMap = {}, _procReconAt = 0;   // đơn đã bấm Nhận nhưng chưa lưu thanh toán
     let cancelledOnlineOrdersCache = [];
     let onlineOrdersRef = null;
     let knownOnlineOrderIds = new Set();
@@ -8628,6 +8693,7 @@ function escHtmlOnline(t) {
         onlineOrdersCache = [];
         cancelledOnlineOrdersCache = [];
         scheduledPreOrdersCache = [];
+        processingOnlineOrdersCache = [];
         let hasNewOrder = false, newPreOrder = null;
         if (snapshot.exists()) {
           snapshot.forEach(child => {
@@ -8642,6 +8708,8 @@ function escHtmlOnline(t) {
               scheduledPreOrdersCache.push({ ...data, id: String(child.key).replace(/[^\w-]/g, '') });
             } else if (data.status === 'Đã hủy') {
               cancelledOnlineOrdersCache.push({ ...data, id: String(child.key).replace(/[^\w-]/g, '') });
+            } else if (data.status === 'Đang xử lý') {
+              processingOnlineOrdersCache.push({ ...data, id: String(child.key).replace(/[^\w-]/g, '') });
             }
           });
         }
@@ -8650,6 +8718,8 @@ function escHtmlOnline(t) {
         document.getElementById('online-tab-pending-count').innerText = onlineOrdersCache.length;
         document.getElementById('online-tab-cancelled-count').innerText = cancelledOnlineOrdersCache.length;
         { const sc = document.getElementById('online-tab-scheduled-count'); if (sc) sc.innerText = scheduledPreOrdersCache.length; }
+        processingOnlineOrdersCache.sort((x, y) => (y.timestamp || 0) - (x.timestamp || 0));
+        reconcileProcessingOrders(false);
 
         // Có đơn khách đặt MỚI (không tính các đơn có sẵn lúc vừa mở trang) -> phát nhạc báo
         if (hasNewOrder && !onlineOrdersFirstLoad) playNotificationSound(ONLINE_ALERT_REPEAT);
@@ -8672,12 +8742,13 @@ function escHtmlOnline(t) {
     function closeOnlineOrdersModal() { document.getElementById('online-modal').style.display = 'none'; }
     function switchOnlineTab(tab) {
       onlineModalTab = tab;
+      if (tab === 'processing') reconcileProcessingOrders(true);
       renderOnlineOrdersTable();
     }
 
     function renderOnlineOrdersTable() {
       // Tô sáng tab đang chọn
-      [['pending', 'online-tab-pending'], ['scheduled', 'online-tab-scheduled'], ['cancelled', 'online-tab-cancelled']].forEach(([key, id]) => {
+      [['pending', 'online-tab-pending'], ['scheduled', 'online-tab-scheduled'], ['processing', 'online-tab-processing'], ['cancelled', 'online-tab-cancelled']].forEach(([key, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
         const active = (onlineModalTab === key);
@@ -8692,6 +8763,14 @@ function escHtmlOnline(t) {
         const list = scheduledPreOrdersCache.slice().sort((a, b) => parseMoney(a.pickupAt) - parseMoney(b.pickupAt));
         container.innerHTML = '<div style="font-weight:bold;color:#6a4c93;border-bottom:3px solid #6a4c93;margin-bottom:8px;padding-bottom:3px;">📅 ĐƠN ĐẶT TRƯỚC ĐÃ XÁC NHẬN — xếp theo giờ hẹn (' + list.length + ')</div>'
           + '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">' + list.map(o => '<div style="flex:1;min-width:330px;max-width:520px;">' + onlineCardHtml(o) + '</div>').join('') + '</div>';
+        return;
+      }
+      if (onlineModalTab === 'processing') {
+        const list = processingOnlineOrdersCache.slice(0, 100);
+        if (!list.length) { container.innerHTML = '<p style="padding:15px; text-align:center;">Không có đơn nào đang ở trạng thái "đã nhận, chưa lưu".</p>'; return; }
+        container.innerHTML = '<div style="font-weight:bold;color:#c1121f;border-bottom:3px solid #c1121f;margin-bottom:8px;padding-bottom:3px;">⏳ ĐƠN ĐÃ BẤM NHẬN — kiểm tra đơn nào CHƯA lưu thanh toán (' + list.length + ')</div>'
+          + '<div style="font-size:11px;color:#777;margin-bottom:8px;">Đơn hiện ở đây khi đã bấm "Nhận Đơn" nhưng chưa lưu thanh toán (mất trang, làm mới, nạp đơn khác đè giỏ…). Đơn nào đã có trong lịch sử sẽ báo xanh, bấm "Ẩn" để dọn.</div>'
+          + '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">' + list.map(o => '<div style="flex:1;min-width:330px;max-width:520px;">' + processingCardHtml(o) + '</div>').join('') + '</div>';
         return;
       }
       if (onlineModalTab === 'cancelled') {
@@ -8714,6 +8793,54 @@ function escHtmlOnline(t) {
       container.innerHTML = '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">' + col('⚡ ĐƠN THƯỜNG (đặt ngay)', normal, '#2a9d8f') + col('📅 ĐƠN ĐẶT TRƯỚC (theo giờ hẹn)', pre, '#6a4c93') + '</div>';
     }
     const DELIVERY_LBL = { pickup: '🚶 Đến lấy tại quán', customer_ship: '🛵 Khách book ship', shop_ship: '🚀 Quán book ship' };
+    function processingCardHtml(o) {
+      const e = escHtmlOnline, sv = _procSavedMap[o.id] || '';
+      const head = '<div style="background:' + (sv ? '#2e7d32' : '#c1121f') + ';color:#fff;padding:6px 8px;font-weight:bold;border-radius:6px 6px 0 0;">' + (sv ? '✅ ĐÃ CÓ TRONG LỊCH SỬ · ' + e(sv) : '⚠️ ĐÃ NHẬN NHƯNG CHƯA LƯU ĐƠN') + ' · đặt lúc ' + e(o.time || '') + '</div>';
+      const btns = sv ? '<button class="btn-action btn-edit" style="background:#6c757d;" onclick="markOnlineSaved(\'' + o.id + '\')">🙈 Ẩn đơn này</button>'
+        : '<button class="btn-action btn-edit" onclick="acceptOnlineOrder(\'' + o.id + '\')">🔄 Nạp lại vào giỏ</button><button class="btn-action btn-edit" style="background:#457b9d;" onclick="restoreProcessingOnline(\'' + o.id + '\')">↩️ Trả về đơn chờ</button><button class="btn-action btn-edit" style="background:#6c757d;" onclick="markOnlineSaved(\'' + o.id + '\')">✅ Đã lưu rồi, ẩn</button>';
+      return '<div style="border:1px solid #d9c9b6;border-radius:8px;margin-bottom:8px;background:#fff;">' + head
+        + '<div style="padding:8px;font-size:12px;line-height:1.5;">'
+        + '<div><b>' + e(o.name) + '</b> · <strong>' + e(o.phone) + '</strong></div>'
+        + '<div>' + (DELIVERY_LBL[o.deliveryType] || '<b style="color:#c62828;">⚠️ Khách chưa chọn cách nhận hàng</b>') + (o.address ? ' · ' + e(o.address) : '') + '</div>'
+        + (o.note ? '<div style="color:#8b1f1f;">📝 ' + e(o.note) + '</div>' : '')
+        + '<div style="margin:4px 0;">' + onlineItemsHtml(o) + '</div>'
+        + '<div>' + onlineTotalHtml(o) + onlinePayHtml(o) + '</div>'
+        + '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">' + btns + '</div></div></div>';
+    }
+    async function markOnlineSaved(orderId) {
+      if (!can('online') || !db) return;
+      try { await db.ref('branches/' + CURRENT_BRANCH + '/online_orders/' + orderId).update({ status: 'Đã lưu', savedManually: true, savedAt: Date.now(), savedBy: CURRENT_USER_NAME || '' }); } catch (e) { alert('Không cập nhật được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function restoreProcessingOnline(orderId) {
+      if (!can('online') || !db) return;
+      if (!confirm('Trả đơn này về danh sách "Đơn chờ" để nhận lại?')) return;
+      try { await db.ref('branches/' + CURRENT_BRANCH + '/online_orders/' + orderId).update({ status: 'Chờ xử lý' }); } catch (e) { alert('Không cập nhật được: ' + (e && e.message ? e.message : e)); }
+    }
+    // Đối chiếu đơn "đã nhận" với lịch sử bán: có onlineOrderId khớp, hoặc cùng SĐT + cùng số tiền trong thời gian gần
+    function updateProcessingBadge() {
+      const n = processingOnlineOrdersCache.filter(o => !_procSavedMap[o.id] && (Date.now() - (o.timestamp || 0)) < 72 * 3600 * 1000).length;
+      const c = document.getElementById('online-tab-processing-count'); if (c) c.innerText = n;
+      const b = document.getElementById('online-count-badge'); if (b && n) b.innerText = b.innerText.replace(/ ⚠️\d+ chưa lưu$/, '') + ' ⚠️' + n + ' chưa lưu';
+    }
+    async function reconcileProcessingOrders(force) {
+      if (!db || !processingOnlineOrdersCache.length) { updateProcessingBadge(); return; }
+      if (!force && Date.now() - _procReconAt < 60000) { updateProcessingBadge(); return; }
+      _procReconAt = Date.now();
+      try {
+        const snap = await db.ref('branches/' + CURRENT_BRANCH + '/orders').limitToLast(400).once('value');
+        const list = []; snap.forEach(c => { const v = c.val(); if (v) list.push(v); });
+        processingOnlineOrdersCache.forEach(o => {
+          const ex = list.find(v => v.onlineOrderId === o.id);
+          if (ex) { _procSavedMap[o.id] = 'HD ' + (ex.invoice_code || ''); return; }
+          const ph = normalizePhoneVN(String(o.phone || '')), tot = resolveOnlineTotal(o).value, t0 = (o.timestamp || 0) - 5 * 60000;
+          const m = ph && list.find(v => normalizePhoneVN(String(v.phone || '')) === ph && (Number(v.created_at_timestamp) || 0) >= t0 && Math.abs((Number(v.total) || 0) - tot) <= 1000);
+          if (m) _procSavedMap[o.id] = 'HD ' + (m.invoice_code || '') + ' (khớp SĐT + số tiền)';
+        });
+      } catch (e) { console.warn('đối chiếu đơn đã nhận', e); }
+      updateProcessingBadge();
+      if (document.getElementById('online-modal').style.display === 'flex' && onlineModalTab === 'processing') renderOnlineOrdersTable();
+    }
+
     function onlineCardHtml(o) {
       const e = escHtmlOnline, pre = o.orderType === 'preorder' && parseMoney(o.pickupAt) > 0;
       let head;
@@ -8882,10 +9009,11 @@ function escHtmlOnline(t) {
 
     async function acceptOnlineOrder(orderId) {
       if (!can('online')) return alert('⚠️ Bạn chưa được cấp quyền xử lý đơn online.');
-      const order = onlineOrdersCache.find(o => o.id === orderId) || scheduledPreOrdersCache.find(o => o.id === orderId);
+      const order = onlineOrdersCache.find(o => o.id === orderId) || scheduledPreOrdersCache.find(o => o.id === orderId) || processingOnlineOrdersCache.find(o => o.id === orderId);
       if (!order) return;
+      if (cart.length > 0 && ONLINE_ORDER_ID !== orderId && !confirm('⚠️ Giỏ hàng đang có ' + cart.length + ' dòng món' + (ONLINE_ORDER_ID ? ' (đơn online đã nhận nhưng CHƯA lưu thanh toán)' : '') + '.\nNạp đơn này sẽ THAY THẾ giỏ hiện tại và mất các món đó.\nVẫn nạp đơn mới?')) return;
       if (order.orderType === 'preorder') { if (!confirm('📅 ĐƠN ĐẶT TRƯỚC — giờ hẹn: ' + (order.pickupLabel || '') + '\nNạp đơn vào giỏ ngay bây giờ?')) return; }
-      else if (SHOP_HOURS.enabled && !isShopOpenPOS()) { if (!confirm('⏰ Đang NGOÀI giờ mở cửa (' + hhmmP(SHOP_HOURS.openMin) + ' – ' + hhmmP(SHOP_HOURS.closeMin) + ').\nVẫn nhận đơn này?')) return; }
+      else if (order.status !== 'Đang xử lý' && SHOP_HOURS.enabled && !isShopOpenPOS()) { if (!confirm('⏰ Đang NGOÀI giờ mở cửa (' + hhmmP(SHOP_HOURS.openMin) + ' – ' + hhmmP(SHOP_HOURS.closeMin) + ').\nVẫn nhận đơn này?')) return; }
       if (!isOnlinePaid(order)) return alert('⚠️ Đơn này chưa xác nhận đã nhận tiền. Hãy kiểm tra ngân hàng rồi bấm "💰 Đã Nhận Tiền" trước.');
       cart = onlineItemsOf(order).map(i => ({
         id: cleanOnlineTxt(i.id || "1", 60), name: cleanOnlineTxt(i.name, 120), price: resolveOnlineItemPrice(i),
