@@ -280,11 +280,56 @@
 .app-row .app-nm { flex:1; min-width:0; font-weight:600; }
 .app-row .app-pr { font-weight:800; color:#8b1f1f; white-space:nowrap; }
 .app-row .app-pr small { display:block; font-size:9px; color:#e65100; font-weight:700; text-align:right; }
-.app-qty { display:none; align-items:center; gap:4px; flex:0 0 auto; }
-.app-row.on .app-qty { display:flex; }
+.app-qty { display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+.app-add { border:1px solid #2a9d8f; background:#fff; color:#1d7a6f; border-radius:14px; font-weight:bold; font-size:12px; padding:3px 10px; cursor:pointer; flex:0 0 auto; white-space:nowrap; }
+.app-row.on .app-add { background:#2a9d8f; color:#fff; }
+.app-lines { background:#fff7e6; border-bottom:1px solid #f1e8da; padding:2px 10px 6px 24px; }
+.app-line { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:5px 0; border-top:1px dashed #ecd9b8; }
+.app-line:first-child { border-top:0; }
+.app-line .app-line-no { font-size:11px; color:#8d6e63; font-weight:bold; min-width:42px; }
+.app-line .app-line-notes { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:4px; }
+.app-line .chip { font-size:11px; padding:3px 8px; }
+.app-line-del { border:0; background:transparent; color:#c62828; font-size:16px; cursor:pointer; padding:0 4px; margin-left:auto; }
+.app-split { border:1px dashed #2a9d8f; background:#fff; color:#1d7a6f; border-radius:8px; font-size:11.5px; font-weight:bold; padding:4px 10px; cursor:pointer; margin-top:4px; }
 .app-qty button { width:24px; height:24px; border:1px solid #8b1f1f; background:#fff; color:#8b1f1f; border-radius:50%; font-weight:bold; cursor:pointer; line-height:1; padding:0; }
 .app-qty .app-qty-n { min-width:18px; text-align:center; font-weight:800; }
 .app-sum { display:flex; justify-content:space-between; font-size:12px; font-weight:bold; color:#6b3b00; background:#fff7e6; border:1px dashed #d8a24a; border-radius:6px; padding:6px 10px; margin-bottom:8px; }
+/* ===== Màn nhập đơn app: giao diện LỚN, dễ nhìn và dễ bấm trên tablet ===== */
+#modal-app-order .modal-content { max-width: 920px !important; width: 98% !important; max-height: 96vh; padding: 18px 20px; }   /* !important vì khung có style inline 480px */
+#modal-app-order #app-modal-title { font-size: 22px !important; }
+#modal-app-order .pay-field { margin-bottom: 12px; }
+#modal-app-order .pay-field label { font-size: 14px; margin-bottom: 5px; }
+#modal-app-order .pay-field input { font-size: 18px; padding: 12px 14px; border-radius: 9px; }
+#modal-app-order .app-pick-search { font-size: 18px; padding: 13px 16px; }
+#modal-app-order .app-pick-list { max-height: 50vh; min-height: 240px; }
+#modal-app-order .app-cat-title { font-size: 14px; padding: 8px 14px; }
+#modal-app-order .app-row { font-size: 18px; padding: 13px 14px; gap: 12px; }
+#modal-app-order .app-row .app-pr { font-size: 18px; }
+#modal-app-order .app-row .app-pr small { font-size: 11px; }
+#modal-app-order .app-add { font-size: 16px; padding: 10px 20px; border-radius: 24px; min-height: 44px; border-width: 2px; }
+#modal-app-order .app-lines { padding: 4px 14px 12px 30px; }
+#modal-app-order .app-line { gap: 10px; padding: 10px 0; }
+#modal-app-order .app-line .app-line-no { font-size: 15px; min-width: 60px; }
+#modal-app-order .app-qty { gap: 8px; }
+#modal-app-order .app-qty button { width: 42px; height: 42px; font-size: 24px; border-width: 2px; }
+#modal-app-order .app-qty .app-qty-n { font-size: 22px; min-width: 32px; }
+#modal-app-order .app-line .chip { font-size: 15px; padding: 9px 15px; border-radius: 20px; }
+#modal-app-order .app-line-del { font-size: 26px; padding: 6px 14px; }
+#modal-app-order .app-split { font-size: 15px; padding: 11px 16px; margin-top: 6px; }
+#app-selected-box { background:#eefaf6; border:2px solid #2a9d8f; border-radius:10px; padding:8px 12px; margin-bottom:8px; }
+#app-selected-box .app-sel-title { font-weight:bold; color:#1d7a6f; font-size:15px; margin-bottom:4px; }
+#app-selected-box .app-sel-row { font-size:17px; padding:3px 0; border-top:1px dashed #b7e0d6; }
+#app-selected-box .app-sel-row:first-of-type { border-top:0; }
+#app-selected-box .app-sel-notes { color:#c1121f; font-weight:bold; }
+#modal-app-order .app-sum { font-size: 19px; padding: 12px 16px; }
+#modal-app-order .app-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; position: sticky; bottom: -18px; background: #fff6ea; padding: 10px 0 4px; margin-top: 12px; z-index: 5; }
+#modal-app-order .app-actions button { font-size: 16px; padding: 16px 10px; border-radius: 10px; line-height: 1.25; }
+@media screen and (max-width: 600px) {
+  #modal-app-order .modal-content { padding: 12px; }
+  #modal-app-order .app-row { font-size: 16px; padding: 11px 10px; }
+  #modal-app-order .app-actions { grid-template-columns: 1fr; }
+  #modal-app-order .app-pick-list { max-height: 44vh; }
+}
 /* ===== FIX iPad / tablet nằm ngang: chiều cao theo vùng nhìn thấy thật, cột cuộn tới được nút cuối ===== */
 @media screen and (min-width: 769px) {
   body { height: 100vh; height: 100dvh; }
@@ -778,18 +823,19 @@ main { min-height: 0; }
     <div class="modal-content" style="max-width:480px;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d8c3ae; padding-bottom:6px; margin-bottom:10px;">
         <h3 id="app-modal-title" style="color:#2a9d8f; font-size:15px; margin:0;">⚡ Tạo Đơn Nhanh - GrabFood</h3>
-        <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeAppModal()">✕</button>
+        <button class="btn-action btn-del" style="padding:6px 14px; font-size:18px;" onclick="closeAppModal()">✕</button>
       </div>
       <div class="pay-field">
         <label>Mã đơn hàng sàn (Ví dụ: 8899):</label>
         <input type="text" id="app-order-code" placeholder="Gõ mã đơn...">
       </div>
       <div class="pay-field">
-        <label>Chọn món khách đặt (tick chọn, giá theo giá trên sàn):</label>
+        <label>Chọn món khách đặt (bấm ＋ Thêm; cùng món khác ghi chú thì bấm "Tách dòng", giá theo giá trên sàn):</label>
         <div class="app-pick-box">
           <input type="text" class="app-pick-search" id="app-menu-search" placeholder="🔍 Tìm món..." oninput="renderAppMenuList()">
           <div class="app-pick-list" id="app-menu-list"></div>
         </div>
+        <div id="app-selected-box" style="display:none;"></div>
         <div class="app-sum"><span>Tạm tính theo giá sàn (<span id="app-sum-count">0</span> phần):</span><span id="app-sum-total">0đ</span></div>
       </div>
       <div class="pay-field">
@@ -800,7 +846,7 @@ main { min-height: 0; }
         <label>Ghi chú (Nếu có):</label>
         <input type="text" id="app-order-note" placeholder="VD: Khách dặn thêm ống hút...">
       </div>
-      <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+      <div class="app-actions" style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
         <button class="btn-pay" style="margin:0;" onclick="submitAppOrder(false)">💾 LƯU ĐƠN (Không in trên thiết bị này)</button>
         <button class="btn-print" id="btn-submit-app-order" style="margin:0;" onclick="submitAppOrder(true)">🖨️ LƯU & IN BILL TRỰC TIẾP</button>
         <button class="btn-print" style="margin:0; background:#e65100;" onclick="submitAppOrder('kitchen')">🍳 LƯU & CHỈ IN BILL BẾP</button>
@@ -2787,7 +2833,7 @@ main { min-height: 0; }
       document.getElementById('app-order-code').value = '';
       document.getElementById('app-order-price').value = '';
       document.getElementById('app-order-note').value = '';
-      appOrderSel = {}; appOrderNotes = {}; appPriceManual = false;
+      appOrderLines = []; appPriceManual = false;
       document.getElementById('app-menu-search').value = '';
       renderAppMenuList();
       recalcAppTotal();
@@ -2796,28 +2842,31 @@ main { min-height: 0; }
     }
 
     // ----- Chọn món cho đơn sàn: tick chọn, giá lấy theo "giá trên sàn" của từng món -----
-    let appOrderSel = {};          // key món -> số lượng
-    let appOrderNotes = {};        // key món -> các ghi chú đã chọn (hiện trên bill, bill bếp, tem)
+    // Mỗi DÒNG là một món + số lượng + ghi chú riêng, nên cùng 1 món có thể tách nhiều dòng khác ghi chú
+    let appOrderLines = [];        // [{ lid, k, qty, notes: [] }]
+    let appLineSeq = 0;
     let appPriceManual = false;    // true khi nhân viên tự sửa ô tổng tiền thực thu
     const appNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
     function appItemPrice(it) { const p = Number(it && it.appPrice) || 0; return p > 0 ? p : (Number(it && it.price) || 0); }
 
-    // Tính danh sách món + tổng tạm tính từ các món đã tick (hàm thuần, dễ kiểm tra)
-    function computeAppOrderLines(sel, menu, notesSel) {
+    // Tính danh sách món + tổng tạm tính từ các dòng đã chọn (hàm thuần, dễ kiểm tra)
+    function computeAppOrderLines(lines, menu) {
       const items = []; let sum = 0, count = 0;
-      Object.keys(sel || {}).forEach(k => {
-        const qty = Number(sel[k]) || 0, it = (menu || {})[k];
+      (lines || []).forEach(ln => {
+        const qty = Number(ln.qty) || 0, it = (menu || {})[ln.k];
         if (qty <= 0 || !it) return;
         const price = appItemPrice(it);
-        items.push({ id: String(it.id != null ? it.id : k), name: it.name, price, qty, type: it.type || 'food', notes: (notesSel && Array.isArray(notesSel[k])) ? notesSel[k].slice() : [] });
+        items.push({ id: String(it.id != null ? it.id : ln.k), name: it.name, price, qty, type: it.type || 'food', notes: Array.isArray(ln.notes) ? ln.notes.slice() : [] });
         sum += price * qty; count += qty;
       });
       return { items, sum, count };
     }
+    const appLinesOf = k => appOrderLines.filter(l => l.k === k);
 
     function renderAppMenuList() {
       const box = document.getElementById('app-menu-list');
       if (!box) return;
+      const keepTop = box.scrollTop;
       const q = appNorm((document.getElementById('app-menu-search') || {}).value);
       const groups = {};
       Object.keys(liveMenuObject || {}).forEach(k => {
@@ -2833,45 +2882,57 @@ main { min-height: 0; }
         return;
       }
       box.innerHTML = cats.map(cat => '<div class="app-cat-title">' + escHtmlOnline(cat) + '</div>' + groups[cat].map(k => {
-        const it = liveMenuObject[k], qty = appOrderSel[k] || 0, hasApp = (Number(it.appPrice) || 0) > 0;
-        const chips = (Array.isArray(it.notes) ? it.notes : []).map(n => '<span class="chip' + ((appOrderNotes[k] || []).includes(n) ? ' selected' : '') + '" data-k="' + escHtmlOnline(k) + '" data-note="' + escHtmlOnline(n) + '" onclick="toggleAppNote(this)">' + escHtmlOnline(n) + '</span>').join('');
-        const notesBox = chips ? '<div class="app-notes" data-k="' + escHtmlOnline(k) + '" style="display:' + (qty > 0 ? 'flex' : 'none') + ';">' + chips + '</div>' : '';
-        return '<div class="app-row' + (qty > 0 ? ' on' : '') + '" data-k="' + escHtmlOnline(k) + '">' +
-          '<label><input type="checkbox"' + (qty > 0 ? ' checked' : '') + ' onchange="toggleAppItem(this.closest(\'.app-row\').dataset.k, this.checked)">' +
-          '<span class="app-nm">' + escHtmlOnline(it.name) + '</span></label>' +
+        const it = liveMenuObject[k], lines = appLinesOf(k), hasApp = (Number(it.appPrice) || 0) > 0, ek = escHtmlOnline(k);
+        const totalQty = lines.reduce((s, l) => s + l.qty, 0);
+        const row = '<div class="app-row' + (lines.length ? ' on' : '') + '" data-k="' + ek + '">' +
+          '<span class="app-nm">' + escHtmlOnline(it.name) + (totalQty ? ' <small style="color:#1d7a6f;">×' + totalQty + '</small>' : '') + '</span>' +
           '<span class="app-pr">' + appItemPrice(it).toLocaleString() + 'đ' + (hasApp ? '' : '<small>(chưa có giá sàn)</small>') + '</span>' +
-          '<span class="app-qty"><button type="button" onclick="changeAppQty(this.closest(\'.app-row\').dataset.k, -1)">−</button><span class="app-qty-n">' + (qty || 1) + '</span><button type="button" onclick="changeAppQty(this.closest(\'.app-row\').dataset.k, 1)">+</button></span>' +
-          '</div>' + notesBox;
+          '<button type="button" class="app-add" onclick="addAppLine(this.closest(\'.app-row\').dataset.k)">' + (lines.length ? '✔ Thêm' : '＋ Thêm') + '</button></div>';
+        if (!lines.length) return row;
+        const notes = Array.isArray(it.notes) ? it.notes : [];
+        const lineHtml = lines.map((ln, idx) => '<div class="app-line" data-lid="' + ln.lid + '">' +
+          '<span class="app-line-no">Dòng ' + (idx + 1) + '</span>' +
+          '<span class="app-qty"><button type="button" onclick="changeAppLineQty(' + ln.lid + ', -1)">−</button><span class="app-qty-n">' + ln.qty + '</span><button type="button" onclick="changeAppLineQty(' + ln.lid + ', 1)">+</button></span>' +
+          '<button type="button" class="app-line-del" title="Xóa dòng này" onclick="removeAppLine(' + ln.lid + ')">✕</button>' +
+          (notes.length ? '<span class="app-line-notes">' + notes.map(n => '<span class="chip' + (ln.notes.includes(n) ? ' selected' : '') + '" data-lid="' + ln.lid + '" data-note="' + escHtmlOnline(n) + '" onclick="toggleAppNote(this)">' + escHtmlOnline(n) + '</span>').join('') + '</span>' : '') +
+          '</div>').join('');
+        return row + '<div class="app-lines">' + lineHtml + '<button type="button" class="app-split" onclick="addAppLine(\'' + ek.replace(/'/g, "\\'") + '\', true)">➕ Tách thêm 1 dòng cùng món (ghi chú khác)</button></div>';
       }).join('')).join('');
+      box.scrollTop = keepTop;
     }
-    function appRowOf(k) { return Array.from(document.querySelectorAll('#app-menu-list .app-row')).find(r => r.dataset.k === k); }
-    function toggleAppItem(k, on) {
-      if (on) appOrderSel[k] = appOrderSel[k] || 1; else { delete appOrderSel[k]; delete appOrderNotes[k]; }
-      const row = appRowOf(k);
-      if (row) {
-        row.classList.toggle('on', !!on); row.querySelector('.app-qty-n').innerText = appOrderSel[k] || 1;
-        const nb = row.nextElementSibling;
-        if (nb && nb.classList.contains('app-notes')) { nb.style.display = on ? 'flex' : 'none'; if (!on) nb.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected')); }
-      }
-      recalcAppTotal();
+    // Thêm món: món chưa có thì tạo dòng đầu; "Tách dòng" luôn tạo dòng mới (ghi chú riêng)
+    function addAppLine(k, forceNew) {
+      const lines = appLinesOf(k);
+      if (lines.length && !forceNew) { lines[lines.length - 1].qty = Math.min(lines[lines.length - 1].qty + 1, 99); }
+      else appOrderLines.push({ lid: ++appLineSeq, k, qty: 1, notes: [] });
+      renderAppMenuList(); recalcAppTotal();
     }
-    // Bấm chip ghi chú của món (giống ghi chú trong giỏ hàng POS)
+    function removeAppLine(lid) { appOrderLines = appOrderLines.filter(l => l.lid !== lid); renderAppMenuList(); recalcAppTotal(); }
+    // Bấm chip ghi chú của DÒNG (mỗi dòng có ghi chú riêng, hiện trên bill, bill bếp, tem)
     function toggleAppNote(el) {
-      const k = el.dataset.k, n = el.dataset.note;
-      if (!k || !n || !appOrderSel[k]) return;
-      const a = appOrderNotes[k] = appOrderNotes[k] || [], i = a.indexOf(n);
-      if (i >= 0) a.splice(i, 1); else a.push(n);
+      const lid = Number(el.dataset.lid), n = el.dataset.note, ln = appOrderLines.find(l => l.lid === lid);
+      if (!ln || !n) return;
+      const i = ln.notes.indexOf(n);
+      if (i >= 0) ln.notes.splice(i, 1); else ln.notes.push(n);
       el.classList.toggle('selected', i < 0);
+      renderAppSelected();
     }
-    function changeAppQty(k, d) {
-      const n = (appOrderSel[k] || 1) + d;
-      if (n <= 0) { const row = appRowOf(k); if (row) row.querySelector('input[type=checkbox]').checked = false; toggleAppItem(k, false); return; }
-      appOrderSel[k] = Math.min(n, 99);
-      const row = appRowOf(k); if (row) row.querySelector('.app-qty-n').innerText = appOrderSel[k];
-      recalcAppTotal();
+    function changeAppLineQty(lid, d) {
+      const ln = appOrderLines.find(l => l.lid === lid); if (!ln) return;
+      const n = ln.qty + d;
+      if (n <= 0) { removeAppLine(lid); return; }
+      ln.qty = Math.min(n, 99);
+      renderAppMenuList(); recalcAppTotal();
+    }
+    function renderAppSelected() {
+      const sb = document.getElementById('app-selected-box'); if (!sb) return;
+      const ln = appOrderLines.filter(l => liveMenuObject[l.k]);
+      sb.style.display = ln.length ? 'block' : 'none';
+      sb.innerHTML = '<div class="app-sel-title">🧾 Đơn đang nhập (' + ln.reduce((s, l) => s + l.qty, 0) + ' phần)</div>' + ln.map(l => '<div class="app-sel-row"><b>' + escHtmlOnline(liveMenuObject[l.k].name) + '</b> × ' + l.qty + (l.notes.length ? ' <span class="app-sel-notes">(' + l.notes.map(escHtmlOnline).join(', ') + ')</span>' : '') + '</div>').join('');
     }
     function recalcAppTotal() {
-      const r = computeAppOrderLines(appOrderSel, liveMenuObject);
+      renderAppSelected();
+      const r = computeAppOrderLines(appOrderLines, liveMenuObject);
       document.getElementById('app-sum-count').innerText = r.count;
       document.getElementById('app-sum-total').innerText = r.sum.toLocaleString() + 'đ';
       if (!appPriceManual) document.getElementById('app-order-price').value = r.sum > 0 ? r.sum : '';
@@ -2891,7 +2952,7 @@ main { min-height: 0; }
       let priceInput = parseFloat(document.getElementById('app-order-price').value) || 0;
       const note = document.getElementById('app-order-note').value.trim();
 
-      const picked = computeAppOrderLines(appOrderSel, liveMenuObject, appOrderNotes);
+      const picked = computeAppOrderLines(appOrderLines, liveMenuObject);
       const hasItems = picked.items.length > 0;
       if (!hasItems && priceInput <= 0) return alert("Vui lòng tick chọn món hoặc nhập tổng tiền thực thu hợp lệ!");
 
@@ -5348,22 +5409,82 @@ async function _reconnectPrinterSilently() {
   return false;
 }
 
+// ----- Lọc danh sách dò tìm Bluetooth: chỉ hiện máy in đã từng dùng (nhớ theo tên), khỏi lội qua cả trăm thiết bị quanh quán -----
+const BT_NAMES_KEY = { bill: 'cuon_printer_names', label: 'cuon_label_names' };
+function btKnownNames(kind) { try { const a = JSON.parse(localStorage.getItem(BT_NAMES_KEY[kind]) || '[]'); return Array.isArray(a) ? a.filter(Boolean).slice(0, 6) : []; } catch (e) { return []; } }
+function btRememberName(kind, dev) {
+  const raw = String((dev && dev.name) || '').trim(); if (!raw) return;
+  const pre = raw.replace(/[-_ ][0-9A-Fa-f]{4,6}$/, '').trim() || raw;   // bỏ đuôi mã ngẫu nhiên kiểu "_A1B2"
+  try { const a = btKnownNames(kind).filter(n => n !== pre); a.unshift(pre); localStorage.setItem(BT_NAMES_KEY[kind], JSON.stringify(a.slice(0, 6))); } catch (e) {}
+}
+async function btRequest(kind, services, allowFallback) {
+  const names = btKnownNames(kind);
+  if (!names.length) return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });
+  try { return await navigator.bluetooth.requestDevice({ filters: names.map(n => ({ namePrefix: n })), optionalServices: services }); }
+  catch (e) {
+    // Không thấy/không chọn máy in đã nhớ: cho phép xem tất cả thiết bị (đổi sang máy in mới)
+    if (allowFallback && e && e.name === 'NotFoundError' && confirm('Không chọn được máy in "' + names.join('", "') + '".\n\nBấm OK để xem TẤT CẢ thiết bị Bluetooth quanh đây (khi đổi sang máy in mới).\nBấm Hủy để thoát.')) {
+      return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });
+    }
+    throw e;
+  }
+}
+
+// Bảng "máy in đã ghép" của app: máy dùng gần nhất nằm trên cùng, bấm là nối ngay, không phải dò tìm
+function btPickRemembered(title, devices, lastId) {
+  return new Promise(resolve => {
+    const sorted = devices.slice().sort((a, b) => (b.id === lastId) - (a.id === lastId));
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay'; ov.style.display = 'flex'; ov.style.zIndex = '100000';
+    ov.innerHTML = '<div class="modal-content" style="max-width:380px;"><div style="font-weight:bold;color:#8b1f1f;border-bottom:2px solid #d8c3ae;padding-bottom:6px;margin-bottom:10px;">' + escHtmlOnline(title) + '</div>'
+      + '<div style="font-size:11px;color:#777;margin-bottom:8px;">Máy in đã từng kết nối (bật máy in rồi bấm chọn):</div>'
+      + sorted.map((d, i) => '<button type="button" class="btn-pay" data-i="' + i + '" style="margin:0 0 6px;width:100%;">' + (d.id === lastId ? '⭐ ' : '🖨️ ') + escHtmlOnline(d.name || d.id) + (d.id === lastId ? ' (dùng gần nhất)' : '') + '</button>').join('')
+      + '<button type="button" class="btn-print" data-other="1" style="margin:6px 0;width:100%;background:#457b9d;">🔍 Tìm máy in khác...</button>'
+      + '<button type="button" class="btn-cancel" data-cancel="1" style="width:100%;">Hủy</button></div>';
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      ov.remove();
+      resolve(b.dataset.cancel ? null : b.dataset.other ? 'other' : sorted[Number(b.dataset.i)]);
+    });
+    document.body.appendChild(ov);
+  });
+}
+// Chọn thiết bị: ưu tiên máy đã ghép (hiện lên đầu); không có hoặc chọn "tìm máy khác" thì mở bảng dò tìm (đã lọc theo tên máy in từng dùng)
+async function btChooseDevice(kind, services, title, allowFallback) {
+  if (navigator.bluetooth.getDevices) {
+    let known = [], lastId = '';
+    try {
+      const billKey = PRINTER_ID_KEY, labelKey = 'cuon_label_printer_id';
+      const otherId = localStorage.getItem(kind === 'bill' ? labelKey : billKey);
+      lastId = localStorage.getItem(kind === 'bill' ? billKey : labelKey) || '';
+      known = (await navigator.bluetooth.getDevices()).filter(d => d.id !== otherId);
+    } catch (e) {}
+    if (known.length) {
+      const pick = await btPickRemembered(title, known, lastId);
+      if (pick === null) return null;           // người dùng bấm Hủy
+      if (pick !== 'other') return pick;
+    }
+  }
+  return btRequest(kind, services, allowFallback);
+}
+
 // Bấm nút "🖨️ Kết nối máy in" ở thanh trên: chỉ cần ghép 1 lần
 async function connectPrinterManually() {
   if (!navigator.bluetooth) {
     return alert('Trình duyệt này không hỗ trợ Bluetooth. Hãy dùng Chrome hoặc Edge.');
   }
   try {
-    const device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: PRINTER_OPTIONAL_SERVICES
-    });
+    const device = await btChooseDevice('bill', PRINTER_OPTIONAL_SERVICES, '🖨️ Chọn máy in bill', true);
+    if (!device) return;
+    setPrinterStatus('🖨️ Đang kết nối...', false);
     await openPrinterChannel(device);
-    alert('✅ Đã kết nối máy in: ' + (device.name || device.id));
+    btRememberName('bill', device);
+    alert('✅ Đã kết nối máy in: ' + (device.name || device.id) + '\nLần sau bấm kết nối, danh sách chỉ hiện máy in này.');
   } catch (e) {
     if (e && e.name === 'NotFoundError') return;  // người dùng bấm Cancel
     console.error(e);
-    alert('Không kết nối được máy in: ' + (e && e.message ? e.message : e));
+    setPrinterStatus('🖨️ Kết nối máy in', false);
+    alert('Không kết nối được máy in: ' + (e && e.message ? e.message : e) + '\nHãy bật máy in, để gần máy tính bảng rồi bấm kết nối lại.');
   }
 }
 
@@ -6820,8 +6941,10 @@ async function ensurePrinterReady(allowPicker) {
   if (!allowPicker) return false;
   if (!navigator.bluetooth) { lastPrinterError = 'Trình duyệt không hỗ trợ Bluetooth (hãy dùng Chrome/Edge).'; return false; }
   try {
-    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: PRINTER_OPTIONAL_SERVICES });
+    const device = await btChooseDevice('bill', PRINTER_OPTIONAL_SERVICES, '🖨️ Chọn máy in bill', false);
+    if (!device) return false;
     await openPrinterChannel(device);
+    btRememberName('bill', device);
     return true;
   } catch (e) {
     if (!(e && e.name === 'NotFoundError')) { console.error(e); lastPrinterError = (e && e.message) ? e.message : String(e); }
@@ -7093,8 +7216,10 @@ async function openLabelChannel(device) {
 }
 async function pickLabelPrinter() {
   if (!navigator.bluetooth) throw new Error('Trình duyệt này không hỗ trợ Bluetooth (dùng Chrome/Edge).');
-  const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: LABEL_OPT_SERVICES });
+  const dev = await btChooseDevice('label', LABEL_OPT_SERVICES, '🏷️ Chọn máy in tem', true);
+  if (!dev) return;
   await openLabelChannel(dev);
+  btRememberName('label', dev);
 }
 // ----- In tem qua DÂY USB (WebUSB): chạy được trên Chrome/Edge của tablet Android lẫn máy tính -----
 let labelUsb = null, labelUsbEp = 0;
