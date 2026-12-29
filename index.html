@@ -471,6 +471,7 @@ main { min-height: 0; }
       <button class="btn-header perm-staff-btn" id="btn-menu-cust" onclick="openCustomerListModal()">👥 Khách</button>
       <button class="btn-header" id="btn-menu-shift" onclick="openMyShift()" style="display:none; background:#2a9d8f;">💼 Ca Của Tôi</button>
       <button class="btn-header" id="btn-menu-notice" onclick="openNoticeModal()" style="display:none; background:#e07a00;">📢 Thông Báo Khách</button>
+      <button class="btn-header" id="btn-menu-featured" onclick="openFeaturedModal()" style="display:none; background:#b45309;">⭐ Món Nổi Bật</button>
       <button class="btn-header" id="btn-menu-emp" style="display:none;" onclick="openEmpModal()">👤 Nhân Viên</button>
       <button class="btn-header role-bod-only" id="btn-menu-shop" onclick="openShopConfigModal()">🏪 Cấu Hình</button>
       <button class="btn-header" id="hours-chip" onclick="openHoursModal()">🕒 Giờ mở cửa</button>
@@ -2525,30 +2526,150 @@ main { min-height: 0; }
     function clearNoticeImage() { _ntImage = ''; ntShowImage(); }
     const ntEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const ntTime = n => n ? new Date(+n).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+    // ===== MÓN NỔI BẬT / MÓN TẾT: hiện ngay đầu trang app khách (node shopFeatured) =====
+    let _ftItems = [], _ftImage = '';
+    const FT_BADGES = [['', '(không nhãn)'], ['MỚI', '🆕 MỚI'], ['TẾT', '🎊 TẾT'], ['HOT', '🔥 HOT'], ['BÁN CHẠY', '⭐ BÁN CHẠY'], ['COMBO', '🎁 COMBO']];
+    const ftEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function ftFindItem(x) {
+      if (!x) return null;
+      if (liveMenuObject[x.k]) return { k: x.k, it: liveMenuObject[x.k] };
+      const k = Object.keys(liveMenuObject).find(kk => liveMenuObject[kk] && String(liveMenuObject[kk].id) === String(x.id));
+      return k ? { k, it: liveMenuObject[k] } : null;
+    }
+    async function openFeaturedModal() {
+      if (!can('noticeManage')) return alert('⚠️ Bạn chưa được cấp quyền chỉnh nội dung hiển thị cho khách.');
+      if (!db) return alert('Chưa kết nối Firebase!');
+      let d = {};
+      try { d = (await db.ref('shopFeatured').once('value')).val() || {}; } catch (e) { d = {}; }
+      const raw = Array.isArray(d.items) ? d.items : (d.items && typeof d.items === 'object' ? Object.values(d.items) : []);
+      _ftItems = raw.filter(x => x && (x.k || x.id)).map(x => ({ k: x.k || '', id: x.id || '', badge: x.badge || '' }));
+      _ftImage = d.image || '';
+      const lab = 'font-size:12px;font-weight:bold;';
+      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">⭐ Món nổi bật / Món Tết (hiện ở ĐẦU TRANG app khách)</h3>'
+        + '<div style="font-size:12px;margin-bottom:8px;">Trạng thái: ' + (d.enabled ? '<b style="color:#2a9d8f;">✅ ĐANG HIỆN cho khách</b>' : '<b style="color:#e07a00;">⏸ Đang tắt</b>') + (d.updatedAt ? ' · cập nhật ' + ntTime(d.updatedAt) + ' bởi ' + ftEsc(d.updatedBy || '') : '') + '</div>'
+        + '<label style="' + lab + '">Tiêu đề khu vực:</label><input id="ft-title" maxlength="60" value="' + ftEsc(d.title || '🎊 Món Tết nổi bật') + '" style="' + shInp + 'font-size:14px;">'
+        + '<label style="' + lab + '">Dòng mô tả ngắn (tùy chọn):</label><input id="ft-sub" maxlength="120" value="' + ftEsc(d.sub || 'Món mới & đặc biệt dịp Tết, đặt ngay kẻo hết nha!') + '" style="' + shInp + 'font-size:13px;">'
+        + '<label style="' + lab + '">🖼 Ảnh banner phía trên (tùy chọn):</label><input type="file" id="ft-img-file" accept="image/*" onchange="onFeaturedImagePicked(this)" style="' + shInp + 'font-size:13px;">'
+        + '<div id="ft-img-wrap" style="display:none;margin:-2px 0 8px;"><img id="ft-img-preview" alt="" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid #ddd;display:block;margin-bottom:4px;"><button type="button" onclick="clearFeaturedImage()" style="padding:4px 10px;border:0;border-radius:6px;background:#c1121f;color:#fff;font-size:12px;">🗑 Bỏ ảnh</button></div>'
+        + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Hiện từ ngày:</label><input id="ft-from" type="date" value="' + ftEsc(d.from || '') + '" style="' + shInp + 'font-size:13px;"></div><div style="flex:1;"><label style="' + lab + '">Đến hết ngày:</label><input id="ft-to" type="date" value="' + ftEsc(d.to || '') + '" style="' + shInp + 'font-size:13px;"></div></div>'
+        + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Để trống ngày = hiện liên tục tới khi bấm Tắt. Đặt sẵn ngày thì tới hạn tự ẩn.</div>'
+        + '<div style="font-weight:bold;margin:6px 0 4px;">📌 Món đang nổi bật (thứ tự từ trên xuống = thứ tự khách thấy từ trái sang phải):</div>'
+        + '<div id="ft-selected" style="border:1px solid #e2d4c3;border-radius:8px;background:#fffaf3;padding:4px;margin-bottom:8px;"></div>'
+        + '<div style="font-weight:bold;margin:6px 0 4px;">➕ Chọn thêm món từ thực đơn:</div>'
+        + '<input id="ft-search" placeholder="🔍 Gõ tên món để tìm..." oninput="ftRenderPicker()" style="' + shInp + 'font-size:14px;">'
+        + '<div id="ft-picker" style="max-height:260px;overflow-y:auto;border:1px solid #e2d4c3;border-radius:8px;background:#fff;margin-bottom:8px;"></div>'
+        + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;margin-bottom:6px;"></div>'
+        + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveFeatured(true)">💾 LƯU & HIỆN CHO KHÁCH</button>'
+        + '<button style="' + shBtn + 'background:#e07a00;" onclick="saveFeatured(false)">⏸ TẮT KHU VỰC NÀY (giữ lại danh sách món)</button>'
+        + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>'
+        + '<div style="font-size:11px;color:#777;margin-top:6px;">Muốn thêm món mới hoặc đổi ảnh món: vào thực đơn (nút Thêm/Sửa món) rồi quay lại đây chọn món vào danh sách nổi bật.</div>', true);
+      ftShowImage(); ftRenderSelected(); ftRenderPicker();
+    }
+    function ftShowImage() { const w = document.getElementById('ft-img-wrap'), im = document.getElementById('ft-img-preview'); if (!w || !im) return; if (_ftImage) { im.src = _ftImage; w.style.display = 'block'; } else { im.removeAttribute('src'); w.style.display = 'none'; } }
+    async function onFeaturedImagePicked(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try { _ftImage = await compressNoticeImage(f); ftShowImage(); } catch (e) { alert('Không đọc được ảnh này, thử ảnh khác.'); }
+      inp.value = '';
+    }
+    function clearFeaturedImage() { _ftImage = ''; ftShowImage(); }
+    function ftThumb(k, id) { const src = liveMenuImages[k] || liveMenuImages[id]; return /^data:image\//.test(src || '') ? '<img alt="" src="' + src + '" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex:0 0 auto;">' : '<div style="width:40px;height:40px;border-radius:6px;background:#f2e5d5;flex:0 0 auto;"></div>'; }
+    function ftRenderSelected() {
+      const box = document.getElementById('ft-selected'); if (!box) return;
+      if (!_ftItems.length) { box.innerHTML = '<div style="padding:10px;color:#888;font-size:12px;text-align:center;">Chưa chọn món nào. Chọn món ở danh sách bên dưới.</div>'; return; }
+      box.innerHTML = _ftItems.map((x, i) => {
+        const f = ftFindItem(x), it = f ? f.it : null;
+        return '<div style="display:flex;align-items:center;gap:6px;padding:5px;border-bottom:1px dashed #ecd9b8;">' + (f ? ftThumb(f.k, it.id) : '<div style="width:40px;height:40px;"></div>')
+          + '<div style="flex:1;min-width:0;font-size:13px;"><b>' + (it ? ftEsc(it.name) : '<span style="color:#c1121f;">(món đã bị xóa khỏi thực đơn)</span>') + '</b>' + (it ? '<br><small style="color:#8b1f1f;">' + Number(it.price || 0).toLocaleString() + 'đ</small>' : '') + '</div>'
+          + '<select onchange="ftBadge(' + i + ', this.value)" style="padding:4px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;">' + FT_BADGES.map(b => '<option value="' + b[0] + '"' + (x.badge === b[0] ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select>'
+          + '<button type="button" onclick="ftMove(' + i + ',-1)" style="padding:6px 9px;">▲</button><button type="button" onclick="ftMove(' + i + ',1)" style="padding:6px 9px;">▼</button>'
+          + '<button type="button" onclick="ftRemove(' + i + ')" style="padding:6px 9px;color:#c1121f;">✕</button></div>';
+      }).join('');
+    }
+    function ftRenderPicker() {
+      const box = document.getElementById('ft-picker'); if (!box) return;
+      const q = appNorm((document.getElementById('ft-search') || {}).value), chosen = new Set(_ftItems.map(x => { const f = ftFindItem(x); return f ? f.k : x.k; }));
+      const keys = Object.keys(liveMenuObject).filter(k => { const it = liveMenuObject[k]; return it && typeof it === 'object' && it.name && (!q || appNorm(it.name).includes(q)); }).slice(0, 80);
+      box.innerHTML = keys.length ? keys.map(k => {
+        const it = liveMenuObject[k], on = chosen.has(k);
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #f1e8da;">' + ftThumb(k, it.id)
+          + '<div style="flex:1;min-width:0;font-size:13px;"><b>' + ftEsc(it.name) + '</b><br><small style="color:#777;">' + ftEsc(it.category || '') + ' · ' + Number(it.price || 0).toLocaleString() + 'đ</small></div>'
+          + '<button type="button" data-k="' + ftEsc(k) + '" onclick="ftAdd(this.dataset.k)" ' + (on ? 'disabled' : '') + ' style="padding:7px 12px;border:0;border-radius:14px;font-weight:bold;background:' + (on ? '#ccc' : '#2a9d8f') + ';color:#fff;">' + (on ? '✔ Đã chọn' : '＋ Chọn') + '</button></div>';
+      }).join('') : '<div style="padding:10px;color:#888;text-align:center;">Không tìm thấy món.</div>';
+    }
+    function ftAdd(k) { const it = liveMenuObject[k]; if (!it || _ftItems.length >= 20) { if (_ftItems.length >= 20) alert('Tối đa 20 món nổi bật.'); return; } _ftItems.push({ k, id: it.id != null ? String(it.id) : '', badge: '' }); ftRenderSelected(); ftRenderPicker(); }
+    function ftRemove(i) { _ftItems.splice(i, 1); ftRenderSelected(); ftRenderPicker(); }
+    function ftMove(i, d) { const j = i + d; if (j < 0 || j >= _ftItems.length) return; const t = _ftItems[i]; _ftItems[i] = _ftItems[j]; _ftItems[j] = t; ftRenderSelected(); }
+    function ftBadge(i, v) { if (_ftItems[i]) _ftItems[i].badge = v; }
+    async function saveFeatured(on) {
+      if (!can('noticeManage')) return;
+      const msg = document.getElementById('sh-msg'), from = shVal('ft-from'), to = shVal('ft-to');
+      if (on && !_ftItems.length) { msg.innerText = 'Hãy chọn ít nhất 1 món nổi bật.'; return; }
+      if (from && to && to < from) { msg.innerText = 'Ngày kết thúc phải sau ngày bắt đầu.'; return; }
+      const items = _ftItems.filter(x => ftFindItem(x)).map(x => { const f = ftFindItem(x); return { k: f.k, id: f.it.id != null ? String(f.it.id) : '', badge: x.badge || '' }; });
+      const data = { enabled: !!on, title: shVal('ft-title').replace(/[<>]/g, '') || '🎊 Món nổi bật', sub: shVal('ft-sub').replace(/[<>]/g, ''), from, to, image: _ftImage || '', items, updatedAt: Date.now(), updatedBy: CURRENT_USER_NAME || '' };
+      try {
+        await db.ref('shopFeatured').set(data);
+        try { auditEvent(on ? 'bật món nổi bật trên app khách' : 'tắt món nổi bật trên app khách', [items.length + ' món · ' + data.title]); } catch (e) {}
+        alert(on ? '✔ Đã lưu. Khách mở app (hoặc đang mở sẵn) sẽ thấy khu vực món nổi bật ở đầu trang.' : '✔ Đã tắt khu vực món nổi bật (danh sách món vẫn được giữ lại).');
+        openFeaturedModal();
+      } catch (e) { msg.innerText = 'Không lưu được: ' + (e && e.message ? e.message : e) + ' (kiểm tra rules Firebase cho đường dẫn shopFeatured)'; }
+    }
+
     const ntTypeLbl = { closed: '🔴 Nghỉ', info: '📢 Thường', promo: '🎁 KM' };
-    async function openNoticeModal(keepEdit) {
+    // shopNotice/<id>: mỗi thông báo 1 nhánh riêng (bản cũ shopNotice/ALL, shopNotice/<CN> vẫn đọc được)
+    let _ntItems = [];
+    const ntScopeLbl = s => s === 'ALL' ? 'Tất cả chi nhánh' : ntEsc(s);
+    async function ntLoad() {
+      _ntData = (await db.ref('shopNotice').once('value')).val() || {};
+      try { _ntLog = (await db.ref('shopNoticeLog').orderByKey().limitToLast(50).once('value')).val() || {}; } catch (e) { _ntLog = {}; }
+      const used = {};
+      _ntItems = Object.keys(_ntData).filter(k => _ntData[k] && _ntData[k].enabled).map(k => {
+        const n = _ntData[k], id = n.logId || String(n.id || n.updatedAt || Date.now()); used[id] = 1;
+        return { ...(_ntLog[id] || {}), ...n, scope: n.scope || k, logId: id, key: k, on: true };
+      }).concat(Object.keys(_ntLog).filter(id => !used[id]).map(id => ({ ..._ntLog[id], logId: id, key: null, on: false })))
+        .sort((a, b) => Number(b.logId) - Number(a.logId));
+    }
+    const ntFind = id => _ntItems.find(x => x.logId === id);
+    function ntCard(r) {
+      const btn = (t, c, f) => '<button type="button" style="flex:1;padding:7px 2px;border:0;border-radius:6px;background:' + c + ';color:#fff;font-weight:bold;" onclick="' + f + '(\'' + r.logId + '\')">' + t + '</button>';
+      const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const note = !r.on ? '' : r.to && today > r.to ? ' · ⌛ đã hết hạn' : r.from && today < r.from ? ' · 🗓 chờ đến ' + r.from : '';
+      return '<div style="border:1px solid ' + (r.on ? '#2a9d8f' : '#e2e8f0') + ';border-radius:8px;padding:8px;margin-bottom:6px;">'
+        + '<div style="font-size:11px;color:#555;">' + (ntTypeLbl[r.type] || '') + ' · ' + ntScopeLbl(r.scope) + note + (r.block ? ' · ⛔ chặn đặt' : '') + '</div>'
+        + '<div style="font-weight:bold;margin:3px 0 6px;">' + (r.image ? '🖼 ' : '') + ntEsc(r.title || (r.message || '').slice(0, 50) || '(chỉ có ảnh)') + '</div>'
+        + '<div style="display:flex;gap:5px;">' + btn('👁 Xem', '#457b9d', 'viewNotice') + btn('✏️ Sửa', '#e07a00', 'editNotice')
+        + (r.on ? btn('⏸ Tắt', '#6c757d', 'offNotice') : btn('▶ Bật', '#2a9d8f', 'onNotice')) + btn('🗑 Xóa', '#c1121f', 'deleteNotice') + '</div></div>';
+    }
+    async function openNoticeModal() {
       if (!can('noticeManage')) return alert('⚠️ Bạn chưa được cấp quyền đăng thông báo cho khách.');
       if (!db) return alert('Chưa kết nối Firebase!');
-      if (!keepEdit) _ntEditId = null;
-      try { _ntData = (await db.ref('shopNotice').once('value')).val() || {}; } catch (e) { _ntData = {}; }
-      try { _ntLog = (await db.ref('shopNoticeLog').orderByKey().limitToLast(30).once('value')).val() || {}; } catch (e) { _ntLog = {}; }
-      const keys = ['ALL'].concat(branchList), st = k => { const n = _ntData[k]; return n && n.enabled ? '✅' : '⏸'; };
-      const opt = (v, t) => '<option value="' + v + '">' + t + '</option>';
-      const lab = 'font-size:12px;font-weight:bold;';
-      const live = id => Object.keys(_ntData).some(k => _ntData[k] && _ntData[k].enabled && _ntData[k].logId === id);
-      const hist = Object.keys(_ntLog).sort().reverse().map(id => {
-        const r = _ntLog[id] || {}, on = live(id);
-        return '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin-bottom:6px;' + (_ntEditId === id ? 'background:#fff7e0;' : '') + '">'
-          + '<div style="display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#555;"><span>' + (on ? '<b style="color:#2a9d8f;">✅ ĐANG HIỆN</b>' : '⏸ Đã tắt') + ' · ' + ntTime(id) + '</span><span>' + (r.scope === 'ALL' ? 'Tất cả' : ntEsc(r.scope)) + ' · ' + (ntTypeLbl[r.type] || '') + '</span></div>'
-          + '<div style="font-weight:bold;margin:3px 0;">' + (r.image ? '🖼 ' : '') + ntEsc(r.title || (r.message || '').slice(0, 50) || '(chỉ có ảnh)') + '</div>'
-          + '<div style="display:flex;gap:6px;"><button type="button" style="flex:1;padding:6px;border:0;border-radius:6px;background:#457b9d;color:#fff;font-weight:bold;" onclick="viewNotice(\'' + id + '\')">👁 Xem</button>'
-          + '<button type="button" style="flex:1;padding:6px;border:0;border-radius:6px;background:#e07a00;color:#fff;font-weight:bold;" onclick="editNotice(\'' + id + '\')">✏️ Sửa</button></div></div>';
-      }).join('') || '<div style="color:#888;font-size:12px;">Chưa có thông báo nào được đăng.</div>';
-      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">📢 Thông báo cho khách (hiện pop-up trên app đặt món)</h3>'
-        + '<div style="font-size:12px;color:#555;margin-bottom:6px;">Đang có: ' + keys.map(k => st(k) + ' ' + (k === 'ALL' ? 'Tất cả' : k)).join(' · ') + '</div>'
-        + shopStatusInfoHtml()
-        + (_ntEditId ? '<div style="background:#fff3cd;border:1px solid #f0c36d;border-radius:6px;padding:6px;margin-bottom:6px;font-size:12px;">✏️ Đang SỬA thông báo lúc <b>' + ntTime(_ntEditId) + '</b> <button type="button" onclick="openNoticeModal()" style="margin-left:6px;">Hủy sửa</button></div>' : '')
-        + '<label style="' + lab + '">Áp dụng cho:</label><select id="nt-scope" onchange="fillNoticeForm()"' + (_ntEditId ? ' disabled' : '') + ' style="' + shInp + 'font-size:13px;">' + keys.map(k => opt(k, k === 'ALL' ? 'Tất cả chi nhánh' : 'Chỉ chi nhánh ' + k)).join('') + '</select>'
+      _ntEditId = null;
+      try { await ntLoad(); } catch (e) { return alert('Không tải được thông báo: ' + e.message); }
+      const on = _ntItems.filter(x => x.on), off = _ntItems.filter(x => !x.on);
+      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">📢 Thông báo cho khách</h3>' + shopStatusInfoHtml()
+        + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="openNoticeForm()">➕ THÊM THÔNG BÁO MỚI</button>'
+        + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;"></div>'
+        + '<h4 style="margin:12px 0 6px;color:#2a9d8f;">✅ Đang chạy (' + on.length + ')</h4>' + (on.map(ntCard).join('') || '<div style="color:#888;">Không có thông báo nào đang chạy.</div>')
+        + '<details style="margin-top:10px;"><summary style="font-weight:bold;cursor:pointer;">⏸ Đã tắt (' + off.length + ')</summary><div style="margin-top:6px;">' + off.map(ntCard).join('') + '</div></details>'
+        + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>');
+    }
+    function viewNotice(id) {
+      const r = ntFind(id); if (!r) return;
+      shiftModal((/^data:image\//.test(r.image || '') ? '<img alt="" src="' + r.image + '" style="max-width:100%;max-height:240px;display:block;margin:0 auto 8px;border-radius:8px;">' : '')
+        + '<h3 style="margin:0;">' + ntEsc(r.title || '(không tiêu đề)') + '</h3><div style="white-space:pre-line;margin:8px 0;">' + ntEsc(r.message) + '</div>'
+        + '<div style="font-size:11px;color:#555;">' + (ntTypeLbl[r.type] || '') + ' · ' + ntScopeLbl(r.scope) + (r.block ? ' · ⛔ chặn đặt món' : '')
+        + '<br>Hiện: ' + (r.from || 'ngay') + ' → ' + (r.to || 'khi bấm tắt') + '<br>Đăng lúc ' + ntTime(r.createdAt || id) + ' bởi ' + ntEsc(r.createdBy || r.updatedBy || '')
+        + '<br>Trạng thái: ' + (r.on ? 'đang chạy' : 'đã tắt') + '</div>'
+        + '<button style="' + shBtn + 'background:#6c757d;" onclick="openNoticeModal()">← Danh sách</button>');
+    }
+    function editNotice(id) { openNoticeForm(id); }
+    function openNoticeForm(id) {
+      if (!can('noticeManage')) return;
+      const r = id ? ntFind(id) : null; _ntEditId = r ? id : null;
+      const opt = (v, t) => '<option value="' + v + '">' + t + '</option>', lab = 'font-size:12px;font-weight:bold;', keys = ['ALL'].concat(branchList);
+      shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">' + (r ? '✏️ Sửa thông báo' : '➕ Thông báo mới') + '</h3>'
+        + '<label style="' + lab + '">Áp dụng cho:</label><select id="nt-scope" style="' + shInp + 'font-size:13px;">' + keys.map(k => opt(k, k === 'ALL' ? 'Tất cả chi nhánh' : 'Chỉ chi nhánh ' + k)).join('') + '</select>'
         + '<label style="' + lab + '">Soạn nhanh từ mẫu:</label><select id="nt-tpl" onchange="applyNoticeTpl()" style="' + shInp + 'font-size:13px;">' + opt('', '-- Chọn mẫu (không bắt buộc) --') + opt('off_today', '🔴 Hôm nay quán nghỉ') + opt('holiday', '🔴 Nghỉ lễ') + opt('soldout', '📢 Một số món tạm hết') + opt('hours', '📢 Đổi giờ mở cửa') + opt('promo', '🎁 Khuyến mãi') + '</select>'
         + '<label style="' + lab + '">Loại:</label><select id="nt-type" style="' + shInp + 'font-size:13px;">' + opt('closed', '🔴 Nghỉ / đóng cửa') + opt('info', '📢 Thông báo thường') + opt('promo', '🎁 Khuyến mãi') + '</select>'
         + '<label style="' + lab + '">Tiêu đề:</label><input id="nt-title" maxlength="80" style="' + shInp + 'font-size:13px;">'
@@ -2561,63 +2682,54 @@ main { min-height: 0; }
         + '<label style="font-size:13px;display:block;margin-bottom:8px;"><input type="checkbox" id="nt-block"> ⛔ Chặn khách đặt món online trong thời gian này (chỉ áp dụng cho loại "Nghỉ")</label>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Ô này chặn theo NGÀY (cả ngày trong khoảng ngày đã chọn). Muốn tự chặn theo GIỜ khi quán chưa mở cửa / đã đóng cửa thì bật "giới hạn giờ nhận đơn" ở nút 🕒 Giờ mở cửa.</div>'
         + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;margin-bottom:6px;"></div>'
-        + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveNotice(true)">💾 LƯU & HIỆN CHO KHÁCH</button>'
-        + (_ntEditId ? '<button style="' + shBtn + 'background:#457b9d;" onclick="saveNotice(true, true)">📝 CHỈ LƯU SỬA (không bật lại pop-up)</button>' : '')
-        + '<button style="' + shBtn + 'background:#e07a00;" onclick="saveNotice(false)">⏸ TẮT THÔNG BÁO NÀY</button>'
-        + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>'
-        + '<div id="nt-view"></div>'
-        + '<h4 style="margin:14px 0 6px;color:#8b1f1f;">🕘 Lịch sử thông báo</h4>' + hist);
-      if (_ntEditId && _ntLog[_ntEditId]) {
-        const r = _ntLog[_ntEditId], set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-        set('nt-scope', r.scope); set('nt-type', r.type); set('nt-title', r.title); set('nt-msg', r.message); set('nt-from', r.from); set('nt-to', r.to); _ntImage = r.image || ''; ntShowImage();
-        const b = document.getElementById('nt-block'); if (b) b.checked = !!r.block;
-      } else fillNoticeForm();
-    }
-    function viewNotice(id) {
-      const r = _ntLog[id]; if (!r) return;
-      const on = Object.keys(_ntData).some(k => _ntData[k] && _ntData[k].enabled && _ntData[k].logId === id);
-      document.getElementById('nt-view').innerHTML = '<div style="margin-top:10px;border:2px solid #457b9d;border-radius:8px;padding:8px;background:#f1f7fb;">'
-        + (/^data:image\//.test(r.image || '') ? '<img alt="" src="' + r.image + '" style="max-width:100%;max-height:240px;border-radius:8px;display:block;margin:0 auto 6px;">' : '')
-        + '<div style="font-weight:bold;">👁 ' + ntEsc(r.title || '(không tiêu đề)') + '</div>'
-        + '<div style="white-space:pre-line;margin:6px 0;">' + ntEsc(r.message) + '</div>'
-        + '<div style="font-size:11px;color:#555;">Loại: ' + (ntTypeLbl[r.type] || '') + ' · Áp dụng: ' + (r.scope === 'ALL' ? 'Tất cả chi nhánh' : ntEsc(r.scope)) + (r.block ? ' · ⛔ chặn đặt món' : '') + '<br>Hiện: ' + (r.from || 'ngay') + ' → ' + (r.to || 'khi bấm tắt') + '<br>Đăng lúc ' + ntTime(r.createdAt || id) + ' bởi ' + ntEsc(r.createdBy || '') + (r.updatedAt && r.updatedAt !== r.createdAt ? ' · sửa lúc ' + ntTime(r.updatedAt) + ' bởi ' + ntEsc(r.updatedBy || '') : '') + '<br>Trạng thái: ' + (on ? '<b style="color:#2a9d8f;">đang hiện cho khách</b>' : 'đã tắt') + '</div>'
-        + '<button type="button" style="margin-top:6px;" onclick="document.getElementById(\'nt-view\').innerHTML=\'\'">Đóng xem</button></div>';
-      document.getElementById('nt-view').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    function editNotice(id) { _ntEditId = id; openNoticeModal(true); }
-    function fillNoticeForm() {
-      if (_ntEditId) return;
-      const k = shVal('nt-scope') || 'ALL', n = _ntData[k] || {}, set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-      set('nt-type', n.type || 'closed'); set('nt-title', n.title); set('nt-msg', n.message); set('nt-from', n.from); set('nt-to', n.to); _ntImage = n.image || ''; ntShowImage();
-      const b = document.getElementById('nt-block'); if (b) b.checked = !!n.block; set('nt-tpl', '');
+        + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveNotice()">💾 LƯU & HIỆN CHO KHÁCH</button>'
+        + (r && r.on ? '<button style="' + shBtn + 'background:#457b9d;" onclick="saveNotice(true)">📝 CHỈ LƯU SỬA (không bật lại pop-up)</button>' : '')
+        + '<button style="' + shBtn + 'background:#6c757d;" onclick="openNoticeModal()">← Quay lại danh sách</button>');
+      const v = r || { scope: 'ALL', type: 'info' }, set = (i, x) => { const e = document.getElementById(i); if (e) e.value = x || ''; };
+      set('nt-scope', v.scope); set('nt-type', v.type); set('nt-title', v.title); set('nt-msg', v.message); set('nt-from', v.from); set('nt-to', v.to);
+      document.getElementById('nt-block').checked = !!v.block; _ntImage = v.image || ''; ntShowImage();
     }
     function applyNoticeTpl() {
       const t = NOTICE_TPL[shVal('nt-tpl')]; if (!t) return;
       document.getElementById('nt-type').value = t[0]; document.getElementById('nt-title').value = t[1]; document.getElementById('nt-msg').value = t[2];
       document.getElementById('nt-block').checked = t[0] === 'closed';
     }
-    async function saveNotice(on, histOnly) {
+    // Ghi 1 thông báo: chạy (on) thì nằm trong shopNotice, tắt thì chỉ còn trong lịch sử
+    async function ntWrite(r, on, popAgain) {
+      const now = Date.now(), who = CURRENT_USER_NAME || '', id = r.logId;
+      const data = { scope: r.scope, type: r.type || 'info', title: r.title || '', message: r.message || '', from: r.from || '', to: r.to || '', block: !!r.block, image: r.image || null, updatedAt: now, updatedBy: who };
+      await db.ref('shopNoticeLog/' + id).set({ ...data, createdAt: r.createdAt || now, createdBy: r.createdBy || who });
+      const patch = {};
+      if (r.key) patch[r.key] = null;
+      if (on) patch[id] = { ...data, enabled: true, logId: id, id: popAgain || !r.id ? now : r.id };
+      if (Object.keys(patch).length) await db.ref('shopNotice').update(patch);
+    }
+    async function saveNotice(keepSeen) {
       if (!can('noticeManage')) return alert('⚠️ Bạn chưa được cấp quyền đăng thông báo cho khách.');
-      const scope = _ntEditId && _ntLog[_ntEditId] ? _ntLog[_ntEditId].scope : (shVal('nt-scope') || 'ALL'), type = shVal('nt-type'), title = shVal('nt-title'), msg = document.getElementById('nt-msg').value.trim(), from = shVal('nt-from'), to = shVal('nt-to');
-      const now = Date.now(), who = CURRENT_USER_NAME || '';
+      const old = (_ntEditId && ntFind(_ntEditId)) || {}, type = shVal('nt-type'), title = shVal('nt-title'), message = document.getElementById('nt-msg').value.trim(), from = shVal('nt-from'), to = shVal('nt-to');
+      if (!title && !message && !_ntImage) return shMsg('Nhập tiêu đề, nội dung hoặc chọn ảnh.');
+      if (from && to && to < from) return shMsg('Ngày kết thúc phải sau ngày bắt đầu.');
+      const r = { ...old, logId: old.logId || String(Date.now()), scope: shVal('nt-scope') || 'ALL', type, title, message, from, to, image: _ntImage, block: type === 'closed' && document.getElementById('nt-block').checked };
       try {
-        if (!on) {
-          if (!_ntData[scope]) return shMsg('Chưa có thông báo nào ở mục này để tắt.');
-          await db.ref('shopNotice/' + scope).update({ enabled: false, updatedAt: now, updatedBy: who });
-          auditEvent('tắt thông báo khách', [scope === 'ALL' ? 'Tất cả chi nhánh' : scope]);
-          alert('✔ Đã tắt thông báo. Khách không còn thấy pop-up này.'); _ntEditId = null; return openNoticeModal();
-        }
-        if (!title && !msg && !_ntImage) return shMsg('Nhập tiêu đề, nội dung hoặc chọn ảnh.');
-        if (from && to && to < from) return shMsg('Ngày kết thúc phải sau ngày bắt đầu.');
-        const block = type === 'closed' && document.getElementById('nt-block').checked;
-        const logId = _ntEditId || String(now), old = _ntLog[logId] || {};
-        await db.ref('shopNoticeLog/' + logId).set({ scope, type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, createdAt: old.createdAt || now, createdBy: old.createdBy || who, updatedAt: now, updatedBy: who });
-        const isLive = _ntData[scope] && _ntData[scope].logId === logId;
-        if (histOnly) { if (isLive) await db.ref('shopNotice/' + scope).update({ type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, updatedAt: now, updatedBy: who }); }
-        else await db.ref('shopNotice/' + scope).set({ enabled: true, type, title, message: msg, from: from || '', to: to || '', block, image: _ntImage || null, id: now, logId, updatedAt: now, updatedBy: who });
-        auditEvent((_ntEditId ? 'sửa' : 'đăng') + ' thông báo khách', [(scope === 'ALL' ? 'Tất cả chi nhánh' : scope) + ': ' + (title || msg).slice(0, 80)]);
-        alert(histOnly ? '✔ Đã lưu bản sửa.' : '✔ Đã đăng. Khách mở app (hoặc đang mở sẵn) sẽ thấy pop-up ngay.'); _ntEditId = null; openNoticeModal();
+        await ntWrite(r, true, !keepSeen);
+        auditEvent((_ntEditId ? 'sửa' : 'đăng') + ' thông báo khách', [ntScopeLbl(r.scope) + ': ' + (title || message).slice(0, 80)]);
+        openNoticeModal();
       } catch (e) { shMsg('Không lưu được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function ntAction(id, label, fn) {
+      const r = ntFind(id); if (!r || !can('noticeManage')) return;
+      try { await fn(r); auditEvent(label + ' thông báo khách', [(r.title || r.message || '').slice(0, 80)]); openNoticeModal(); }
+      catch (e) { alert('Không thực hiện được: ' + (e && e.message ? e.message : e)); }
+    }
+    function offNotice(id) { ntAction(id, 'tắt', r => ntWrite(r, false)); }
+    function onNotice(id) {
+      const r = ntFind(id), d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (r && r.to && r.to < today) { alert('Thông báo này đã quá ngày kết thúc, hãy chỉnh lại ngày rồi lưu.'); return openNoticeForm(id); }
+      ntAction(id, 'bật', x => ntWrite(x, true, true));
+    }
+    function deleteNotice(id) {
+      if (!confirm('Xóa hẳn thông báo này? Không khôi phục được.')) return;
+      ntAction(id, 'xóa', async r => { if (r.key) await db.ref('shopNotice/' + r.key).remove(); await db.ref('shopNoticeLog/' + id).remove(); });
     }
 
 
@@ -3081,7 +3193,7 @@ main { min-height: 0; }
       show('btn-menu-promo', can('promoManage')); show('btn-menu-voucher', can('voucherManage'));
       show('btn-print-settings', can('printSettings'));
       show('btn-menu-emp', empAny());
-      show('btn-menu-notice', can('noticeManage'));
+      show('btn-menu-notice', can('noticeManage')); show('btn-menu-featured', can('noticeManage'));
       show('btn-open-menu-mgr', can('menuAdd') || can('menuEdit') || can('menuDelete'));
       show('btn-shift-report', can('shiftReport'), 'block');
       show('btn-audit-log', can('auditView'), 'block');
@@ -7254,20 +7366,58 @@ async function openLabelUsb(dev) {
   try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); } catch (e) {}
   setLabelStatus('Máy in tem: đã nối USB ' + (dev.productName || usbId(dev)));
 }
+// Danh sách thiết bị USB ĐÃ ĐƯỢC CẤP QUYỀN (không trùng), máy in tem dùng gần nhất nằm trên cùng
+async function labelUsbKnown() {
+  if (!navigator.usb) return [];
+  const saved = localStorage.getItem(LABEL_USB_KEY) || '', seen = new Set(), out = [];
+  for (const d of await navigator.usb.getDevices()) {
+    const key = usbId(d) + '|' + (d.serialNumber || '');
+    if (seen.has(key)) continue; seen.add(key); out.push(d);
+  }
+  out.sort((x, y) => ((usbId(y) === saved) - (usbId(x) === saved)) || (!!y.serialNumber - !!x.serialNumber));
+  return out;
+}
+// Mở bảng chọn USB của Chrome nhưng CHỈ hiện đúng máy cần: máy tem đã nhớ (theo mã hãng/mã máy), lần đầu thì chỉ hiện thiết bị loại máy in
+async function requestLabelUsbDevice() {
+  const sv = (localStorage.getItem(LABEL_USB_KEY) || '').split(':');
+  const vid = parseInt(sv[0], 16), pid = parseInt(sv[1], 16);
+  const filters = (vid && pid) ? [{ vendorId: vid, productId: pid }] : [{ classCode: 0x07 }];
+  try { return await navigator.usb.requestDevice({ filters }); }
+  catch (e) {
+    if (e && e.name === 'NotFoundError' && confirm('Không thấy máy in tem ' + ((vid && pid) ? 'đã nhớ' : 'loại máy in') + ' cắm trên USB (hoặc bạn đã bấm Hủy).\n\nBấm OK để xem TẤT CẢ thiết bị USB (khi đổi sang máy in khác).\nBấm Hủy để thoát.')) {
+      return navigator.usb.requestDevice({ filters: [] });
+    }
+    throw e;
+  }
+}
+let _lblPicking = false;
 async function pickLabelUsb() {
   if (!navigator.usb) throw new Error('Trình duyệt này không hỗ trợ USB (dùng Chrome/Edge, trang phải chạy https).');
-  const dev = await navigator.usb.requestDevice({ filters: [] });
-  await openLabelUsb(dev);
+  if (_lblPicking) return; _lblPicking = true;      // chống bấm nhiều lần làm bảng chọn mở chồng nhau
+  try {
+    const known = await labelUsbKnown(), saved = localStorage.getItem(LABEL_USB_KEY) || '';
+    let dev = null;
+    if (known.length === 1) dev = known[0];          // chỉ có 1 máy in đã ghép: nối luôn, khỏi dò tìm
+    else if (known.length > 1) {
+      const items = known.map(d => ({ id: usbId(d) + '|' + (d.serialNumber || ''), name: (d.productName || usbId(d)) + (d.serialNumber ? ' · ' + d.serialNumber : ''), _d: d }));
+      const first = items.find(i => usbId(i._d) === saved);
+      const pick = await btPickRemembered('🏷️ Chọn máy in tem (USB)', items, first ? first.id : '');
+      if (pick === null) { const e = new Error('Đã hủy'); e.name = 'NotFoundError'; throw e; }
+      if (pick !== 'other') dev = pick._d;
+    }
+    if (!dev) dev = await requestLabelUsbDevice();
+    await openLabelUsb(dev);
+  } finally { _lblPicking = false; }
 }
 async function ensureLabelUsb(allowPicker) {
   if (labelUsb && labelUsb.opened) return;
+  let lastErr = null;
   try {
-    if (navigator.usb) {
-      const id = localStorage.getItem(LABEL_USB_KEY);
-      const dev = id && (await navigator.usb.getDevices()).find(d => usbId(d) === id);
-      if (dev) { await openLabelUsb(dev); return; }
+    for (const dev of await labelUsbKnown()) {       // thử lần lượt các máy đã ghép (máy dùng gần nhất trước)
+      try { await openLabelUsb(dev); return; } catch (e) { lastErr = e; console.warn('Tự nối máy in tem USB lỗi', e); }
     }
-  } catch (e) { console.warn('Tự nối máy in tem USB lỗi', e); }
+  } catch (e) { console.warn('Không đọc được danh sách USB đã ghép', e); }
+  if (lastErr) throw lastErr;                        // máy đã ghép nhưng không mở được: báo đúng lý do, KHÔNG tự bật bảng chọn lặp đi lặp lại
   if (!allowPicker) throw new Error('Chưa kết nối máy in tem.');
   await pickLabelUsb();
 }
@@ -9583,7 +9733,7 @@ function escHtmlOnline(t) {
       const msg = 'Khôi phục từ file "' + f.name + '":\n• Menu: ' + Object.keys(d.shopMenu || {}).length + ' món\n• Khách hàng: ' + Object.keys(d.customers || {}).length + '\n• Nhân viên: ' + Object.keys(emps).length + ' (chỉ thông tin + quyền, KHÔNG có mật khẩu)\n• Chi nhánh: ' + Object.keys(brs).join(', ') + ' (đơn, kho, ca, cấu hình)\n\nDữ liệu cùng tên sẽ bị GHI ĐÈ. Tiếp tục?';
       if (!confirm(msg)) return;
       try {
-        for (const k of ['shopMenu', 'shopMenuImages', 'customers', 'promotions', 'promoSettings', 'shopNotice']) if (d[k]) await db.ref(k).set(d[k]);
+        for (const k of ['shopMenu', 'shopMenuImages', 'customers', 'promotions', 'promoSettings', 'shopNotice', 'shopFeatured']) if (d[k]) await db.ref(k).set(d[k]);
         if (d.bodAccount) { const b = { ...d.bodAccount }; delete b.pass; await db.ref('bodAccount').update(b); }
         for (const ph of Object.keys(emps)) { const e = { ...emps[ph] }; delete e.pass; delete e.uid; await db.ref('employees/' + ph).update(e); }   // giữ uid tài khoản mới nếu đã tạo
         for (const b of Object.keys(brs)) await db.ref('branches/' + b).set(brs[b]);
