@@ -520,7 +520,8 @@ main { min-height: 0; }
 
         <div style="margin-bottom:8px;">
           <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:3px;">Danh Mục:</label>
-          <select id="menu-item-category" style="width:100%; padding:8px; box-sizing:border-box; background:#fff; border:1px solid #ccc; border-radius:4px;">
+          <div style="display:flex; gap:6px;">
+          <select id="menu-item-category" style="flex:1; min-width:0; padding:8px; box-sizing:border-box; background:#fff; border:1px solid #ccc; border-radius:4px;">
             <option value="Cuốn">Cuốn</option>
             <option value="Cuốn trộn">Cuốn trộn</option>
             <option value="Không cuốn thì trộn">Không cuốn thì trộn</option>
@@ -530,6 +531,13 @@ main { min-height: 0; }
             <option value="Nước">Nước</option>
             <option value="Topping nước">Topping nước</option>
           </select>
+          <button type="button" onclick="toggleNewCategory()" style="background:#2a9d8f; color:#fff; border:0; border-radius:4px; padding:8px 12px; font-weight:bold; white-space:nowrap; cursor:pointer;">➕ Thêm danh mục</button>
+          </div>
+          <div id="new-cat-row" style="display:none; flex-wrap:wrap; gap:6px; margin-top:6px;">
+            <input type="text" id="new-cat-name" maxlength="40" placeholder="Tên danh mục mới" style="flex:2; min-width:140px; padding:8px; box-sizing:border-box;">
+            <select id="new-cat-type" style="flex:1; padding:8px;"><option value="food">Đồ ăn</option><option value="drink">Đồ uống</option></select>
+            <button type="button" onclick="addNewCategory()" style="background:#457b9d; color:#fff; border:0; border-radius:4px; padding:8px 14px; font-weight:bold; cursor:pointer;">Thêm</button>
+          </div>
         </div>
 
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">🥬 Thành phần / mô tả món (hiện cho khách ở app Order, không bắt buộc):</label>
@@ -9431,7 +9439,38 @@ function escHtmlOnline(t) {
     }
 
     // === QUẢN LÝ MENU TRỰC TIẾP TRÊN GIAO DIỆN & PHÂN QUYỀN ===
-    function openMenuManagerModal() {
+    // ===== DANH MỤC TỰ THÊM: được lưu lên Firebase cùng món đầu tiên thuộc danh mục đó =====
+const newCategories = {};   // danh mục vừa thêm, chưa có món
+function categoryType(cat) {
+  if (newCategories[cat]) return newCategories[cat];
+  const it = Object.values(liveMenuObject || {}).find(m => m && m.category === cat);
+  return (it && it.type) || 'food';
+}
+function refreshCategoryOptions() {
+  const sel = document.getElementById('menu-item-category'); if (!sel) return;
+  const have = new Set([...sel.options].map(o => o.value));
+  Object.values(liveMenuObject || {}).map(m => m && m.category).concat(Object.keys(newCategories)).forEach(c => {
+    if (c && !have.has(c)) { have.add(c); sel.add(new Option(c, c)); }
+  });
+}
+function toggleNewCategory() {
+  const r = document.getElementById('new-cat-row'), show = r.style.display === 'none';
+  r.style.display = show ? 'flex' : 'none';
+  if (show) document.getElementById('new-cat-name').focus();
+}
+function addNewCategory() {
+  const inp = document.getElementById('new-cat-name'), name = inp.value.replace(/['"<>&\\]/g, '').trim();
+  if (!name) return alert('Vui lòng nhập tên danh mục!');
+  refreshCategoryOptions();
+  const sel = document.getElementById('menu-item-category');
+  const old = [...sel.options].find(o => o.value.toLowerCase() === name.toLowerCase());
+  if (!old) { newCategories[name] = document.getElementById('new-cat-type').value; refreshCategoryOptions(); }
+  sel.value = old ? old.value : name;
+  inp.value = ''; toggleNewCategory();
+}
+
+function openMenuManagerModal() {
+  refreshCategoryOptions();
       document.getElementById('menu-manager-modal').style.display = 'flex';
       listenToMenuChanges();
     }
@@ -9518,6 +9557,7 @@ function escHtmlOnline(t) {
       let type = 'food';
       if (category === 'Nước' || category === 'Topping nước' || category === 'Không cuốn vẫn cuốn') type = 'drink';
       else if (category === 'Cuốn' || category === 'Combo') type = 'cuon';
+    else if (category !== 'Cuốn trộn' && category !== 'Không cuốn thì trộn' && category !== 'Topping bánh tráng') type = categoryType(category);   // danh mục tự thêm
 
       addCustomNoteOption();   // nếu đã gõ ghi chú mà quên bấm "Thêm" thì tự thêm
       const checkboxes = document.querySelectorAll('#modal-note-checkboxes input[type="checkbox"]');
@@ -9577,7 +9617,8 @@ function escHtmlOnline(t) {
       document.getElementById('menu-item-name').value = item.name;
       document.getElementById('menu-item-price').value = item.price;
       document.getElementById('menu-item-app-price').value = item.appPrice || '';
-      document.getElementById('menu-item-category').value = item.category || 'Cuốn';
+      refreshCategoryOptions();
+  document.getElementById('menu-item-category').value = item.category || 'Cuốn';
       document.getElementById('menu-form-title').innerText = '✏️ Sửa Món: ' + item.name;
       document.getElementById('menu-item-desc').value = item.desc || '';
       document.getElementById('menu-item-label-note').value = item.labelNote || '';
