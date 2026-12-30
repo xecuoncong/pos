@@ -5663,21 +5663,7 @@ function btPickRemembered(title, devices, lastId) {
 }
 // Chọn thiết bị: ưu tiên máy đã ghép (hiện lên đầu); không có hoặc chọn "tìm máy khác" thì mở bảng dò tìm (đã lọc theo tên máy in từng dùng)
 async function btChooseDevice(kind, services, title, allowFallback) {
-  if (navigator.bluetooth.getDevices) {
-    let known = [], lastId = '';
-    try {
-      const billKey = PRINTER_ID_KEY, labelKey = 'cuon_label_printer_id';
-      const otherId = localStorage.getItem(kind === 'bill' ? labelKey : billKey);
-      lastId = localStorage.getItem(kind === 'bill' ? billKey : labelKey) || '';
-      known = (await navigator.bluetooth.getDevices()).filter(d => d.id !== otherId);
-    } catch (e) {}
-    if (known.length) {
-      const pick = await btPickRemembered(title, known, lastId);
-      if (pick === null) return null;           // người dùng bấm Hủy
-      if (pick !== 'other') return pick;
-    }
-  }
-  return btRequest(kind, services, allowFallback);
+  return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });   // như bản cũ: dò tìm bình thường
 }
 
 // Bấm nút "🖨️ Kết nối máy in" ở thanh trên: chỉ cần ghép 1 lần
@@ -7150,6 +7136,12 @@ async function btWritePaced(data, chunk, delay) {
 }
 async function btPrintLinesRaw(lines, mode) {
   if (!printerCharacteristic) throw new Error('Máy in Bluetooth chưa nối.');
+  if (!splitQrSegments(lines).some(sg => sg.qr)) {          // không có QR: gửi y như bản cũ
+    let data = null, chunk = PRINT_CHUNK_SIZE, delay = PRINT_CHUNK_DELAY;
+    if (mode === 'image') { try { data = linesToRasterBytes(lines); chunk = IMG_CHUNK_SIZE; delay = IMG_CHUNK_DELAY; } catch (e) { console.warn('Không vẽ được ảnh, in chữ không dấu:', e); } }
+    if (!data) data = linesToTextBytes(lines);
+    await btWritePaced(data, chunk, delay); await sleep(600); return;
+  }
   if (mode === 'image') {
     let data = null;
     try { data = linesToRasterBytes(lines); } catch (e) { console.warn('Không vẽ được ảnh, in chữ không dấu:', e); }
@@ -7478,13 +7470,7 @@ const LABEL_USB_KEY = 'cuon_label_usb', LABEL_USB_SERIAL_KEY = 'cuon_label_usb_s
 const labelDirect = () => LABEL_MODE === 'bt' || LABEL_MODE === 'usb';
 const usbId = d => d.vendorId.toString(16) + ':' + d.productId.toString(16);
 async function openLabelUsb(dev) {
-  try { if (!dev.opened) await dev.open(); }
-  catch (e) {
-    const msg = e && e.message ? e.message : String(e);
-    if ((e && e.name === 'SecurityError') || /access denied|denied/i.test(msg))
-      throw new Error('Không chiếm được cổng USB: ' + msg + '\n\nWindows đang giao máy in tem cho driver của hãng nên Chrome không mở được dây USB. Cách xử lý:\n• Cách nhanh: vào Cài đặt in, chọn tem = "Hộp thoại in" (hoặc Bluetooth nếu máy in có).\n• Muốn in thẳng bằng dây trên máy tính: cài driver WinUSB cho máy in tem bằng phần mềm Zadig (Options > List All Devices > chọn máy in > WinUSB > Replace Driver), rồi rút/cắm lại dây và bấm "Kết nối máy in tem".\n• Tablet Android thì không bị lỗi này.');
-    throw e;
-  }
+  if (!dev.opened) await dev.open();
   if (!dev.configuration) await dev.selectConfiguration(1);
   if (!window._lblUsbBound && navigator.usb) {
     navigator.usb.addEventListener('disconnect', e => { if (e.device === labelUsb) { labelUsb = null; setLabelStatus('Máy in tem: đã rút dây USB.'); } });
@@ -7508,60 +7494,24 @@ async function openLabelUsb(dev) {
     throw new Error('Không chiếm được cổng USB: ' + (e && e.message ? e.message : e) + '\nTrên Windows, driver máy in đang giữ cổng này: máy tính hãy chọn "Hộp thoại in" cho tem; tablet Android thì không bị.');
   }
   labelUsb = dev; labelUsbEp = found.ep.endpointNumber;
-  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); if (dev.serialNumber) localStorage.setItem(LABEL_USB_SERIAL_KEY, dev.serialNumber); else if (localStorage.getItem(LABEL_USB_KEY) !== usbId(dev)) localStorage.removeItem(LABEL_USB_SERIAL_KEY); } catch (e) {}
+  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); } catch (e) {}
   setLabelStatus('Máy in tem: đã nối USB ' + (dev.productName || usbId(dev)));
 }
-// Máy in tem USB: nối thẳng máy đã nhớ (thử lần lượt các thiết bị đã cấp quyền, bỏ qua dòng "ma" của lần cắm trước);
-// không nối được mới mở bảng chọn của Chrome, và bảng đó chỉ hiện đúng máy đã nhớ (theo mã hãng, mã máy, số serial)
-async function labelUsbCandidates() {
-  if (!navigator.usb) return [];
-  const saved = localStorage.getItem(LABEL_USB_KEY) || '', ser = localStorage.getItem(LABEL_USB_SERIAL_KEY) || '';
-  const all = await navigator.usb.getDevices();
-  const list = saved ? all.filter(d => usbId(d) === saved) : all.slice();
-  const score = d => (ser && d.serialNumber === ser ? 2 : 0) + (d.serialNumber ? 1 : 0);
-  return list.sort((x, y) => score(y) - score(x));
-}
-async function openFirstLabelUsb(list) {
-  let lastErr = null;
-  for (const d of list) {
-    try { await openLabelUsb(d); return true; }
-    catch (e) { lastErr = e; console.warn('Thử máy in tem USB lỗi:', d.productName, d.serialNumber, e && e.message); try { if (d.opened) await d.close(); } catch (x) {} }
-  }
-  if (lastErr) throw lastErr;
-  return false;
-}
-async function requestLabelUsbDevice() {
-  const sv = (localStorage.getItem(LABEL_USB_KEY) || '').split(':'), ser = localStorage.getItem(LABEL_USB_SERIAL_KEY) || '';
-  const vid = parseInt(sv[0], 16) || 0x0483, pid = parseInt(sv[1], 16) || 0x5740;   // chưa nhớ máy: mặc định máy in tem CT221D
-  if (vid && pid) {
-    const f = ser ? [{ vendorId: vid, productId: pid, serialNumber: ser }] : [{ vendorId: vid, productId: pid }];
-    try { return await navigator.usb.requestDevice({ filters: f }); }
-    catch (e) {
-      if (e && e.name === 'NotFoundError' && confirm('Không thấy máy in tem đã nhớ (' + sv.join(':') + (ser ? ' · ' + ser : '') + ') đang cắm USB, hoặc bạn đã bấm Hủy.\n\nBấm OK để xem TẤT CẢ thiết bị USB (khi đổi sang máy in khác).\nBấm Hủy để thoát.')) {
-        return navigator.usb.requestDevice({ filters: [] });
-      }
-      throw e;
-    }
-  }
-  return navigator.usb.requestDevice({ filters: [] });
-}
-let _lblPicking = false;
 async function pickLabelUsb() {
   if (!navigator.usb) throw new Error('Trình duyệt này không hỗ trợ USB (dùng Chrome/Edge, trang phải chạy https).');
-  if (_lblPicking) return; _lblPicking = true;      // chống bấm nhiều lần làm bảng chọn mở chồng nhau
-  try {
-    try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { if (/Không chiếm được cổng|bulk OUT/i.test(String(e && e.message))) throw e; console.warn('Tự nối máy in tem USB không được, mở bảng chọn:', e && e.message); }
-    const dev = await requestLabelUsbDevice();
-    await openLabelUsb(dev);   // báo lỗi thật nếu driver giữ cổng
-  } finally { _lblPicking = false; }
+  const dev = await navigator.usb.requestDevice({ filters: [] });
+  await openLabelUsb(dev);
 }
 async function ensureLabelUsb(allowPicker) {
   if (labelUsb && labelUsb.opened) return;
-  let lastErr = null;
-  try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { lastErr = e; console.warn('Tự nối máy in tem USB lỗi', e); }
-  // Lỗi thật (driver Windows giữ cổng...) thì báo ngay, không bật bảng chọn lặp đi lặp lại
-  if (lastErr && /Không chiếm được cổng|bulk OUT/i.test(String(lastErr.message || ''))) throw lastErr;
-  if (!allowPicker) throw lastErr || new Error('Chưa kết nối máy in tem.');
+  try {
+    if (navigator.usb) {
+      const id = localStorage.getItem(LABEL_USB_KEY);
+      const dev = id && (await navigator.usb.getDevices()).find(d => usbId(d) === id);
+      if (dev) { await openLabelUsb(dev); return; }
+    }
+  } catch (e) { console.warn('Tự nối máy in tem USB lỗi', e); }
+  if (!allowPicker) throw new Error('Chưa kết nối máy in tem.');
   await pickLabelUsb();
 }
 async function connectLabelPrinter() {
