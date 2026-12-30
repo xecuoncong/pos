@@ -428,6 +428,17 @@ main { min-height: 0; }
     /* ---- Chương trình tặng món ---- */
     #gift-box { display:none; font-size:12px; background:#fff8e1; border:1px solid #ffca28; color:#6d4c00; border-radius:6px; padding:6px 8px; margin-bottom:4px; line-height:1.6; }
     #gift-box select { padding:4px 6px; font-size:12px; border:1px solid #d9b44a; border-radius:4px; max-width:100%; width:auto; }
+    #bundle-settings { background:#f5ecfb; border:1px solid #b58ad6; border-radius:8px; padding:12px; margin-bottom:10px; }
+    #bundle-settings h4 { font-size:14px; color:#5b2a78; margin:0 0 4px; }
+    #bundle-settings .gs-hint { font-size:12px; color:#6b4a85; margin-bottom:8px; line-height:1.45; }
+    #bundle-settings .gs-form { background:#fff; border:1px solid #dcc6ec; border-radius:6px; padding:10px; margin-top:8px; }
+    #bundle-settings .gs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px 12px; }
+    #bundle-settings label.gs-l { display:block; font-size:12px; font-weight:bold; color:#333; margin-bottom:3px; }
+    #bundle-settings .gs-in { width:100%; box-sizing:border-box; padding:9px 10px; font-size:14px; border:1px solid #c5a6dc; border-radius:6px; background:#fff; font-family:inherit; }
+    #bundle-settings small { display:block; font-size:11.5px; color:#777; margin-top:2px; line-height:1.35; }
+    #bundle-settings .gs-menu { max-height:190px; overflow:auto; border:1px solid #d6bdea; border-radius:6px; background:#fdf9ff; padding:4px 6px; margin-top:4px; }
+    #bundle-settings .gs-menu label { display:flex; gap:8px; align-items:center; padding:3px 2px; font-size:13px; margin:0; font-weight:normal; cursor:pointer; }
+    #bundle-settings .gs-menu input { width:18px; height:18px; accent-color:#7b3fa0; }
     #gift-settings { background:#fff8e1; border:1px solid #ffca28; border-radius:8px; padding:12px; margin-bottom:10px; }
     #gift-settings h4 { font-size:14px; color:#8c6d00; margin:0 0 4px; }
     #gift-settings .gs-hint { font-size:12px; color:#7a6a3a; margin-bottom:8px; line-height:1.45; }
@@ -1301,10 +1312,10 @@ main { min-height: 0; }
             <div><label class="gs-l">Số lượng mỗi món tặng</label><input type="number" id="g-qty" class="gs-in" min="1" max="5" value="1"></div>
             <div style="grid-column:1/-1;"><label class="gs-l">Khi đơn cũng đạt CTKM giảm giá toàn hóa đơn (VD đơn từ 300K giảm 10%)</label>
               <select id="g-wd" class="gs-in">
+                <option value="discount">🏷️ Chỉ 1 ưu đãi: đơn đang được giảm giá / combo thì KHÔNG tặng món (khuyên dùng)</option>
                 <option value="both">✅ Cộng dồn: vẫn tặng món + vẫn giảm giá</option>
-                <option value="discount">🏷️ Chỉ giảm giá: KHÔNG tặng món nữa khi đơn đang được giảm giá</option>
                 <option value="gift">🎁 Chỉ tặng món: KHÔNG áp CTKM giảm giá hóa đơn khi đơn đủ điều kiện tặng</option>
-              </select><small>Chỉ xét CTKM giảm giá <b>toàn hóa đơn</b> (tạo ở phần Chương trình khuyến mãi bên dưới). Không tính giảm tay, VIP, voucher.</small></div>
+              </select><small>Xét CTKM giảm giá <b>toàn hóa đơn</b> và <b>combo đồng giá</b>. Không tính giảm tay, VIP, voucher.</small></div>
             <div style="grid-column:1/-1;"><label class="gs-l">Món được tặng (chọn từ menu)</label>
               <input type="text" id="g-menu-search" class="gs-in" placeholder="🔍 Tìm món trong menu..." oninput="renderGiftMenuList()">
               <div class="gs-menu" id="g-menu-list"></div>
@@ -1318,6 +1329,38 @@ main { min-height: 0; }
             <div><label class="gs-l">Đến ngày (tùy chọn)</label><input type="date" id="g-to" class="gs-in"><small>Để trống = chạy liên tục.</small></div>
           </div>
           <div style="display:flex; gap:6px; margin-top:10px;"><button class="btn-save" style="background:#ef8f00; margin:0;" onclick="saveGiftProgram()">💾 LƯU CHƯƠNG TRÌNH</button><button class="btn-cancel" style="margin:0;" onclick="document.getElementById('g-form').style.display='none'">Hủy</button></div>
+        </div>
+      </div>
+
+      <div id="bundle-settings">
+        <h4>🧩 Combo đồng giá (mua nhiều thì giảm giá)</h4>
+        <div class="gs-hint">Ví dụ: món <b>A giá 100K/phần</b>, mua <b>3 phần chỉ 290K</b> → chọn món A, số lượng 3, giá combo 290000. Hoặc mua <b>2 món bất kỳ trong nhóm Cuốn giá 190K</b>. Tự tính khi khách mua đủ (kể cả các dòng khác ghi chú). Áp dụng cho <b>POS</b> và/hoặc <b>app khách</b>. Món đã có khuyến mãi riêng thì không tính vào combo. Mặc định <b>chỉ 1 ưu đãi</b>: đơn có combo thì không tặng quà, không cộng giảm % hóa đơn (lấy cái giảm nhiều hơn).</div>
+        <div id="bundle-list"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+          <button class="btn-save" style="background:#7b3fa0; width:auto; padding:8px 14px; margin:0;" onclick="openBundleForm('')">➕ Thêm combo đồng giá</button>
+        </div>
+        <div class="gs-form" id="bd-form" style="display:none;">
+          <div style="font-weight:bold; color:#5b2a78; margin-bottom:6px;" id="bd-form-title">Combo đồng giá</div>
+          <div class="gs-grid">
+            <div style="grid-column:1/-1;"><label class="gs-l">Tên combo</label><input type="text" id="bd-name" class="gs-in" maxlength="80" placeholder="VD: Mua 3 cuốn giá 290K"></div>
+            <div><label class="gs-l">Áp dụng cho</label><select id="bd-scope" class="gs-in" onchange="bundleScopeUI()"><option value="item">Một hoặc vài món cụ thể</option><option value="category">Cả nhóm món (bất kỳ món trong nhóm)</option></select></div>
+            <div><label class="gs-l">Số lượng mỗi bộ (mua đủ N món)</label><input type="number" id="bd-qty" class="gs-in" min="2" max="20" value="2" oninput="bundlePreview()"></div>
+            <div><label class="gs-l">Giá của cả bộ (đ)</label><input type="number" id="bd-price" class="gs-in" min="1" inputmode="numeric" oninput="bundlePreview()"><small id="bd-preview"></small></div>
+            <div><label class="gs-l">Mua nhiều hơn 1 bộ</label><select id="bd-repeat" class="gs-in"><option value="1">Lặp lại: mua 2 bộ thì giảm 2 lần</option><option value="0">Chỉ giảm 1 bộ cho mỗi đơn</option></select></div>
+            <div style="grid-column:1/-1;"><label class="gs-l">Khi đơn cũng có giảm giá hóa đơn / quà tặng</label>
+              <select id="bd-mode" class="gs-in"><option value="exclusive">🏷️ Chỉ 1 ưu đãi: lấy cái giảm nhiều hơn, không tặng quà (khuyên dùng)</option><option value="stack">✅ Cộng dồn với giảm giá hóa đơn và quà tặng</option></select></div>
+            <div style="grid-column:1/-1;" id="bd-items-wrap"><label class="gs-l">Chọn món thuộc combo</label>
+              <input type="text" id="bd-menu-search" class="gs-in" placeholder="🔍 Tìm món trong menu..." oninput="renderBundleMenuList()">
+              <div class="gs-menu" id="bd-menu-list"></div><small id="bd-sel-count"></small></div>
+            <div style="grid-column:1/-1; display:none;" id="bd-cats-wrap"><label class="gs-l">Chọn nhóm món thuộc combo</label><div class="gs-menu" id="bd-cat-list"></div></div>
+            <div><label class="gs-l">Áp dụng cho</label>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:normal;font-size:13px;"><input type="checkbox" id="bd-pos" style="width:18px;height:18px;"> POS tại quầy</label>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:normal;font-size:13px;margin-top:4px;"><input type="checkbox" id="bd-app" style="width:18px;height:18px;"> App khách đặt món</label></div>
+            <div><label class="gs-l">Chi nhánh</label><select id="bd-branch" class="gs-in"></select></div>
+            <div><label class="gs-l">Từ ngày (tùy chọn)</label><input type="date" id="bd-from" class="gs-in"></div>
+            <div><label class="gs-l">Đến ngày (tùy chọn)</label><input type="date" id="bd-to" class="gs-in"><small>Để trống = chạy liên tục.</small></div>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:10px;"><button class="btn-save" style="background:#7b3fa0; margin:0;" onclick="saveBundle()">💾 LƯU COMBO</button><button class="btn-cancel" style="margin:0;" onclick="document.getElementById('bd-form').style.display='none'">Hủy</button></div>
         </div>
       </div>
 
@@ -3722,7 +3765,7 @@ main { min-height: 0; }
     // Chọn giảm giá cho cả hóa đơn: CTKM hóa đơn (chọn tay hoặc tự động) và VIP, theo quy tắc BOD. Dùng cho cả thanh toán lẫn ô "Xem thử".
     function pickBillPromo(itemsAfterLine, o, R) {
       R = R || promoRules();
-      const out = { discount: 0, label: '', note: '', warning: '', promo: null, promoAmt: 0, vipAmt: 0, promoUsed: null, suppressed: '' };
+      const out = { discount: 0, label: '', note: '', warning: '', promo: null, promoAmt: 0, vipAmt: 0, promoUsed: null, suppressed: '', bundleUsed: null };
       const meetsMin = x => itemsAfterLine >= (Number(x.minOrder) || 0);
       let promo = null;
       if (R.billOn) {
@@ -3757,6 +3800,14 @@ main { min-height: 0; }
         }
       } else if (promo) { out.discount = promoAmt; out.label = pl(promo); out.promoUsed = promo; }
       else if (vipOn) { out.discount = vipAmt; out.label = vl; }
+      // Combo đồng giá: mặc định CHỈ 1 ưu đãi (lấy cái giảm nhiều hơn); BOD cho phép thì cộng dồn
+      const bd = o.bundle;
+      if (bd && bd.amt > 0) {
+        const bl = 'Combo ' + bd.name;
+        if (bd.b.stack) { out.discount += bd.amt; out.label = (out.label ? out.label + ' + ' : '') + bl; out.bundleUsed = bd.b; out.note = (out.note ? out.note + ' ' : '') + 'Cộng dồn ' + bl + ' −' + fmtMoney(bd.amt) + 'đ.'; }
+        else if (bd.amt >= out.discount) { if (out.discount > 0) out.note = 'Đã so sánh: ' + bl + ' −' + fmtMoney(bd.amt) + 'đ giảm sâu hơn nên áp dụng, không cộng dồn với ' + out.label + '.'; out.discount = bd.amt; out.label = bl; out.promoUsed = null; out.bundleUsed = bd.b; }
+        else out.note = (out.note ? out.note + ' ' : '') + 'Combo "' + bd.name + '" (−' + fmtMoney(bd.amt) + 'đ) nhỏ hơn ưu đãi đang áp dụng nên không dùng (chỉ 1 ưu đãi).';
+      }
       if (!R.showNote) out.note = '';
       return out;
     }
@@ -3769,6 +3820,46 @@ main { min-height: 0; }
     }
     function isGiftLine(item) {
       return (item.price === 0) || (item.name && (item.name.includes('[TẶNG') || item.name.includes('[QUÀ') || item.name.includes('KM')));
+    }
+    // ----- Combo đồng giá (BOD cài ở Khuyến mãi → Combo đồng giá; lưu promoSettings/bundles, app khách đọc chung) -----
+    function bundleProgramsAll() {
+      const m = (promoSettings && promoSettings.bundles) || {};
+      return Object.keys(m).map(k => Object.assign({}, m[k], { id: k, itemIds: giftArr(m[k].itemIds).map(String), categories: giftArr(m[k].categories) }));
+    }
+    function isBundleRunning(b, ch) {
+      if (!b || b.active === false) return false;
+      if (ch === 'pos' && b.pos === false) return false;
+      if (ch === 'app' && b.app === false) return false;
+      const t = todayStr();
+      if (b.startDate && t < b.startDate) return false;
+      if (b.endDate && t > b.endDate) return false;
+      if (b.branch && b.branch !== 'ALL' && b.branch !== CURRENT_BRANCH) return false;
+      return true;
+    }
+    // Mua đủ N món (cùng món hoặc cùng nhóm, kể cả khác ghi chú) thì cả bộ N món chỉ còn P đồng. Chọn combo giảm nhiều nhất.
+    function bestBundle(lines) {
+      let best = { amt: 0 };
+      if (ONLINE_PAID_CART) return best;
+      bundleProgramsAll().filter(b => isBundleRunning(b, 'pos')).forEach(b => {
+        const N = Math.floor(Number(b.qty) || 0), P = Number(b.price) || 0;
+        if (N < 2 || P <= 0) return;
+        const units = [];
+        cart.forEach((it, i) => {
+          if (!it || it.autoGift || isGiftLine(it)) return;
+          const price = Number(it.price) || 0, qty = Number(it.qty) || 0;
+          if (price <= 0 || qty <= 0 || (lines[i] && lines[i].lineDiscount > 0)) return;   // món đã có CTKM riêng thì không tính vào combo
+          const cat = (liveMenuObject[String(it.id)] || {}).category;
+          const hit = b.scope === 'category' ? (!!cat && b.categories.includes(cat)) : b.itemIds.includes(String(it.id));
+          if (hit) for (let k = 0; k < qty; k++) units.push(price);
+        });
+        if (units.length < N) return;
+        units.sort((x, y) => y - x);
+        const packs = b.repeat === false ? 1 : Math.floor(units.length / N);
+        let amt = 0;
+        for (let p = 0; p < packs; p++) amt += Math.max(0, units.slice(p * N, p * N + N).reduce((s, x) => s + x, 0) - P);
+        if (amt > best.amt) best = { amt, name: b.name, b, packs };
+      });
+      return best;
     }
     function isPromoRunning(p) {
       if (!p || p.active === false) return false;
@@ -3840,18 +3931,19 @@ main { min-height: 0; }
       const lineDiscountTotal = lines.reduce((a, l) => a + l.lineDiscount, 0);
       const itemsAfterLine = itemsGross - lineDiscountTotal;
 
-      let billDiscount = 0, billLabel = '', warning = '', billNote = '', promoApplied = null;
+      let billDiscount = 0, billLabel = '', warning = '', billNote = '', promoApplied = null, bundleApplied = null;
       const _da = discAllowed();   // không có quyền giảm tay thì bỏ qua mọi giá trị trong ô, kể cả khi sửa DOM
       const pct = _da ? (parseFloat((document.getElementById('discount-percent') || {}).value) || 0) : 0;
       const fixed = _da ? (parseFloat((document.getElementById('discount-fixed') || {}).value) || 0) : 0;
       const meetsMin = p => itemsAfterLine >= (Number(p.minOrder) || 0);
+      const bundleInfo = bestBundle(lines);
 
       let voucherUsed = '', stackVoucher = null, voucherAmt = 0;
       if (APPLIED_VOUCHER && can('discountPromo') && !promoRules().voucherOn) warning = '⛔ Voucher đang được BOD tạm tắt nên chưa được trừ.';
       else if (APPLIED_VOUCHER && can('discountPromo')) {
         const av = APPLIED_VOUCHER, avVal = Number(av.value) || 0, otherSel = (document.getElementById('promo-select') || {}).value || '';
         if (lineDiscountTotal > 0 && !av.allowLine) warning = `⚠️ Voucher ${vFmt(av.code)} không áp dụng chung với món đang giảm theo chương trình khác. Bỏ món đó khỏi giỏ hoặc bỏ mã.`;
-        else if (!av.allowOther && (pct > 0 || fixed > 0 || otherSel)) warning = `⚠️ Voucher ${vFmt(av.code)} không áp dụng chung với giảm tay / khuyến mãi khác. Hãy bỏ giảm giá kia hoặc bỏ mã.`;
+        else if (!av.allowOther && (pct > 0 || fixed > 0 || otherSel || bundleInfo.amt > 0)) warning = `⚠️ Voucher ${vFmt(av.code)} không áp dụng chung với giảm tay / khuyến mãi / combo khác. Hãy bỏ giảm giá kia hoặc bỏ mã.`;
         else if (!(itemsAfterLine > 0 && itemsAfterLine >= (Number(av.minOrder) || 0))) warning = `⚠️ Voucher ${vFmt(av.code)} cần đơn tối thiểu ${fmtMoney(av.minOrder)}đ nên chưa được trừ.`;
         else if (av.allowOther) stackVoucher = av;   // cộng dồn: tính sau khi có giảm giá khác
         else {
@@ -3874,8 +3966,8 @@ main { min-height: 0; }
         billLabel = 'Giảm tay';
       } else {
         const gp = giftPriorityActive(itemsGross, itemsAfterLine);   // chương trình tặng món đặt "chỉ tặng, không giảm giá HĐ"
-        const bp = pickBillPromo(itemsAfterLine, { selId: can('discountPromo') ? ((document.getElementById('promo-select') || {}).value || '') : '', vip: currentCustomerVipDiscount, online: ONLINE_PAID_CART, lineDiscountTotal, noPromo: !!gp });
-        billDiscount = bp.discount; billLabel = bp.label; billNote = bp.note; promoApplied = bp.promoUsed;
+        const bp = pickBillPromo(itemsAfterLine, { selId: can('discountPromo') ? ((document.getElementById('promo-select') || {}).value || '') : '', vip: currentCustomerVipDiscount, online: ONLINE_PAID_CART, lineDiscountTotal, noPromo: !!gp, bundle: gp ? null : bundleInfo });
+        billDiscount = bp.discount; billLabel = bp.label; billNote = bp.note; promoApplied = bp.promoUsed; bundleApplied = bp.bundleUsed || null;
         if (gp && bp.suppressed) billNote = (billNote ? billNote + ' ' : '') + 'Ưu tiên quà tặng "' + gp.name + '": không áp "' + bp.suppressed + '".';
         if (bp.warning) warning = bp.warning;
       }
@@ -3901,7 +3993,7 @@ main { min-height: 0; }
       }
       const rawTotal = itemsAfterLine - billDiscount + holidaySurcharge + shipFee;
       return {
-        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, billNote, warning, promoApplied, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
+        lines, itemsGross, lineDiscountTotal, itemsAfterLine, billDiscount, billLabel, billNote, warning, promoApplied, bundleApplied, bundleAmt: bundleApplied ? bundleInfo.amt : 0, voucher: voucherUsed, voucherDiscount: voucherUsed ? Math.min(voucherAmt, billDiscount) : 0,
         discountTotal: lineDiscountTotal + billDiscount, shipFee, holidaySurcharge, holidayRate: holidaySurcharge > 0 && hol.mode === 'percent' ? hol.rate : 0, holidayLabel: holidaySurcharge > 0 ? hol.label : '', holidayDesc: holidaySurcharge > 0 ? holidayDesc : '', holidayMode: holidaySurcharge > 0 ? hol.mode : '', holidayPerItem: holidaySurcharge > 0 && hol.mode === 'perItem' ? hol.perItem : 0, holidayQty, rawTotal, total: roundMoney(rawTotal)
       };
     }
@@ -7343,7 +7435,7 @@ async function pickLabelPrinter() {
 }
 // ----- In tem qua DÂY USB (WebUSB): chạy được trên Chrome/Edge của tablet Android lẫn máy tính -----
 let labelUsb = null, labelUsbEp = 0;
-const LABEL_USB_KEY = 'cuon_label_usb';
+const LABEL_USB_KEY = 'cuon_label_usb', LABEL_USB_SERIAL_KEY = 'cuon_label_usb_serial';
 const labelDirect = () => LABEL_MODE === 'bt' || LABEL_MODE === 'usb';
 const usbId = d => d.vendorId.toString(16) + ':' + d.productId.toString(16);
 async function openLabelUsb(dev) {
@@ -7371,62 +7463,60 @@ async function openLabelUsb(dev) {
     throw new Error('Không chiếm được cổng USB: ' + (e && e.message ? e.message : e) + '\nTrên Windows, driver máy in đang giữ cổng này: máy tính hãy chọn "Hộp thoại in" cho tem; tablet Android thì không bị.');
   }
   labelUsb = dev; labelUsbEp = found.ep.endpointNumber;
-  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); } catch (e) {}
+  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); localStorage.setItem(LABEL_USB_SERIAL_KEY, dev.serialNumber || ''); } catch (e) {}
   setLabelStatus('Máy in tem: đã nối USB ' + (dev.productName || usbId(dev)));
 }
-// Danh sách thiết bị USB ĐÃ ĐƯỢC CẤP QUYỀN (không trùng), máy in tem dùng gần nhất nằm trên cùng
-async function labelUsbKnown() {
+// Máy in tem USB: nối thẳng máy đã nhớ (thử lần lượt các thiết bị đã cấp quyền, bỏ qua dòng "ma" của lần cắm trước);
+// không nối được mới mở bảng chọn của Chrome, và bảng đó chỉ hiện đúng máy đã nhớ (theo mã hãng, mã máy, số serial)
+async function labelUsbCandidates() {
   if (!navigator.usb) return [];
-  const saved = localStorage.getItem(LABEL_USB_KEY) || '', seen = new Set(), out = [];
-  for (const d of await navigator.usb.getDevices()) {
-    const key = usbId(d) + '|' + (d.serialNumber || '');
-    if (seen.has(key)) continue; seen.add(key); out.push(d);
-  }
-  out.sort((x, y) => ((usbId(y) === saved) - (usbId(x) === saved)) || (!!y.serialNumber - !!x.serialNumber));
-  return out;
+  const saved = localStorage.getItem(LABEL_USB_KEY) || '', ser = localStorage.getItem(LABEL_USB_SERIAL_KEY) || '';
+  const all = await navigator.usb.getDevices();
+  const list = saved ? all.filter(d => usbId(d) === saved) : all.slice();
+  const score = d => (ser && d.serialNumber === ser ? 2 : 0) + (d.serialNumber ? 1 : 0);
+  return list.sort((x, y) => score(y) - score(x));
 }
-// Mở bảng chọn USB của Chrome nhưng CHỈ hiện đúng máy cần: máy tem đã nhớ (theo mã hãng/mã máy), lần đầu thì chỉ hiện thiết bị loại máy in
-async function requestLabelUsbDevice() {
-  const sv = (localStorage.getItem(LABEL_USB_KEY) || '').split(':');
-  const vid = parseInt(sv[0], 16), pid = parseInt(sv[1], 16);
-  const filters = (vid && pid) ? [{ vendorId: vid, productId: pid }] : [{ classCode: 0x07 }];
-  try { return await navigator.usb.requestDevice({ filters }); }
-  catch (e) {
-    if (e && e.name === 'NotFoundError' && confirm('Không thấy máy in tem ' + ((vid && pid) ? 'đã nhớ' : 'loại máy in') + ' cắm trên USB (hoặc bạn đã bấm Hủy).\n\nBấm OK để xem TẤT CẢ thiết bị USB (khi đổi sang máy in khác).\nBấm Hủy để thoát.')) {
-      return navigator.usb.requestDevice({ filters: [] });
-    }
-    throw e;
+async function openFirstLabelUsb(list) {
+  let lastErr = null;
+  for (const d of list) {
+    try { await openLabelUsb(d); return true; }
+    catch (e) { lastErr = e; console.warn('Thử máy in tem USB lỗi:', d.productName, d.serialNumber, e && e.message); try { if (d.opened) await d.close(); } catch (x) {} }
   }
+  if (lastErr) throw lastErr;
+  return false;
+}
+async function requestLabelUsbDevice() {
+  const sv = (localStorage.getItem(LABEL_USB_KEY) || '').split(':'), ser = localStorage.getItem(LABEL_USB_SERIAL_KEY) || '';
+  const vid = parseInt(sv[0], 16), pid = parseInt(sv[1], 16);
+  if (vid && pid) {
+    const f = ser ? [{ vendorId: vid, productId: pid, serialNumber: ser }] : [{ vendorId: vid, productId: pid }];
+    try { return await navigator.usb.requestDevice({ filters: f }); }
+    catch (e) {
+      if (e && e.name === 'NotFoundError' && confirm('Không thấy máy in tem đã nhớ (' + sv.join(':') + (ser ? ' · ' + ser : '') + ') đang cắm USB, hoặc bạn đã bấm Hủy.\n\nBấm OK để xem TẤT CẢ thiết bị USB (khi đổi sang máy in khác).\nBấm Hủy để thoát.')) {
+        return navigator.usb.requestDevice({ filters: [] });
+      }
+      throw e;
+    }
+  }
+  return navigator.usb.requestDevice({ filters: [] });   // lần đầu chưa nhớ máy nào: hiện danh sách để chọn
 }
 let _lblPicking = false;
 async function pickLabelUsb() {
   if (!navigator.usb) throw new Error('Trình duyệt này không hỗ trợ USB (dùng Chrome/Edge, trang phải chạy https).');
   if (_lblPicking) return; _lblPicking = true;      // chống bấm nhiều lần làm bảng chọn mở chồng nhau
   try {
-    const known = await labelUsbKnown(), saved = localStorage.getItem(LABEL_USB_KEY) || '';
-    let dev = null;
-    if (known.length === 1) dev = known[0];          // chỉ có 1 máy in đã ghép: nối luôn, khỏi dò tìm
-    else if (known.length > 1) {
-      const items = known.map(d => ({ id: usbId(d) + '|' + (d.serialNumber || ''), name: (d.productName || usbId(d)) + (d.serialNumber ? ' · ' + d.serialNumber : ''), _d: d }));
-      const first = items.find(i => usbId(i._d) === saved);
-      const pick = await btPickRemembered('🏷️ Chọn máy in tem (USB)', items, first ? first.id : '');
-      if (pick === null) { const e = new Error('Đã hủy'); e.name = 'NotFoundError'; throw e; }
-      if (pick !== 'other') dev = pick._d;
-    }
-    if (!dev) dev = await requestLabelUsbDevice();
+    try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { console.warn('Tự nối máy in tem USB không được, mở bảng chọn:', e && e.message); }
+    const dev = await requestLabelUsbDevice();
     await openLabelUsb(dev);
   } finally { _lblPicking = false; }
 }
 async function ensureLabelUsb(allowPicker) {
   if (labelUsb && labelUsb.opened) return;
   let lastErr = null;
-  try {
-    for (const dev of await labelUsbKnown()) {       // thử lần lượt các máy đã ghép (máy dùng gần nhất trước)
-      try { await openLabelUsb(dev); return; } catch (e) { lastErr = e; console.warn('Tự nối máy in tem USB lỗi', e); }
-    }
-  } catch (e) { console.warn('Không đọc được danh sách USB đã ghép', e); }
-  if (lastErr) throw lastErr;                        // máy đã ghép nhưng không mở được: báo đúng lý do, KHÔNG tự bật bảng chọn lặp đi lặp lại
-  if (!allowPicker) throw new Error('Chưa kết nối máy in tem.');
+  try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { lastErr = e; console.warn('Tự nối máy in tem USB lỗi', e); }
+  // Lỗi thật (driver Windows giữ cổng...) thì báo ngay, không bật bảng chọn lặp đi lặp lại
+  if (lastErr && /Không chiếm được cổng|bulk OUT/i.test(String(lastErr.message || ''))) throw lastErr;
+  if (!allowPicker) throw lastErr || new Error('Chưa kết nối máy in tem.');
   await pickLabelUsb();
 }
 async function connectLabelPrinter() {
@@ -8808,9 +8898,10 @@ function escHtmlOnline(t) {
     }
     // ====================== CHƯƠNG TRÌNH TẶNG MÓN ======================
     // Lưu ở promoSettings/gifts (app khách đặt món đọc chung). Chưa cài thì dùng chương trình mặc định cũ: đơn từ 200K tặng Trà tắc / Sương sáo.
-    const GIFT_LEGACY = [{ id: 'legacy200', name: 'Quà tặng đơn từ 200K', minOrder: 200000, basis: 'gross', mode: 'choose', qty: 1, pos: true, app: true, active: true, branch: 'ALL', startDate: '', endDate: '', choices: [{ id: '9998', name: 'Trà tắc tươi', type: 'drink' }, { id: '9998', name: 'Trà sương sáo', type: 'drink' }] }];
+    const GIFT_LEGACY = [{ id: 'legacy200', name: 'Quà tặng đơn từ 200K', minOrder: 200000, basis: 'gross', mode: 'choose', qty: 1, withDiscount: 'discount', pos: true, app: true, active: true, branch: 'ALL', startDate: '', endDate: '', choices: [{ id: '9998', name: 'Trà tắc tươi', type: 'drink' }, { id: '9998', name: 'Trà sương sáo', type: 'drink' }] }];
     let giftPick = {}, giftEditId = '', giftSel = new Set();
     const giftArr = x => Array.isArray(x) ? x.filter(Boolean) : (x && typeof x === 'object' ? Object.keys(x).sort().map(k => x[k]).filter(Boolean) : []);
+    const giftWd = g => g.withDiscount || 'discount';   // mặc định: CHỈ 1 ƯU ĐÃI (đơn đã được giảm giá thì không tặng quà)
     function giftProgramsAll() {
       if (!promoSettings.giftsConfigured) return GIFT_LEGACY.map(g => Object.assign({}, g, { choices: g.choices.slice() }));
       const m = promoSettings.gifts || {};
@@ -8844,7 +8935,7 @@ function escHtmlOnline(t) {
       giftProgramsAll().filter(g => isGiftRunning(g, 'pos')).forEach(g => {
         const need = Number(g.minOrder) || 0, val = giftBasisVal(g, T0);
         if (val > 0 && val >= need) {
-          if (g.withDiscount === 'discount' && T0.promoApplied) { GIFT_UI.skipped.push({ g, promo: T0.promoApplied }); return; }   // đơn đang được CTKM giảm giá: không tặng thêm
+          if (giftWd(g) === 'discount' && (T0.promoApplied || T0.bundleApplied)) { GIFT_UI.skipped.push({ g, promo: T0.promoApplied || T0.bundleApplied }); return; }   // đơn đang được CTKM giảm giá: không tặng thêm
           if (g.mode === 'all') { g.choices.forEach(c => cart.push(giftLine(g, c))); GIFT_UI.eligible.push({ g, picked: -2 }); }
           else {
             let pk = giftPick[g.id]; if (pk === undefined || pk >= g.choices.length) pk = 0; giftPick[g.id] = pk;
@@ -8891,7 +8982,7 @@ function escHtmlOnline(t) {
       setTimeout(() => { const e = document.getElementById('gift-settings'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
     }
     function giftCondText(g) { return (Number(g.minOrder) ? 'Đơn từ <b>' + fmtMoney(g.minOrder) + 'đ</b>' : '<b>Mọi đơn</b>') + '<br><small>' + (g.basis === 'net' ? 'tính sau giảm món' : 'tính trước giảm giá') + '</small>'
-      + (g.withDiscount === 'discount' ? '<br><small style="color:#c62828;">🏷️ Không tặng khi đơn đang giảm giá HĐ</small>' : g.withDiscount === 'gift' ? '<br><small style="color:#c62828;">🎁 Bỏ CTKM giảm giá HĐ khi đủ điều kiện tặng</small>' : '<br><small style="color:#1b6e4a;">✅ Cộng dồn với giảm giá</small>'); }
+      + (giftWd(g) === 'discount' ? '<br><small style="color:#c62828;">🏷️ Không tặng khi đơn đang giảm giá HĐ</small>' : g.withDiscount === 'gift' ? '<br><small style="color:#c62828;">🎁 Bỏ CTKM giảm giá HĐ khi đủ điều kiện tặng</small>' : '<br><small style="color:#1b6e4a;">✅ Cộng dồn với giảm giá</small>'); }
     function renderGiftList() {
       const box = document.getElementById('gift-list'); if (!box) return;
       const list = giftProgramsAll().concat(promoSettings.giftsConfigured ? [] : []), E = escHtmlOnline, legacy = !promoSettings.giftsConfigured;
@@ -8923,7 +9014,7 @@ function escHtmlOnline(t) {
       const extra = [];
       if (g) g.choices.forEach(c => { if (menuIds.has(String(c.id)) && String(c.id) !== '9998') giftSel.add(String(c.id)); else extra.push(c.name); });
       s('g-name', g ? g.name : (template ? 'Quà tặng đơn từ 200K' : '')); s('g-min', g ? (Number(g.minOrder) || 0) : (template ? 200000 : 0));
-      s('g-basis', g ? (g.basis || 'gross') : 'gross'); s('g-mode', g ? (g.mode || 'choose') : 'choose'); s('g-qty', g ? (Number(g.qty) || 1) : 1); s('g-wd', g ? (g.withDiscount || 'both') : 'both');
+      s('g-basis', g ? (g.basis || 'gross') : 'gross'); s('g-mode', g ? (g.mode || 'choose') : 'choose'); s('g-qty', g ? (Number(g.qty) || 1) : 1); s('g-wd', g ? giftWd(g) : 'discount');
       s('g-extra', g ? extra.join('\n') : (template ? 'Trà tắc tươi\nTrà sương sáo' : ''));
       document.getElementById('g-pos').checked = g ? g.pos !== false : true; document.getElementById('g-app').checked = g ? g.app !== false : true;
       document.getElementById('g-branch').innerHTML = '<option value="ALL">Tất cả chi nhánh</option>' + branchList.map(b => '<option value="' + b + '">Chỉ ' + b + '</option>').join(''); s('g-branch', g ? (g.branch || 'ALL') : 'ALL');
@@ -8945,7 +9036,7 @@ function escHtmlOnline(t) {
       if (!pos && !app) return alert('Chọn ít nhất 1 nơi áp dụng (POS hoặc App order).');
       if (g('g-from') && g('g-to') && g('g-to') < g('g-from')) return alert('Ngày kết thúc phải sau ngày bắt đầu.');
       const old = giftEditId ? giftProgramsAll().find(x => x.id === giftEditId) : null, who = CURRENT_USER_NAME || '';
-      const prog = { name, active: old ? old.active !== false : true, minOrder: min, basis: g('g-basis'), mode: g('g-mode'), qty, withDiscount: ['both', 'discount', 'gift'].includes(g('g-wd')) ? g('g-wd') : 'both', choices, pos, app, branch: g('g-branch') || 'ALL', startDate: g('g-from') || '', endDate: g('g-to') || '',
+      const prog = { name, active: old ? old.active !== false : true, minOrder: min, basis: g('g-basis'), mode: g('g-mode'), qty, withDiscount: ['both', 'discount', 'gift'].includes(g('g-wd')) ? g('g-wd') : 'discount', choices, pos, app, branch: g('g-branch') || 'ALL', startDate: g('g-from') || '', endDate: g('g-to') || '',
         createdAt: old && old.createdAt ? old.createdAt : Date.now(), createdBy: old && old.createdBy ? old.createdBy : who, updatedAt: Date.now(), updatedBy: who };
       const id = giftEditId || db.ref('promoSettings/gifts').push().key, up = {};
       up['gifts/' + id] = prog; up['giftsConfigured'] = true;
@@ -8974,6 +9065,109 @@ function escHtmlOnline(t) {
         else await db.ref('promoSettings/gifts/' + id).remove();
         auditEvent('xóa chương trình tặng món', [g.name]); posToast('🗑 Đã xóa ' + g.name);
       } catch (e) { alert('Không xóa được: ' + (e && e.message ? e.message : e)); }
+    }
+
+    // ----- Combo đồng giá: cài đặt (BOD) -----
+    let bundleEditId = '', bundleSelItems = new Set(), bundleSelCats = new Set();
+    function bundleDesc(b) {
+      const E = escHtmlOnline;
+      if (b.scope === 'category') return 'Nhóm: ' + (b.categories.length ? b.categories.map(E).join(', ') : '(chưa chọn)');
+      const names = b.itemIds.map(id => { const m = Object.values(liveMenuObject || {}).find(x => x && String(x.id) === String(id)); return m ? m.name : '(món đã xóa)'; });
+      return names.length ? names.slice(0, 4).map(E).join(', ') + (names.length > 4 ? ' +' + (names.length - 4) + ' món' : '') : '(chưa chọn món)';
+    }
+    function renderBundleList() {
+      const box = document.getElementById('bundle-list'); if (!box) return;
+      const list = bundleProgramsAll(), E = escHtmlOnline;
+      if (!list.length) { box.innerHTML = '<p style="font-size:12px;color:#777;margin:4px 0;">Chưa có combo đồng giá nào.</p>'; return; }
+      box.innerHTML = '<table class="data-table"><thead><tr><th>Combo</th><th>Điều kiện</th><th>Áp dụng</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + list.map(b => {
+        const on = b.active !== false, i = '\'' + b.id + '\'';
+        return '<tr><td><b>' + E(b.name) + '</b><br><small style="color:#777;">' + bundleDesc(b) + '</small></td>'
+          + '<td style="text-align:left;font-size:12px;">Mua <b>' + (Number(b.qty) || 0) + '</b> món giá <b>' + fmtMoney(b.price) + 'đ</b>' + (b.repeat === false ? '<br><small>chỉ 1 bộ / đơn</small>' : '<br><small>lặp lại theo bộ</small>') + (b.stack ? '<br><small style="color:#1b6e4a;">✅ cộng dồn ưu đãi khác</small>' : '<br><small style="color:#c62828;">🏷️ chỉ 1 ưu đãi</small>') + '</td>'
+          + '<td style="font-size:12px;">' + (b.pos === false ? '' : '🏪 POS<br>') + (b.app === false ? '' : '📱 App order<br>') + '<small>' + (b.branch && b.branch !== 'ALL' ? 'Chỉ ' + E(b.branch) : 'Mọi chi nhánh') + (b.startDate || b.endDate ? '<br>' + E(b.startDate || '…') + ' → ' + E(b.endDate || '…') : '') + '</small></td>'
+          + '<td style="font-weight:bold;color:' + (on ? '#1b6e4a' : '#777') + ';">' + (on ? 'Đang bật' : 'Tạm tắt') + '</td>'
+          + '<td style="white-space:nowrap;"><button class="btn-action btn-edit" onclick="openBundleForm(' + i + ')">✏️ Sửa</button> <button class="btn-action btn-reprint" onclick="toggleBundle(' + i + ')">' + (on ? '⏸ Tắt' : '▶ Bật') + '</button> <button class="btn-action btn-del" onclick="deleteBundle(' + i + ')">🗑 Xóa</button></td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    function bundleScopeUI() {
+      const cat = document.getElementById('bd-scope').value === 'category';
+      document.getElementById('bd-items-wrap').style.display = cat ? 'none' : ''; document.getElementById('bd-cats-wrap').style.display = cat ? '' : 'none';
+      bundlePreview();
+    }
+    function renderBundleMenuList() {
+      const box = document.getElementById('bd-menu-list'); if (!box) return;
+      const q = String((document.getElementById('bd-menu-search') || {}).value || '').trim().toLowerCase(), E = escHtmlOnline;
+      const items = Object.keys(liveMenuObject || {}).map(k => liveMenuObject[k]).filter(m => m && typeof m === 'object' && m.name).sort((a, b) => String(a.category || '').localeCompare(String(b.category || ''), 'vi') || String(a.name).localeCompare(String(b.name), 'vi'));
+      const shown = items.filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.category || '').toLowerCase().includes(q));
+      box.innerHTML = shown.length ? shown.map(m => { const id = String(m.id != null ? m.id : ''); return '<label><input type="checkbox" ' + (bundleSelItems.has(id) ? 'checked' : '') + ' onchange="bundleToggleItem(\'' + id.replace(/['\\]/g, '') + '\', this.checked)"> <span>' + E(m.name) + ' <small style="display:inline;color:#888;">· ' + E(m.category || '') + ' · ' + fmtMoney(parseMoney(m.price)) + 'đ</small></span></label>'; }).join('') : '<div style="padding:8px;color:#888;">Không tìm thấy món.</div>';
+      const c = document.getElementById('bd-sel-count'); if (c) c.textContent = 'Đã chọn ' + bundleSelItems.size + ' món.';
+    }
+    function bundleToggleItem(id, on) { if (on) bundleSelItems.add(String(id)); else bundleSelItems.delete(String(id)); const c = document.getElementById('bd-sel-count'); if (c) c.textContent = 'Đã chọn ' + bundleSelItems.size + ' món.'; bundlePreview(); }
+    function renderBundleCatList() {
+      const box = document.getElementById('bd-cat-list'); if (!box) return;
+      const cats = Array.from(new Set(Object.values(liveMenuObject || {}).filter(m => m && m.category).map(m => m.category))).sort((a, b) => String(a).localeCompare(String(b), 'vi')), E = escHtmlOnline;
+      box.innerHTML = cats.length ? cats.map(c => '<label><input type="checkbox" ' + (bundleSelCats.has(c) ? 'checked' : '') + ' onchange="bundleToggleCat(this.dataset.c, this.checked)" data-c="' + E(c) + '"> <span>' + E(c) + '</span></label>').join('') : '<div style="padding:8px;color:#888;">Chưa có nhóm món.</div>';
+    }
+    function bundleToggleCat(c, on) { if (on) bundleSelCats.add(c); else bundleSelCats.delete(c); bundlePreview(); }
+    function bundlePreview() {
+      const el = document.getElementById('bd-preview'); if (!el) return;
+      const N = Math.floor(Number(document.getElementById('bd-qty').value) || 0), P = Number(document.getElementById('bd-price').value) || 0;
+      let prices = [];
+      if (document.getElementById('bd-scope').value === 'category') prices = Object.values(liveMenuObject || {}).filter(m => m && bundleSelCats.has(m.category)).map(m => parseMoney(m.price));
+      else prices = Object.values(liveMenuObject || {}).filter(m => m && bundleSelItems.has(String(m.id))).map(m => parseMoney(m.price));
+      prices = prices.filter(x => x > 0);
+      if (!N || !P || !prices.length) { el.textContent = ''; return; }
+      const avg = Math.round(prices.reduce((s, x) => s + x, 0) / prices.length), gross = avg * N;
+      el.innerHTML = 'Ví dụ ' + N + ' món giá TB ' + fmtMoney(avg) + 'đ = ' + fmtMoney(gross) + 'đ → combo ' + fmtMoney(P) + 'đ, ' + (gross > P ? 'khách tiết kiệm <b>' + fmtMoney(gross - P) + 'đ</b>' : '<b style="color:#c62828;">⚠️ giá combo không thấp hơn giá lẻ</b>');
+    }
+    function openBundleForm(id) {
+      if (!can('promoManage')) return;
+      const b = id ? bundleProgramsAll().find(x => x.id === id) : null, s = (i, v) => { document.getElementById(i).value = v; };
+      bundleEditId = b ? b.id : ''; bundleSelItems = new Set(b ? b.itemIds : []); bundleSelCats = new Set(b ? b.categories : []);
+      s('bd-name', b ? b.name : ''); s('bd-scope', b ? (b.scope === 'category' ? 'category' : 'item') : 'item'); s('bd-qty', b ? (Number(b.qty) || 2) : 3); s('bd-price', b ? (Number(b.price) || '') : '');
+      s('bd-repeat', b && b.repeat === false ? '0' : '1'); s('bd-mode', b && b.stack ? 'stack' : 'exclusive');
+      document.getElementById('bd-pos').checked = b ? b.pos !== false : true; document.getElementById('bd-app').checked = b ? b.app !== false : true;
+      document.getElementById('bd-branch').innerHTML = '<option value="ALL">Tất cả chi nhánh</option>' + branchList.map(x => '<option value="' + x + '">Chỉ ' + x + '</option>').join(''); s('bd-branch', b ? (b.branch || 'ALL') : 'ALL');
+      s('bd-from', b ? (b.startDate || '') : ''); s('bd-to', b ? (b.endDate || '') : ''); document.getElementById('bd-menu-search').value = '';
+      document.getElementById('bd-form-title').textContent = b ? '✏️ Sửa: ' + b.name : '➕ Thêm combo đồng giá';
+      renderBundleMenuList(); renderBundleCatList(); bundleScopeUI();
+      document.getElementById('bd-form').style.display = 'block'; document.getElementById('bd-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    async function saveBundle() {
+      if (!can('promoManage')) return alert('⚠️ Bạn chưa được cấp quyền quản lý khuyến mãi.');
+      if (!db) return alert('Chưa kết nối Firebase!');
+      const g = i => document.getElementById(i).value, name = g('bd-name').trim().replace(/[<>]/g, '').slice(0, 80), scope = g('bd-scope') === 'category' ? 'category' : 'item';
+      const qty = Math.floor(Number(g('bd-qty')) || 0), price = Math.round(Number(g('bd-price')) || 0);
+      if (!name) return alert('Nhập tên combo.');
+      if (qty < 2 || qty > 20) return alert('Số lượng mỗi bộ từ 2 đến 20 món.');
+      if (price <= 0) return alert('Nhập giá của cả bộ.');
+      const itemIds = Array.from(bundleSelItems), categories = Array.from(bundleSelCats);
+      if (scope === 'item' && !itemIds.length) return alert('Chọn ít nhất 1 món thuộc combo.');
+      if (scope === 'category' && !categories.length) return alert('Chọn ít nhất 1 nhóm món thuộc combo.');
+      const pos = document.getElementById('bd-pos').checked, app = document.getElementById('bd-app').checked;
+      if (!pos && !app) return alert('Chọn ít nhất 1 nơi áp dụng (POS hoặc App order).');
+      if (g('bd-from') && g('bd-to') && g('bd-to') < g('bd-from')) return alert('Ngày kết thúc phải sau ngày bắt đầu.');
+      const old = bundleEditId ? bundleProgramsAll().find(x => x.id === bundleEditId) : null, who = CURRENT_USER_NAME || '';
+      const prog = { name, scope, itemIds: scope === 'item' ? itemIds : [], categories: scope === 'category' ? categories : [], qty, price, repeat: g('bd-repeat') !== '0', stack: g('bd-mode') === 'stack', pos, app, branch: g('bd-branch') || 'ALL', startDate: g('bd-from') || '', endDate: g('bd-to') || '', active: old ? old.active !== false : true,
+        createdAt: old && old.createdAt ? old.createdAt : Date.now(), createdBy: old && old.createdBy ? old.createdBy : who, updatedAt: Date.now(), updatedBy: who };
+      const id = bundleEditId || db.ref('promoSettings/bundles').push().key;
+      try {
+        await db.ref('promoSettings/bundles/' + id).set(prog);
+        auditEvent(old ? 'sửa combo đồng giá' : 'tạo combo đồng giá', [name + ' · mua ' + qty + ' giá ' + fmtMoney(price) + 'đ']);
+        document.getElementById('bd-form').style.display = 'none'; posToast('✅ Đã lưu combo đồng giá');
+      } catch (e) { alert('Không lưu được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function toggleBundle(id) {
+      if (!can('promoManage') || !db) return;
+      const b = bundleProgramsAll().find(x => x.id === id); if (!b) return;
+      try { await db.ref('promoSettings/bundles/' + id + '/active').set(b.active === false); auditEvent(b.active === false ? 'bật combo đồng giá' : 'tắt combo đồng giá', [b.name]); }
+      catch (e) { alert('Không đổi được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function deleteBundle(id) {
+      if (!can('promoManage') || !db) return;
+      const b = bundleProgramsAll().find(x => x.id === id); if (!b) return;
+      if (!confirm('Xóa combo "' + b.name + '"?\nĐơn đã bán không bị ảnh hưởng.')) return;
+      try { await db.ref('promoSettings/bundles/' + id).remove(); auditEvent('xóa combo đồng giá', [b.name]); posToast('🗑 Đã xóa ' + b.name); }
+      catch (e) { alert('Không xóa được: ' + (e && e.message ? e.message : e)); }
     }
     // Quà tặng đơn từ 200K: app order lưu ở mục riêng "gifts", ví dụ ["Quà 200k: Trà tắc tươi"]
     function onlineGiftsOf(o) {
@@ -9406,9 +9600,9 @@ function escHtmlOnline(t) {
           gItems.slice(0, 6).forEach(gi => {
             const g = progs.find(x => x.id === gi.programId), need = g ? (Number(g.minOrder) || 0) : (Number(gi.min) || 0), val = g && g.basis === 'net' ? T0.itemsAfterLine : T0.itemsGross;
             const okName = !g || g.choices.some(c => String(c.name).trim().toLowerCase() === gi.name.toLowerCase());
-            const _blk = !!(g && g.withDiscount === 'discount' && T0.promoApplied);
+            const _blk = !!(g && giftWd(g) === 'discount' && (T0.promoApplied || T0.bundleApplied));
             if (val >= need && okName && !_blk) { cart.push({ id: gi.id || '9998', name: '[TẶNG] ' + gi.name, price: 0, type: 'drink', qty: Math.min(3, Math.max(1, gi.qty || 1)), notes: [], giftProgramName: gi.programName || (g && g.name) || 'Quà tặng' }); _giftTxt += '\n🎁 Đã thêm quà tặng: ' + gi.name + ' (0đ)'; }
-            else _giftTxt += '\n⚠️ Quà "' + gi.name + '" KHÔNG thêm: ' + (_blk ? 'đơn đang được giảm giá "' + T0.promoApplied.name + '" (chương trình chỉ cho 1 ưu đãi)' : okName ? 'đơn chưa đủ ' + fmtMoney(need) + 'đ' : 'món không thuộc chương trình tặng') + '.';
+            else _giftTxt += '\n⚠️ Quà "' + gi.name + '" KHÔNG thêm: ' + (_blk ? 'đơn đang được giảm giá "' + (T0.promoApplied || T0.bundleApplied).name + '" (chương trình chỉ cho 1 ưu đãi)' : okName ? 'đơn chưa đủ ' + fmtMoney(need) + 'đ' : 'món không thuộc chương trình tặng') + '.';
           });
         } else {   // app order cũ chỉ gửi chữ "gifts": giữ cách cũ (đơn từ 200K, 1 ly)
           const gross = cart.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0), gifts = onlineGiftsOf(order);
@@ -9891,8 +10085,8 @@ function openMenuManagerModal() {
       }, err => console.warn('Không đọc được promotions:', err.message));
       db.ref('promoSettings').on('value', snap => {
         const v = snap.val() || {};
-        promoSettings = { roundTo: v.roundTo != null ? Number(v.roundTo) : 1000, rules: v.rules || {}, rulesMeta: v.rulesMeta || null, gifts: v.gifts || {}, giftsConfigured: !!v.giftsConfigured };
-        if (document.getElementById('promo-modal').style.display === 'flex') { renderPromoRules(); renderGiftList(); }
+        promoSettings = { roundTo: v.roundTo != null ? Number(v.roundTo) : 1000, rules: v.rules || {}, rulesMeta: v.rulesMeta || null, gifts: v.gifts || {}, giftsConfigured: !!v.giftsConfigured, bundles: v.bundles || {} };
+        if (document.getElementById('promo-modal').style.display === 'flex') { renderPromoRules(); renderGiftList(); renderBundleList(); }
         const sel = document.getElementById('promo-round');
         if (sel) sel.value = String(promoSettings.roundTo);
         renderCart();
@@ -9906,6 +10100,7 @@ function openMenuManagerModal() {
       document.getElementById('promo-round').value = String(promoSettings.roundTo);
       renderPromoRules();
       renderGiftList();
+      renderBundleList();
       buildPromoTargets();
       resetPromoForm();
       renderPromoTable();
