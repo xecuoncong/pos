@@ -6963,6 +6963,28 @@ function qrEscposBytes(payload) {
     0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30,                  // in QR
     0x0A, 0x1B, 0x61, 0x00]));                                       // xuống dòng, căn trái lại
 }
+// QR dạng ảnh (GS v 0): máy in nào cũng in được (lệnh QR gốc GS ( k nhiều máy PT-210 không hỗ trợ -> in ra rác/lỗi)
+function qrRasterBytes(payload) {
+  const m = qrModel(payload), quiet = 4, tot = m.n + quiet * 2;
+  const Wd = Math.ceil(PRINTER_DOT_WIDTH / 8) * 8, bpr = Wd >> 3;
+  const k = Math.max(2, Math.floor(Wd * 0.9 / tot)), size = tot * k, x0 = Math.floor((Wd - size) / 2);
+  const parts = [new Uint8Array([0x0A])];
+  for (let y0 = 0; y0 < size; y0 += 128) {
+    const bh = Math.min(128, size - y0), buf = new Uint8Array(8 + bpr * bh);
+    buf.set([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, bh & 255, bh >> 8]);
+    for (let y = 0; y < bh; y++) {
+      const r = Math.floor((y0 + y) / k) - quiet;
+      if (r < 0 || r >= m.n) continue;
+      for (let x = 0; x < size; x++) {
+        const c = Math.floor(x / k) - quiet;
+        if (c >= 0 && c < m.n && m.dark(r, c)) { const px = x0 + x; buf[8 + y * bpr + (px >> 3)] |= (0x80 >> (px & 7)); }
+      }
+    }
+    parts.push(buf);
+  }
+  parts.push(new Uint8Array([0x0A]));
+  return concatBytes(parts);
+}
 // Tách danh sách dòng thành các đoạn: chữ / QR (phần tử {qr: payload})
 function splitQrSegments(lines) {
   const segs = []; let cur = [];
@@ -7068,7 +7090,7 @@ function linesToTextBytes(lines) {
   const init = [0x1B, 0x40, 0x1B, 0x45, 1];
   if (PRINT_DOUBLE_STRIKE) init.push(0x1B, 0x47, 1);
   const parts = [new Uint8Array(init)];
-  splitQrSegments(lines).forEach(s => { if (s.text) parts.push(new TextEncoder().encode(s.text.map(stripVN).join('\n') + '\n')); else parts.push(qrEscposBytes(s.qr)); });
+  splitQrSegments(lines).forEach(s => { if (s.text) parts.push(new TextEncoder().encode(s.text.map(stripVN).join('\n') + '\n')); else parts.push(qrRasterBytes(s.qr)); });
   parts.push(new Uint8Array([0x1B, 0x45, 0, 0x1B, 0x47, 0, 0x0A, 0x1B, 0x64, PRINT_FEED_LINES]));
   return concatBytes(parts);
 }
@@ -7107,25 +7129,42 @@ function rasterTextBytes(lines, noFeed) {
 // Chế độ 'image': phần chữ vẽ thành ảnh, phần QR vẫn để máy in tự vẽ (không biến QR thành ảnh)
 function linesToRasterBytes(lines) {
   const parts = [];
-  splitQrSegments(lines).forEach(s => parts.push(s.text ? rasterTextBytes(s.text, true) : qrEscposBytes(s.qr)));
+  splitQrSegments(lines).forEach(s => parts.push(s.text ? rasterTextBytes(s.text, true) : qrRasterBytes(s.qr)));
   parts.push(new Uint8Array([0x1B, 0x64, PRINT_FEED_LINES]));
   return concatBytes(parts);
 }
 
 
 // Gửi các dòng chữ ra máy in Bluetooth (ném lỗi nếu hỏng để nơi gọi chuyển sang in bằng trình duyệt)
-async function btPrintLines(lines, mode) {
-  let data = null, chunk = PRINT_CHUNK_SIZE, delay = PRINT_CHUNK_DELAY;
-  if (mode === 'image') {
-    try { data = linesToRasterBytes(lines); chunk = IMG_CHUNK_SIZE; delay = IMG_CHUNK_DELAY; }
-    catch (e) { console.warn('Không vẽ được ảnh, in chữ không dấu:', e); }
-  }
-  if (!data) data = linesToTextBytes(lines);
+let _btQueue = Promise.resolve();
+function btPrintLines(lines, mode) {      // xếp hàng: 2 bill gửi cùng lúc không bị trộn dữ liệu vào nhau
+  const run = _btQueue.then(() => btPrintLinesRaw(lines, mode));
+  _btQueue = run.catch(() => {});
+  return run;
+}
+async function btWritePaced(data, chunk, delay) {
   for (let i = 0; i < data.length; i += chunk) {
     await printerCharacteristic.writeValue(data.slice(i, i + chunk));
     await sleep(delay);
   }
-  await sleep(600);
+}
+async function btPrintLinesRaw(lines, mode) {
+  if (!printerCharacteristic) throw new Error('Máy in Bluetooth chưa nối.');
+  if (mode === 'image') {
+    let data = null;
+    try { data = linesToRasterBytes(lines); } catch (e) { console.warn('Không vẽ được ảnh, in chữ không dấu:', e); }
+    if (data) { await btWritePaced(data, IMG_CHUNK_SIZE, IMG_CHUNK_DELAY); await sleep(600); return; }
+  }
+  // Chế độ chữ: phần chữ gửi gói nhỏ chậm, phần QR (ảnh) gửi gói to nhanh
+  const init = [0x1B, 0x40, 0x1B, 0x45, 1]; if (PRINT_DOUBLE_STRIKE) init.push(0x1B, 0x47, 1);
+  await btWritePaced(new Uint8Array(init), PRINT_CHUNK_SIZE, PRINT_CHUNK_DELAY);
+  await sleep(150);
+  for (const sg of splitQrSegments(lines)) {
+    if (sg.text) { await btWritePaced(new TextEncoder().encode(sg.text.map(stripVN).join('\n') + '\n'), PRINT_CHUNK_SIZE, PRINT_CHUNK_DELAY); await sleep(100); }
+    else { await btWritePaced(qrRasterBytes(sg.qr), IMG_CHUNK_SIZE, IMG_CHUNK_DELAY); await sleep(400); }
+  }
+  await btWritePaced(new Uint8Array([0x1B, 0x45, 0, 0x1B, 0x47, 0, 0x0A, 0x1B, 0x64, PRINT_FEED_LINES + 2]), PRINT_CHUNK_SIZE, PRINT_CHUNK_DELAY);
+  await sleep(700);
 }
 
 async function printKitchenBill(o, branchName, viaBT, noDialog) {
@@ -7439,7 +7478,13 @@ const LABEL_USB_KEY = 'cuon_label_usb', LABEL_USB_SERIAL_KEY = 'cuon_label_usb_s
 const labelDirect = () => LABEL_MODE === 'bt' || LABEL_MODE === 'usb';
 const usbId = d => d.vendorId.toString(16) + ':' + d.productId.toString(16);
 async function openLabelUsb(dev) {
-  if (!dev.opened) await dev.open();
+  try { if (!dev.opened) await dev.open(); }
+  catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    if ((e && e.name === 'SecurityError') || /access denied|denied/i.test(msg))
+      throw new Error('Không chiếm được cổng USB: ' + msg + '\n\nWindows đang giao máy in tem cho driver của hãng nên Chrome không mở được dây USB. Cách xử lý:\n• Cách nhanh: vào Cài đặt in, chọn tem = "Hộp thoại in" (hoặc Bluetooth nếu máy in có).\n• Muốn in thẳng bằng dây trên máy tính: cài driver WinUSB cho máy in tem bằng phần mềm Zadig (Options > List All Devices > chọn máy in > WinUSB > Replace Driver), rồi rút/cắm lại dây và bấm "Kết nối máy in tem".\n• Tablet Android thì không bị lỗi này.');
+    throw e;
+  }
   if (!dev.configuration) await dev.selectConfiguration(1);
   if (!window._lblUsbBound && navigator.usb) {
     navigator.usb.addEventListener('disconnect', e => { if (e.device === labelUsb) { labelUsb = null; setLabelStatus('Máy in tem: đã rút dây USB.'); } });
@@ -7463,7 +7508,7 @@ async function openLabelUsb(dev) {
     throw new Error('Không chiếm được cổng USB: ' + (e && e.message ? e.message : e) + '\nTrên Windows, driver máy in đang giữ cổng này: máy tính hãy chọn "Hộp thoại in" cho tem; tablet Android thì không bị.');
   }
   labelUsb = dev; labelUsbEp = found.ep.endpointNumber;
-  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); localStorage.setItem(LABEL_USB_SERIAL_KEY, dev.serialNumber || ''); } catch (e) {}
+  try { localStorage.setItem(LABEL_USB_KEY, usbId(dev)); if (dev.serialNumber) localStorage.setItem(LABEL_USB_SERIAL_KEY, dev.serialNumber); else if (localStorage.getItem(LABEL_USB_KEY) !== usbId(dev)) localStorage.removeItem(LABEL_USB_SERIAL_KEY); } catch (e) {}
   setLabelStatus('Máy in tem: đã nối USB ' + (dev.productName || usbId(dev)));
 }
 // Máy in tem USB: nối thẳng máy đã nhớ (thử lần lượt các thiết bị đã cấp quyền, bỏ qua dòng "ma" của lần cắm trước);
@@ -7487,7 +7532,7 @@ async function openFirstLabelUsb(list) {
 }
 async function requestLabelUsbDevice() {
   const sv = (localStorage.getItem(LABEL_USB_KEY) || '').split(':'), ser = localStorage.getItem(LABEL_USB_SERIAL_KEY) || '';
-  const vid = parseInt(sv[0], 16), pid = parseInt(sv[1], 16);
+  const vid = parseInt(sv[0], 16) || 0x0483, pid = parseInt(sv[1], 16) || 0x5740;   // chưa nhớ máy: mặc định máy in tem CT221D
   if (vid && pid) {
     const f = ser ? [{ vendorId: vid, productId: pid, serialNumber: ser }] : [{ vendorId: vid, productId: pid }];
     try { return await navigator.usb.requestDevice({ filters: f }); }
@@ -7498,16 +7543,16 @@ async function requestLabelUsbDevice() {
       throw e;
     }
   }
-  return navigator.usb.requestDevice({ filters: [] });   // lần đầu chưa nhớ máy nào: hiện danh sách để chọn
+  return navigator.usb.requestDevice({ filters: [] });
 }
 let _lblPicking = false;
 async function pickLabelUsb() {
   if (!navigator.usb) throw new Error('Trình duyệt này không hỗ trợ USB (dùng Chrome/Edge, trang phải chạy https).');
   if (_lblPicking) return; _lblPicking = true;      // chống bấm nhiều lần làm bảng chọn mở chồng nhau
   try {
-    try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { console.warn('Tự nối máy in tem USB không được, mở bảng chọn:', e && e.message); }
+    try { const c = await labelUsbCandidates(); if (c.length && await openFirstLabelUsb(c)) return; } catch (e) { if (/Không chiếm được cổng|bulk OUT/i.test(String(e && e.message))) throw e; console.warn('Tự nối máy in tem USB không được, mở bảng chọn:', e && e.message); }
     const dev = await requestLabelUsbDevice();
-    await openLabelUsb(dev);
+    await openLabelUsb(dev);   // báo lỗi thật nếu driver giữ cổng
   } finally { _lblPicking = false; }
 }
 async function ensureLabelUsb(allowPicker) {
@@ -7652,7 +7697,7 @@ async function printLabels(o, branchName) {
     catch (e) {
       if (e && e.name === 'NotFoundError') return;
       console.error('Lỗi in tem Bluetooth:', e); labelChar = null; labelUsb = null;
-      if (!confirm('Không in được tem trực tiếp (' + LABEL_MODE.toUpperCase() + '):\n' + (e && e.message ? e.message : e) + '\n\nBấm OK để thử in bằng hộp thoại in, Cancel để bỏ qua.')) return;
+      if (!confirm('Không in được tem trực tiếp (' + LABEL_MODE.toUpperCase() + '):\n' + (e && e.message ? e.message : e) + '\n\nBấm OK để in tem bằng hộp thoại in, Cancel để bỏ qua.')) return;
     }
   }
 
