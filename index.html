@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#8b1f1f">
+  <meta name="theme-color" content="#C2410C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cuốn+ POS">
@@ -17,16 +17,32 @@
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #f7efe5; color: #222222; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { background-color: #FFF7ED; color: #222222; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     
-    header { background-color: #8b1f1f; color: #ffffff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(139,31,31,0.25); flex-wrap: wrap; gap: 5px; }
+    header { background-color: #EA580C; color: #ffffff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(234,88,12,0.25); flex-wrap: wrap; gap: 5px; }
     header h1 { font-size: 16px; font-weight: bold; letter-spacing: 0.5px; }
     .header-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
     .btn-header { background: rgba(255, 246, 234, 0.2); border: 1px solid rgba(255, 246, 234, 0.4); color: #ffffff; padding: 5px 8px; border-radius: 15px; cursor: pointer; font-size: 11px; font-weight: bold; white-space: nowrap; transition: background 0.2s; }
     .btn-header:hover { background: rgba(255, 246, 234, 0.35); }
+    header { position: relative; }
+    .btn-header.btn-main { font-size: 13px; padding: 8px 12px; min-height: 36px; }
+    .btn-header.btn-more { background: #FFFAF5; color: #C2410C; border-color: #FFFAF5; }
+    .more-menu { position: absolute; right: 8px; top: 100%; margin-top: 4px; z-index: 9000; background: #FFFAF5; color: #C2410C; border: 1px solid #F6D9BE; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 10px; width: 330px; max-width: calc(100vw - 16px); max-height: calc(100vh - 80px); overflow-y: auto; }
+    .more-title { font-size: 12px; font-weight: 800; color: #C2410C; margin: 4px 2px 6px; text-transform: uppercase; letter-spacing: .3px; }
+    .more-sec + .more-sec { border-top: 1px dashed #EDC9A5; margin-top: 6px; padding-top: 4px; }
+    .more-menu .btn-header { display: block; width: 100%; text-align: left; background: #fff; color: #C2410C; border: 1px solid #F6D9BE; border-radius: 10px; font-size: 14px; padding: 11px 12px; margin: 0 0 6px; min-height: 42px; white-space: normal; }
+    .more-menu .btn-header:hover { background: #ffe9d6; }
+    .more-menu .kitchen-badge { background: #fff; color: #C2410C; border: 1px solid #F6D9BE; border-radius: 10px; font-size: 14px; padding: 11px 12px; margin: 0 0 6px; min-height: 42px; }
+    .more-menu .kitchen-badge.off { background: #f1f1f1; opacity: 1; color: #666; }
+    #net-banner { padding: 8px 12px; font-size: 13px; font-weight: bold; text-align: center; color: #fff; }
+    #net-banner.off { background: #c62828; } #net-banner.sync { background: #EA580C; } #net-banner.ok { background: #2e7d32; }
+    .rf-tag { display: inline-block; margin-top: 3px; background: #fde8e8; color: #c62828; border: 1px solid #f5b5b5; border-radius: 8px; padding: 1px 6px; font-size: 10px; font-weight: bold; }
+    .rf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rf-table th, .rf-table td { border-bottom: 1px solid #F6D9BE; padding: 6px 4px; text-align: left; }
+    .rf-qty { width: 64px; padding: 8px; font-size: 16px; text-align: center; border: 1px solid #c9b79f; border-radius: 6px; }
 
-    .user-info-badge { font-size: 11px; background: #fff6ea; color: #8b1f1f; font-weight: bold; padding: 4px 8px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-    .branch-badge { font-size: 10px; background: #e07a5f; color: #fff; font-weight: bold; padding: 3px 6px; border-radius: 10px; }
+    .user-info-badge { font-size: 11px; background: #FFFAF5; color: #C2410C; font-weight: bold; padding: 4px 8px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .branch-badge { font-size: 10px; background: #FB923C; color: #fff; font-weight: bold; padding: 3px 6px; border-radius: 10px; }
     .status-badge { font-size: 11px; background: rgba(255, 246, 234, 0.2); padding: 4px 8px; border-radius: 15px; display: flex; align-items: center; gap: 4px; cursor: pointer; border: 1px solid rgba(255, 246, 234, 0.4); user-select: none; color: #fff; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #ffb703; }
     .dot.online { background-color: #52b788; }
@@ -34,13 +50,13 @@
     .auto-print-badge { font-size: 10px; background: #2e7d32; color: #fff; font-weight: bold; padding: 3px 8px; border-radius: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; border: 1px solid rgba(255,255,255,0.4); }
     .auto-print-badge.off { background: #757575; opacity: 0.8; }
 
-    main { display: flex; flex: 1; overflow: hidden; background-color: #f7efe5; }
-    .col-menu { flex: 2.2; padding: 12px; overflow-y: auto; background: #fff6ea; border-right: 1px solid #e2d4c3; }
-    .col-cart { flex: 1.5; padding: 12px; overflow-y: auto; background: #faf3e8; border-right: 1px solid #e2d4c3; display: flex; flex-direction: column; }
-    .col-pay { flex: 1.2; padding: 12px; overflow-y: auto; background: #fff6ea; display: flex; flex-direction: column; }
-    h2 { font-size: 14px; margin-bottom: 8px; color: #8b1f1f; border-bottom: 2px solid #8b1f1f; padding-bottom: 4px; font-weight: bold; }
+    main { display: flex; flex: 1; overflow: hidden; background-color: #FFF7ED; }
+    .col-menu { flex: 2.2; padding: 12px; overflow-y: auto; background: #FFFAF5; border-right: 1px solid #F6D9BE; }
+    .col-cart { flex: 1.5; padding: 12px; overflow-y: auto; background: #FFF4E8; border-right: 1px solid #F6D9BE; display: flex; flex-direction: column; }
+    .col-pay { flex: 1.2; padding: 12px; overflow-y: auto; background: #FFFAF5; display: flex; flex-direction: column; }
+    h2 { font-size: 14px; margin-bottom: 8px; color: #C2410C; border-bottom: 2px solid #EA580C; padding-bottom: 4px; font-weight: bold; }
     
-    .app-quick-box { background: #ffffff; border: 1px solid #e2d4c3; border-radius: 8px; padding: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .app-quick-box { background: #ffffff; border: 1px solid #F6D9BE; border-radius: 8px; padding: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
     .app-quick-title { font-size: 11px; font-weight: bold; color: #555555; margin-bottom: 6px; display: flex; justify-content: space-between; }
     .app-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .btn-app-quick { border: none; padding: 8px 4px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; color: white; text-align: center; }
@@ -50,32 +66,32 @@
     .btn-xanh { background: #07BACF; }
 
     .category-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .cat-btn { background: #ebdccb; border: 1px solid #d8c3ae; color: #444; padding: 6px 10px; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; }
-    .cat-btn.active { background: #8b1f1f; color: #ffffff; border-color: #8b1f1f; }
+    .cat-btn { background: #FFE4CC; border: 1px solid #EDC9A5; color: #444; padding: 6px 10px; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; }
+    .cat-btn.active { background: #EA580C; color: #ffffff; border-color: #EA580C; }
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
-    .item-card { border: 1px solid #e2d4c3; border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer; background: #ffffff; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
-    .item-card:hover { border-color: #8b1f1f; box-shadow: 0 3px 10px rgba(139,31,31,0.12); transform: translateY(-1px); }
+    .item-card { border: 1px solid #F6D9BE; border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer; background: #ffffff; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
+    .item-card:hover { border-color: #EA580C; box-shadow: 0 3px 10px rgba(234,88,12,0.12); transform: translateY(-1px); }
     .item-name { font-weight: bold; font-size: 11px; margin-bottom: 4px; color: #222222; }
-    .item-price { color: #8b1f1f; font-weight: bold; font-size: 11px; }
-    .stock-tag { font-size: 9px; color: #777777; background: #f2e5d5; padding: 2px 4px; border-radius: 4px; margin-top: 3px; }
+    .item-price { color: #C2410C; font-weight: bold; font-size: 11px; }
+    .stock-tag { font-size: 9px; color: #777777; background: #FFEBD8; padding: 2px 4px; border-radius: 4px; margin-top: 3px; }
 
     .cart-list { flex: 1; overflow-y: auto; margin-bottom: 8px; }
-    .cart-item { display: flex; flex-direction: column; background: #ffffff; padding: 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #e2d4c3; }
+    .cart-item { display: flex; flex-direction: column; background: #ffffff; padding: 8px; border-radius: 6px; margin-bottom: 6px; border: 1px solid #F6D9BE; }
     .cart-item.gift-item { background: #e8f5e9; border: 1px solid #a5d6a7; }
     .cart-row { display: flex; justify-content: space-between; align-items: center; color: #222222; }
-    .qty-btn { width: 22px; height: 22px; border: 1px solid #ccc; background: #fff6ea; border-radius: 4px; font-weight: bold; cursor: pointer; color: #8b1f1f; }
+    .qty-btn { width: 22px; height: 22px; border: 1px solid #ccc; background: #FFFAF5; border-radius: 4px; font-weight: bold; cursor: pointer; color: #C2410C; }
     .note-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-    .chip { font-size: 9px; background: #f2e5d5; border: 1px solid #d8c3ae; padding: 2px 6px; border-radius: 10px; cursor: pointer; color: #444; }
-    .chip.selected { background: #f4a261; border-color: #e76f51; color: #ffffff; font-weight: bold; }
-    .note-custom { width: 100%; box-sizing: border-box; margin-top: 5px; padding: 5px 8px; font-size: 12px; border: 1px dashed #d8a37a; border-radius: 6px; background: #fffaf3; color: #333; font-family: inherit; }
-    .note-custom:focus { outline: none; border-color: #e76f51; background: #fff; }
+    .chip { font-size: 9px; background: #FFEBD8; border: 1px solid #EDC9A5; padding: 2px 6px; border-radius: 10px; cursor: pointer; color: #444; }
+    .chip.selected { background: #F97316; border-color: #F97316; color: #ffffff; font-weight: bold; }
+    .note-custom { width: 100%; box-sizing: border-box; margin-top: 5px; padding: 5px 8px; font-size: 12px; border: 1px dashed #d8a37a; border-radius: 6px; background: #FFFAF4; color: #333; font-family: inherit; }
+    .note-custom:focus { outline: none; border-color: #F97316; background: #fff; }
     
     .pay-field { margin-bottom: 6px; }
     .pay-field label { font-size: 11px; font-weight: bold; display: block; margin-bottom: 2px; color: #444444; }
-    .pay-field input, .pay-field select { width: 100%; padding: 6px 8px; border: 1px solid #d8c3ae; border-radius: 6px; font-size: 12px; background: #ffffff; color: #222222; }
-    .pay-field input:focus, .pay-field select:focus { border-color: #8b1f1f; outline: none; }
-    .pay-field textarea { width: 100%; padding: 10px 12px; border: 2px solid #d8c3ae; border-radius: 8px; font-size: 16px; line-height: 1.4; min-height: 76px; resize: vertical; font-family: inherit; background: #fff; color: #222; box-sizing: border-box; }
-    .pay-field textarea:focus { border-color: #8b1f1f; outline: none; background: #fffdf8; }
+    .pay-field input, .pay-field select { width: 100%; padding: 6px 8px; border: 1px solid #EDC9A5; border-radius: 6px; font-size: 12px; background: #ffffff; color: #222222; }
+    .pay-field input:focus, .pay-field select:focus { border-color: #EA580C; outline: none; }
+    .pay-field textarea { width: 100%; padding: 10px 12px; border: 2px solid #EDC9A5; border-radius: 8px; font-size: 16px; line-height: 1.4; min-height: 76px; resize: vertical; font-family: inherit; background: #fff; color: #222; box-sizing: border-box; }
+    .pay-field textarea:focus { border-color: #EA580C; outline: none; background: #fffdf8; }
     #cash-box { background: #f1f8f2; border: 2px solid #2e7d32; border-radius: 10px; padding: 8px 10px 6px; margin: 6px 0 8px; }
     #cash-box label { font-size: 13px; color: #1b5e20; }
     #cash-box { overflow: hidden; }
@@ -89,13 +105,13 @@
 
     .member-info-box { background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; padding: 6px; margin-bottom: 6px; font-size: 11px; }
     .member-points { font-size: 13px; font-weight: bold; color: #2e7d32; }
-    .reward-tag { display: inline-block; background: #fff3e0; color: #e65100; font-weight: bold; padding: 2px 5px; border-radius: 4px; font-size: 9px; margin-top: 3px; border: 1px solid #ffe0b2; }
+    .reward-tag { display: inline-block; background: #fff3e0; color: #EA580C; font-weight: bold; padding: 2px 5px; border-radius: 4px; font-size: 9px; margin-top: 3px; border: 1px solid #ffe0b2; }
 
-    .tax-box { background: #f5ebe0; border: 1px dashed #d8c3ae; border-radius: 6px; padding: 6px; margin-bottom: 6px; font-size: 10px; color: #555; }
+    .tax-box { background: #FFF1E4; border: 1px dashed #EDC9A5; border-radius: 6px; padding: 6px; margin-bottom: 6px; font-size: 10px; color: #555; }
     .tax-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
 
-    .total-box { background: #fbebe8; border: 1px solid #f4c2ba; padding: 8px; border-radius: 8px; margin-bottom: 8px; text-align: right; }
-    .total-price { font-size: 18px; font-weight: bold; color: #8b1f1f; }
+    .total-box { background: #FFF0E0; border: 1px solid #FDBA74; padding: 8px; border-radius: 8px; margin-bottom: 8px; text-align: right; }
+    .total-price { font-size: 18px; font-weight: bold; color: #C2410C; }
     
     .btn-pay { background: linear-gradient(135deg, #a3c9a8 0%, #e8b4b8 100%); color: #1e3a1e; border: none; padding: 10px; border-radius: 6px; font-size: 13px; font-weight: bold; width: 100%; cursor: pointer; margin-bottom: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: transform 0.1s; }
     .btn-pay:hover { opacity: 0.95; transform: translateY(-1px); }
@@ -103,42 +119,42 @@
     .btn-print:hover { background: #236327; transform: translateY(-1px); }
 
     .modal-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index: 9999; padding: 10px; }
-    .modal-content { background:#fff6ea; padding:15px; border-radius:10px; width:100%; max-width:850px; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.2); border: 1px solid #e2d4c3; }
+    .modal-content { background:#FFFAF5; padding:15px; border-radius:10px; width:100%; max-width:850px; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.2); border: 1px solid #F6D9BE; }
     .modal-x-wrap { position: sticky; top: 0; height: 0; z-index: 30; text-align: right; }
     .modal-x { position: absolute; right: -6px; top: 2px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #c1121f; color: #fff; font-size: 17px; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
     .modal-x:hover { background: #e63946; }
     .has-modal-x-btn { display: none !important; }
     .modal-x-wrap + * { padding-right: 38px; box-sizing: border-box; }
-    .modal-content textarea { width:100%; height:120px; font-family:monospace; margin:8px 0; padding:6px; border: 1px solid #d8c3ae; border-radius: 6px; font-size: 11px; background: #fff; }
-    .btn-save { background:#8b1f1f; color:white; border:none; padding:9px; width:100%; font-weight:bold; cursor:pointer; border-radius: 6px; font-size: 12px; }
+    .modal-content textarea { width:100%; height:120px; font-family:monospace; margin:8px 0; padding:6px; border: 1px solid #EDC9A5; border-radius: 6px; font-size: 11px; background: #fff; }
+    .btn-save { background:#EA580C; color:white; border:none; padding:9px; width:100%; font-weight:bold; cursor:pointer; border-radius: 6px; font-size: 12px; }
 
     .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .report-card { background: #ffffff; border: 1px solid #e2d4c3; border-radius: 6px; padding: 8px; text-align: center; }
+    .report-card { background: #ffffff; border: 1px solid #F6D9BE; border-radius: 6px; padding: 8px; text-align: center; }
     .report-card h4 { font-size: 9px; color: #6c757d; margin-bottom: 3px; text-transform: uppercase; }
-    .report-card .val { font-size: 14px; font-weight: bold; color: #8b1f1f; }
+    .report-card .val { font-size: 14px; font-weight: bold; color: #C2410C; }
 
-    .cust-toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; background: #faf3e8; padding: 8px; border-radius: 6px; border: 1px solid #e2d4c3; }
+    .cust-toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; background: #FFF4E8; padding: 8px; border-radius: 6px; border: 1px solid #F6D9BE; }
     .filter-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .filter-row input, .filter-row select { padding: 5px 7px; border: 1px solid #d8c3ae; border-radius: 4px; font-size: 11px; }
-    .btn-quick-filter { background: #ebdccb; border: none; padding: 5px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer; }
+    .filter-row input, .filter-row select { padding: 5px 7px; border: 1px solid #EDC9A5; border-radius: 4px; font-size: 11px; }
+    .btn-quick-filter { background: #FFE4CC; border: none; padding: 5px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer; }
     .btn-export { background: #2e7d32; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
     table.data-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 10px; background: #fff; }
-    table.data-table th, table.data-table td { border: 1px solid #e2d4c3; padding: 5px; text-align: left; }
-    table.data-table th { background-color: #f2e5d5; color: #8b1f1f; }
+    table.data-table th, table.data-table td { border: 1px solid #F6D9BE; padding: 5px; text-align: left; }
+    table.data-table th { background-color: #FFEBD8; color: #C2410C; }
     .btn-action { padding: 3px 5px; font-size: 9px; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; margin-right: 2px; }
-    .btn-edit { background: #e07a5f; color: white; }
-    .btn-del { background: #8b1f1f; color: white; }
+    .btn-edit { background: #FB923C; color: white; }
+    .btn-del { background: #EA580C; color: white; }
     .btn-reprint { background: #457b9d; color: white; }
 
     .form-group { margin-bottom: 8px; }
     .form-group label { font-size: 11px; font-weight: bold; display: block; margin-bottom: 3px; }
-    .form-group input, .form-group select { width: 100%; padding: 6px; border: 1px solid #d8c3ae; border-radius: 4px; font-size: 11px; }
-    .perm-checkboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #faf3e8; padding: 6px; border: 1px solid #e2d4c3; border-radius: 4px; margin-top: 3px; }
+    .form-group input, .form-group select { width: 100%; padding: 6px; border: 1px solid #EDC9A5; border-radius: 4px; font-size: 11px; }
+    .perm-checkboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #FFF4E8; padding: 6px; border: 1px solid #F6D9BE; border-radius: 4px; margin-top: 3px; }
     .perm-checkboxes label { font-weight: normal; font-size: 10px; display: flex; align-items: center; gap: 4px; }
     .perm-presets { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 6px; }
-    .perm-presets button { border:1px solid #d8c3ae; background:#fff; border-radius:14px; padding:3px 10px; font-size:11px; font-weight:bold; cursor:pointer; color:#8b1f1f; }
-    .perm-group { background:#faf3e8; border:1px solid #e2d4c3; border-radius:6px; margin-bottom:6px; }
-    .perm-group summary { cursor:pointer; padding:6px 8px; font-size:12px; font-weight:bold; color:#8b1f1f; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .perm-presets button { border:1px solid #EDC9A5; background:#fff; border-radius:14px; padding:3px 10px; font-size:11px; font-weight:bold; cursor:pointer; color:#C2410C; }
+    .perm-group { background:#FFF4E8; border:1px solid #F6D9BE; border-radius:6px; margin-bottom:6px; }
+    .perm-group summary { cursor:pointer; padding:6px 8px; font-size:12px; font-weight:bold; color:#C2410C; display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .perm-group .perm-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; padding:4px 8px 8px; }
     .perm-group label { font-size:11px; display:flex; align-items:flex-start; gap:4px; font-weight:normal; }
     .perm-group label.risky { color:#b3261e; font-weight:bold; }
@@ -147,7 +163,7 @@
     .pchip.risk { background:#fdecea; color:#b3261e; }
     @media (max-width: 600px) { .perm-group .perm-grid { grid-template-columns:1fr; } }
 
-    .switch-container { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 8px; border: 1px solid #d8c3ae; border-radius: 5px; margin-bottom: 8px; }
+    .switch-container { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 8px; border: 1px solid #EDC9A5; border-radius: 5px; margin-bottom: 8px; }
     .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 20px; }
@@ -156,12 +172,12 @@
     input:checked + .slider:before { transform: translateX(20px); }
 
     .login-box { width: 100%; max-width: 320px; margin: 0 auto; padding: 5px; }
-    .login-box input, .login-box select { width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #d8c3ae; border-radius: 4px; font-size: 12px; }
+    .login-box input, .login-box select { width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #EDC9A5; border-radius: 4px; font-size: 12px; }
 
     @media screen and (max-width: 768px) {
       body { height: auto; overflow-y: auto; }
       main { flex-direction: column; height: auto; overflow: visible; }
-      .col-menu, .col-cart, .col-pay { flex: none; width: 100%; border-right: none; border-bottom: 1px solid #e2d4c3; max-height: none; }
+      .col-menu, .col-cart, .col-pay { flex: none; width: 100%; border-right: none; border-bottom: 1px solid #F6D9BE; max-height: none; }
       .menu-grid { grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); }
       header h1 { font-size: 14px; }
       .header-actions { justify-content: flex-start; width: 100%; margin-top: 4px; }
@@ -208,13 +224,13 @@
 
 .promo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
 .promo-grid label { font-size:11px; font-weight:bold; display:block; margin-bottom:2px; }
-.promo-grid input, .promo-grid select { width:100%; padding:6px; border:1px solid #d8c3ae; border-radius:4px; font-size:12px; box-sizing:border-box; }
-.promo-targets { max-height:150px; overflow-y:auto; border:1px solid #d8c3ae; border-radius:4px; background:#fff; padding:6px; margin-top:6px; font-size:11px; }
+.promo-grid input, .promo-grid select { width:100%; padding:6px; border:1px solid #EDC9A5; border-radius:4px; font-size:12px; box-sizing:border-box; }
+.promo-targets { max-height:150px; overflow-y:auto; border:1px solid #EDC9A5; border-radius:4px; background:#fff; padding:6px; margin-top:6px; font-size:11px; }
 .promo-targets label { display:flex; align-items:center; gap:6px; padding:2px 0; font-weight:normal; cursor:pointer; }
 .promo-targets label input { width:auto; }
 .promo-tag { display:inline-block; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; }
-.promo-on { background:#e8f5e9; color:#2e7d32; } .promo-off { background:#eee; color:#777; } .promo-wait { background:#fff3e0; color:#e65100; } .promo-end { background:#ffebee; color:#c62828; }
-.kitchen-badge { font-size: 10px; background: #e65100; color: #fff; font-weight: bold; padding: 3px 8px; border-radius: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; border: 1px solid rgba(255,255,255,0.4); }
+.promo-on { background:#e8f5e9; color:#2e7d32; } .promo-off { background:#eee; color:#777; } .promo-wait { background:#fff3e0; color:#EA580C; } .promo-end { background:#ffebee; color:#c62828; }
+.kitchen-badge { font-size: 10px; background: #EA580C; color: #fff; font-weight: bold; padding: 3px 8px; border-radius: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; border: 1px solid rgba(255,255,255,0.4); }
 .kitchen-badge.off { background: #757575; opacity: 0.8; }
 #kitchen-print { display: none; } #qr-print { display: none; } .btn-qr-print { display: block; width: 100%; margin: 6px 0 4px; padding: 10px 6px; font-size: 13px; font-weight: bold; border: 2px solid #1565c0; border-radius: 8px; background: #e3f2fd; color: #0d47a1; cursor: pointer; } .btn-qr-print:active { background: #bbdefb; }
 @media print {
@@ -239,7 +255,7 @@
 }
 .label-opt { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff7e8; border:1px dashed #d8a24a; border-radius:8px; padding:7px 10px; margin-bottom:6px; font-size:12px; font-weight:bold; color:#6b3b00; }
 .label-opt label { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
-.label-opt input { width:17px; height:17px; accent-color:#8b1f1f; }
+.label-opt input { width:17px; height:17px; accent-color:#C2410C; }
 .label-opt button { background:#fff; border:1px solid #d8a24a; border-radius:6px; padding:3px 8px; font-size:11px; font-weight:bold; cursor:pointer; color:#6b3b00; }
 #label-print { display: none; }
 /* Tem: bố cục gọn kiểu tem trà sữa. Chữ tính theo chiều cao tem và tự co (--k) cho vừa khổ; có chữ nhỏ nhất để không bị mờ */
@@ -267,23 +283,23 @@
   body.print-label #label-print, body.print-label #label-print * { visibility: visible; color: #000 !important; }
   body.print-label #label-print { display: block !important; position: absolute; left: 0; top: 0; background: #fff; }
 }
-.app-pick-box { border:1px solid #d8c3ae; border-radius:8px; background:#fff; margin-bottom:8px; }
+.app-pick-box { border:1px solid #EDC9A5; border-radius:8px; background:#fff; margin-bottom:8px; }
 .app-pick-search { width:100%; padding:8px 10px; border:none; border-bottom:1px solid #eadfce; border-radius:8px 8px 0 0; font-size:13px; box-sizing:border-box; outline:none; }
 .app-pick-list { max-height:230px; overflow-y:auto; }
 .app-cat-title { position:sticky; top:0; background:#f3e9da; color:#6b3b00; font-size:11px; font-weight:bold; padding:4px 10px; }
-.app-row { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid #f1e8da; font-size:12.5px; }
+.app-row { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid #FFEFE0; font-size:12.5px; }
 .app-row.on { background:#fff7e6; }
-.app-notes { display:none; flex-wrap:wrap; gap:4px; padding:4px 10px 8px 36px; background:#fff7e6; border-bottom:1px solid #f1e8da; }
+.app-notes { display:none; flex-wrap:wrap; gap:4px; padding:4px 10px 8px 36px; background:#fff7e6; border-bottom:1px solid #FFEFE0; }
 .app-notes .chip { font-size:11px; padding:3px 8px; }
 .app-row label { flex:1; display:flex; align-items:center; gap:8px; cursor:pointer; min-width:0; }
-.app-row input[type=checkbox] { width:18px; height:18px; accent-color:#8b1f1f; flex:0 0 auto; }
+.app-row input[type=checkbox] { width:18px; height:18px; accent-color:#C2410C; flex:0 0 auto; }
 .app-row .app-nm { flex:1; min-width:0; font-weight:600; }
-.app-row .app-pr { font-weight:800; color:#8b1f1f; white-space:nowrap; }
-.app-row .app-pr small { display:block; font-size:9px; color:#e65100; font-weight:700; text-align:right; }
+.app-row .app-pr { font-weight:800; color:#C2410C; white-space:nowrap; }
+.app-row .app-pr small { display:block; font-size:9px; color:#EA580C; font-weight:700; text-align:right; }
 .app-qty { display:flex; align-items:center; gap:4px; flex:0 0 auto; }
 .app-add { border:1px solid #2a9d8f; background:#fff; color:#1d7a6f; border-radius:14px; font-weight:bold; font-size:12px; padding:3px 10px; cursor:pointer; flex:0 0 auto; white-space:nowrap; }
 .app-row.on .app-add { background:#2a9d8f; color:#fff; }
-.app-lines { background:#fff7e6; border-bottom:1px solid #f1e8da; padding:2px 10px 6px 24px; }
+.app-lines { background:#fff7e6; border-bottom:1px solid #FFEFE0; padding:2px 10px 6px 24px; }
 .app-line { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:5px 0; border-top:1px dashed #ecd9b8; }
 .app-line:first-child { border-top:0; }
 .app-line .app-line-no { font-size:11px; color:#8d6e63; font-weight:bold; min-width:42px; }
@@ -291,7 +307,7 @@
 .app-line .chip { font-size:11px; padding:3px 8px; }
 .app-line-del { border:0; background:transparent; color:#c62828; font-size:16px; cursor:pointer; padding:0 4px; margin-left:auto; }
 .app-split { border:1px dashed #2a9d8f; background:#fff; color:#1d7a6f; border-radius:8px; font-size:11.5px; font-weight:bold; padding:4px 10px; cursor:pointer; margin-top:4px; }
-.app-qty button { width:24px; height:24px; border:1px solid #8b1f1f; background:#fff; color:#8b1f1f; border-radius:50%; font-weight:bold; cursor:pointer; line-height:1; padding:0; }
+.app-qty button { width:24px; height:24px; border:1px solid #EA580C; background:#fff; color:#C2410C; border-radius:50%; font-weight:bold; cursor:pointer; line-height:1; padding:0; }
 .app-qty .app-qty-n { min-width:18px; text-align:center; font-weight:800; }
 .app-sum { display:flex; justify-content:space-between; font-size:12px; font-weight:bold; color:#6b3b00; background:#fff7e6; border:1px dashed #d8a24a; border-radius:6px; padding:6px 10px; margin-bottom:8px; }
 /* ===== Màn nhập đơn app: giao diện LỚN, dễ nhìn và dễ bấm trên tablet ===== */
@@ -322,7 +338,7 @@
 #app-selected-box .app-sel-row:first-of-type { border-top:0; }
 #app-selected-box .app-sel-notes { color:#c1121f; font-weight:bold; }
 #modal-app-order .app-sum { font-size: 19px; padding: 12px 16px; }
-#modal-app-order .app-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; position: sticky; bottom: -18px; background: #fff6ea; padding: 10px 0 4px; margin-top: 12px; z-index: 5; }
+#modal-app-order .app-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; position: sticky; bottom: -18px; background: #FFFAF5; padding: 10px 0 4px; margin-top: 12px; z-index: 5; }
 #modal-app-order .app-actions button { font-size: 16px; padding: 16px 10px; border-radius: 10px; line-height: 1.25; }
 @media screen and (max-width: 600px) {
   #modal-app-order .modal-content { padding: 12px; }
@@ -342,8 +358,8 @@ main { min-height: 0; }
 @media screen and (max-width: 768px) { .col-menu, .col-cart, .col-pay { overscroll-behavior: auto; overflow-y: visible; } }
 .col-pay > * { flex-shrink: 0; }   /* không bóp méo các ô, nội dung dài thì cuộn */
 /* ===== Cài đặt in ===== */
-.ps-box { border:1px solid #d8c3ae; border-radius:8px; background:#fff; padding:10px; margin-bottom:10px; }
-.ps-title { font-size:12px; font-weight:bold; color:#8b1f1f; margin-bottom:6px; }
+.ps-box { border:1px solid #EDC9A5; border-radius:8px; background:#fff; padding:10px; margin-bottom:10px; }
+.ps-title { font-size:12px; font-weight:bold; color:#C2410C; margin-bottom:6px; }
 .ps-box label { display:block; font-size:10px; font-weight:bold; margin:6px 0 2px; color:#6b5a4d; }
 .ps-box select, .ps-box input { padding:7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; background:#fff; }
 .ps-box > select { width:100%; }
@@ -356,7 +372,7 @@ main { min-height: 0; }
 #eo-items td { padding:3px; vertical-align:middle; }
 .eo-sum { background:#fff7e6; border:1px dashed #d8a24a; border-radius:8px; padding:8px 10px; font-size:12px; margin:8px 0; }
 .eo-sum div { display:flex; justify-content:space-between; }
-.eo-sum .eo-total { font-size:16px; font-weight:900; color:#8b1f1f; border-top:1px solid #e0c58a; margin-top:4px; padding-top:4px; }
+.eo-sum .eo-total { font-size:16px; font-weight:900; color:#C2410C; border-top:1px solid #e0c58a; margin-top:4px; padding-top:4px; }
 @media (max-width: 600px) { .eo-grid, .eo-money { grid-template-columns:1fr; } }
     .pay-opt { padding:10px 6px; font-size:13px; font-weight:bold; border:2px solid #cbd5e1; border-radius:8px; background:#fff; color:#475569; cursor:pointer; }
     .pay-opt.active { border-color:#2e7d32; background:#e8f5e9; color:#1b5e20; }
@@ -391,7 +407,7 @@ main { min-height: 0; }
     #acc-modal .acc-bar select, #acc-modal .acc-bar input { padding:6px 8px; font-size:13px; width:auto; border:1px solid #c8c8c8; border-radius:5px; }
     #acc-modal .acc-seg button, #acc-modal .acc-tabs button { padding:7px 14px; border:0; border-radius:6px; font-weight:bold; cursor:pointer; background:#e9ecef; color:#333; font-size:13px; }
     #acc-modal .acc-seg button.on { background:#1b5e20; color:#fff; }
-    #acc-modal .acc-tabs button.on { background:#8b1f1f; color:#fff; }
+    #acc-modal .acc-tabs button.on { background:#EA580C; color:#fff; }
     #acc-modal .acc-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:8px 0; }
     #acc-modal .acc-kpi div { background:#f7f7f7; border:1px solid #e1e1e1; border-radius:8px; padding:8px 10px; }
     #acc-modal .acc-kpi small { display:block; font-size:11px; color:#666; }
@@ -450,6 +466,52 @@ main { min-height: 0; }
     #gift-settings .gs-menu { max-height:190px; overflow:auto; border:1px solid #e6d28c; border-radius:6px; background:#fffdf5; padding:4px 6px; margin-top:4px; }
     #gift-settings .gs-menu label { display:flex; gap:8px; align-items:center; padding:3px 2px; font-size:13px; margin:0; font-weight:normal; cursor:pointer; }
     #gift-settings .gs-menu input { width:18px; height:18px; accent-color:#ef8f00; }
+
+    /* ===== GIAO DIỆN CAM (trẻ trung, rõ ràng) ===== */
+    * { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    body { background: #FFF7ED; color: #1F2937; }
+    header { background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); box-shadow: 0 4px 14px rgba(234,88,12,.35); }
+    header h1 { font-size: 18px; font-weight: 800; letter-spacing: .3px; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+    .btn-header { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.5); }
+    .btn-header:hover { background: rgba(255,255,255,.36); }
+    .btn-header.btn-more { background: #fff; color: #C2410C; border-color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+    .more-menu { border: none; border-radius: 16px; box-shadow: 0 16px 40px rgba(124,45,18,.35); background: #fff; }
+    .more-menu .btn-header, .more-menu .kitchen-badge { background: #FFF7ED; border-color: #FED7AA; color: #7C2D12; }
+    .more-menu .btn-header:hover { background: #FFEDD5; }
+    .more-menu .kitchen-badge.off { background: #F3F4F6; border-color: #E5E7EB; color: #6B7280; }
+    .col-menu, .col-pay { background: #FFFFFF; }
+    .col-cart { background: #FFF7ED; }
+    h2 { color: #C2410C; border-bottom: 3px solid #F97316; font-size: 15px; }
+    .item-card { border: 1px solid #FED7AA; border-radius: 14px; box-shadow: 0 1px 3px rgba(194,65,12,.08); }
+    .item-card:hover { border-color: #F97316; box-shadow: 0 10px 22px rgba(249,115,22,.25); transform: translateY(-2px); }
+    .item-name { color: #1F2937; }
+    .item-price { color: #EA580C; font-size: 12px; font-weight: 800; }
+    .cat-btn { background: #FFF1E2; border: 1px solid #FED7AA; color: #7C2D12; padding: 7px 13px; border-radius: 999px; font-size: 12px; }
+    .cat-btn:hover { background: #FFE4CC; }
+    .cat-btn.active { background: #F97316; border-color: #F97316; color: #fff; box-shadow: 0 4px 10px rgba(249,115,22,.4); }
+    .cart-item { border-radius: 12px; border-color: #FED7AA; box-shadow: 0 1px 2px rgba(194,65,12,.06); }
+    .qty-btn { border-color: #FDBA74; background: #FFF7ED; color: #C2410C; border-radius: 6px; }
+    .chip { background: #FFF1E2; border-color: #FED7AA; color: #7C2D12; }
+    .chip.selected { background: #F97316; border-color: #EA580C; color: #fff; }
+    .total-box { background: #FFF1E2; border: 1px solid #FDBA74; border-radius: 12px; }
+    .total-price { color: #C2410C; font-size: 22px; font-weight: 800; }
+    .btn-pay { background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%); color: #fff; border-radius: 12px; padding: 13px; font-size: 14px; box-shadow: 0 6px 14px rgba(234,88,12,.35); }
+    .btn-print { border-radius: 12px; padding: 12px; box-shadow: 0 4px 10px rgba(46,125,50,.25); }
+    .btn-save { background: #EA580C; border-radius: 10px; padding: 11px; }
+    .btn-del { background: #DC2626; }
+    .btn-edit { background: #F97316; }
+    .modal-overlay { background: rgba(40, 20, 8, .55); }
+    .modal-content { background: #fff; border: none; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+    table.data-table th { background: #FFEDD5; color: #9A3412; }
+    table.data-table th, table.data-table td { border-color: #FDE3C8; }
+    table.data-table tbody tr:nth-child(even) { background: #FFFBF6; }
+    .report-card { border-radius: 12px; border-color: #FED7AA; box-shadow: 0 1px 3px rgba(194,65,12,.08); }
+    .cust-toolbar, .perm-checkboxes, .perm-group { background: #FFF7ED; border-color: #FED7AA; }
+    input:focus, select:focus, textarea:focus { outline: none !important; border-color: #F97316 !important; box-shadow: 0 0 0 3px rgba(249,115,22,.22); }
+    .pay-field input, .pay-field select, .form-group input, .form-group select { border-color: #FDD6B0; border-radius: 8px; }
+    .user-info-badge { background: #fff; color: #C2410C; }
+    .branch-badge { background: #7C2D12; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #FDBA74; border-radius: 8px; } ::-webkit-scrollbar-thumb:hover { background: #F97316; } ::-webkit-scrollbar-track { background: #FFF1E2; }
 </style>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -465,40 +527,51 @@ main { min-height: 0; }
       <div class="auto-print-badge off" id="auto-print-btn" onclick="toggleAutoPrintListener()">
         <span>🖨️ In Tự Động: </span><strong id="auto-print-status">TẮT</strong>
       </div>
-      <div class="kitchen-badge" id="accent-print-btn" onclick="toggleAccentMode()" title="KHÔNG DẤU: in nhanh. CÓ DẤU: in tiếng Việt đủ dấu nhưng chậm hơn" style="background:#6a1b9a;">
-        <span>🔤 Chữ bill: </span><strong id="accent-status">KHÔNG DẤU (nhanh)</strong>
-      </div>
-      <div class="kitchen-badge" id="kitchen-print-btn" onclick="toggleKitchenBill()" title="Bật: mỗi đơn in 2 bill (bếp rồi khách)">
-        <span>🍳 Bill Bếp: </span><strong id="kitchen-print-status">BẬT</strong>
-      </div>
       <div class="user-info-badge" onclick="openLoginModal()">
         <span id="user-role-tag">🔒 CHƯA ĐĂNG NHẬP</span>
         <span id="user-phone-tag">(Bấm nhập ca)</span>
       </div>
-      <button class="btn-header perm-staff-btn" id="btn-menu-online" onclick="openOnlineOrdersModal()" style="background:#e07a5f;">📲 Đơn Khách Đặt (<span id="online-count-badge">0</span>)</button>
-      <button class="btn-header perm-staff-btn" id="btn-menu-history" onclick="openHistoryModal()">📜 Lịch Sử</button>
-      <button class="btn-header perm-staff-btn" id="btn-menu-stock" onclick="openStockModal()">📦 Kho</button>
-      <button class="btn-header perm-staff-btn" id="btn-menu-report" onclick="openReportModal()">📊 Báo Cáo</button>
-      <button class="btn-header perm-staff-btn" id="btn-menu-cust" onclick="openCustomerListModal()">👥 Khách</button>
-      <button class="btn-header" id="btn-menu-shift" onclick="openMyShift()" style="display:none; background:#2a9d8f;">💼 Ca Của Tôi</button>
-      <button class="btn-header" id="btn-menu-notice" onclick="openNoticeModal()" style="display:none; background:#e07a00;">📢 Thông Báo Khách</button>
-      <button class="btn-header" id="btn-menu-featured" onclick="openFeaturedModal()" style="display:none; background:#b45309;">⭐ Món Nổi Bật</button>
-      <button class="btn-header" id="btn-menu-emp" style="display:none;" onclick="openEmpModal()">👤 Nhân Viên</button>
-      <button class="btn-header role-bod-only" id="btn-menu-shop" onclick="openShopConfigModal()">🏪 Cấu Hình</button>
-      <button class="btn-header" id="hours-chip" onclick="openHoursModal()">🕒 Giờ mở cửa</button>
-      <button class="btn-header role-bod-only" onclick="openRestoreDialog()">♻️ Khôi phục</button>
-      <button class="btn-header" id="btn-menu-promo" style="display:none;" onclick="openPromoModal()">🎁 Khuyến Mãi</button>
-      <button class="btn-header" id="btn-menu-voucher" style="display:none; background:#6a1b9a;" onclick="openVoucherModal()">🎟️ Voucher</button>
-      <button class="btn-header" id="btn-print-mode" onclick="togglePrintMode()" title="Chọn cách in: Bluetooth hoặc máy in nối dây USB">🔌 Kiểu in: Bluetooth</button>
-      <button class="btn-header" id="btn-connect-printer" onclick="connectPrinterManually()">🖨️ Kết nối máy in</button>
-      <button class="btn-header" id="btn-print-settings" onclick="openPrintSettings()" title="Khổ giấy bill, máy in tem, khổ tem">⚙️ Cài đặt in</button>
+      <button class="btn-header btn-main perm-staff-btn" id="btn-menu-online" onclick="openOnlineOrdersModal()" style="background:#FB923C;">📲 Đơn Khách Đặt (<span id="online-count-badge">0</span>)</button>
+      <button class="btn-header btn-main perm-staff-btn" id="btn-menu-history" onclick="openHistoryModal()">📜 Lịch Sử</button>
+      <button class="btn-header btn-main" id="btn-menu-shift" onclick="openMyShift()" style="display:none; background:#2a9d8f;">💼 Ca Của Tôi</button>
+      <button class="btn-header btn-main" id="btn-connect-printer" onclick="connectPrinterManually()">🖨️ Kết nối máy in</button>
       <div class="status-badge" onclick="openFirebaseModal()">
         <span class="dot" id="status-dot"></span>
         <span id="status-text">Chưa kết nối</span>
         <span>⚙️</span>
       </div>
+      <button class="btn-header btn-main btn-more" id="btn-more" onclick="toggleMoreMenu(event)">☰ Thêm</button>
+    </div>
+    <div class="more-menu" id="more-menu" style="display:none;" onclick="if (event.target.closest('button, .kitchen-badge')) closeMoreMenu(true)">
+      <div class="more-sec"><div class="more-title">📊 Quản lý &amp; báo cáo</div>
+        <button class="btn-header perm-staff-btn" id="btn-menu-report" onclick="openReportModal()">📊 Báo Cáo</button>
+        <button class="btn-header perm-staff-btn" id="btn-menu-stock" onclick="openStockModal()">📦 Kho</button>
+        <button class="btn-header perm-staff-btn" id="btn-menu-cust" onclick="openCustomerListModal()">👥 Khách hàng</button>
+        <button class="btn-header" id="btn-menu-refunds" style="display:none;" onclick="openRefundListModal()">↩️ Phiếu hoàn / trả đơn</button>
+        <button class="btn-header" id="btn-menu-emp" style="display:none;" onclick="openEmpModal()">👤 Nhân Viên</button>
+        <button class="btn-header role-bod-only" id="btn-menu-shop" onclick="openShopConfigModal()">🏪 Cấu Hình</button>
+        <button class="btn-header role-bod-only" onclick="openRestoreDialog()">♻️ Khôi phục dữ liệu</button>
+      </div>
+      <div class="more-sec"><div class="more-title">🎁 Bán hàng &amp; khách</div>
+        <button class="btn-header" id="btn-menu-promo" style="display:none;" onclick="openPromoModal()">🎁 Khuyến Mãi</button>
+        <button class="btn-header" id="btn-menu-voucher" style="display:none;" onclick="openVoucherModal()">🎟️ Voucher</button>
+        <button class="btn-header" id="btn-menu-featured" onclick="openFeaturedModal()" style="display:none;">⭐ Món Nổi Bật</button>
+        <button class="btn-header" id="btn-menu-notice" onclick="openNoticeModal()" style="display:none;">📢 Thông Báo Khách</button>
+        <button class="btn-header" id="hours-chip" onclick="openHoursModal()">🕒 Giờ mở cửa</button>
+      </div>
+      <div class="more-sec"><div class="more-title">🖨️ Máy in</div>
+        <button class="btn-header" id="btn-print-mode" onclick="togglePrintMode()" title="Chọn cách in: Bluetooth hoặc máy in nối dây USB">🔌 Kiểu in: Bluetooth</button>
+        <button class="btn-header" id="btn-print-settings" onclick="openPrintSettings()" title="Khổ giấy bill, máy in tem, khổ tem">⚙️ Cài đặt in</button>
+        <div class="kitchen-badge" id="accent-print-btn" onclick="toggleAccentMode()" title="KHÔNG DẤU: in nhanh. CÓ DẤU: in tiếng Việt đủ dấu nhưng chậm hơn">
+          <span>🔤 Chữ bill: </span><strong id="accent-status">KHÔNG DẤU (nhanh)</strong>
+        </div>
+        <div class="kitchen-badge" id="kitchen-print-btn" onclick="toggleKitchenBill()" title="Bật: mỗi đơn in 2 bill (bếp rồi khách)">
+          <span>🍳 Bill Bếp: </span><strong id="kitchen-print-status">BẬT</strong>
+        </div>
+      </div>
     </div>
   </header>
+  <div id="net-banner" style="display:none;"></div>
 
   <!-- NÚT QUẢN LÝ MENU & GIÁ -->
   <div style="margin: 10px 15px;">
@@ -585,8 +658,8 @@ main { min-height: 0; }
         <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px; color:#444;">Chọn ghi chú mặc định hiển thị trên POS (Tích chọn):</label>
         <div id="modal-note-checkboxes" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; background:#fff; padding:8px; border:1px solid #ccc; border-radius:4px; margin-bottom:6px; font-size:11px;"></div>
         <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <input type="text" id="new-note-input" maxlength="40" placeholder="➕ Tự thêm ghi chú mới (VD: thêm hành phi)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomNoteOption();}" style="flex:1; padding:7px; box-sizing:border-box; border:1px dashed #d8a37a; border-radius:4px; font-size:12px; background:#fffaf3;">
-          <button type="button" onclick="addCustomNoteOption()" style="background:#e76f51; color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">Thêm</button>
+          <input type="text" id="new-note-input" maxlength="40" placeholder="➕ Tự thêm ghi chú mới (VD: thêm hành phi)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomNoteOption();}" style="flex:1; padding:7px; box-sizing:border-box; border:1px dashed #d8a37a; border-radius:4px; font-size:12px; background:#FFFAF4;">
+          <button type="button" onclick="addCustomNoteOption()" style="background:#F97316; color:#fff; border:none; padding:6px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">Thêm</button>
         </div>
 
         <div style="display:flex; gap:6px;">
@@ -598,7 +671,7 @@ main { min-height: 0; }
       <h4 style="margin-bottom:6px; color:#555;">📋 Danh sách món trên Hệ Thống Firebase</h4>
       <div id="firebase-menu-list" style="max-height:220px; overflow-y:auto; border:1px solid #ddd; border-radius:6px; background:#fafafa; padding:4px;"></div>
 
-      <button onclick="closeMenuManagerModal()" style="margin-top:15px; width:100%; padding:10px; background:#8b1f1f; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">Đóng Quản Lý Menu</button>
+      <button onclick="closeMenuManagerModal()" style="margin-top:15px; width:100%; padding:10px; background:#EA580C; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">Đóng Quản Lý Menu</button>
     </div>
   </div>
 
@@ -611,7 +684,7 @@ main { min-height: 0; }
         </div>
         <div class="app-buttons-grid">
           <button type="button" class="btn-app-quick btn-grab" onclick="openAppModal('GrabFood', '#2a9d8f')">🟢 GRABFOOD</button>
-          <button type="button" class="btn-app-quick btn-shopee" onclick="openAppModal('ShopeeFood', '#e76f51')">🟠 SHOPEEFOOD</button>
+          <button type="button" class="btn-app-quick btn-shopee" onclick="openAppModal('ShopeeFood', '#F97316')">🟠 SHOPEEFOOD</button>
           <button type="button" class="btn-app-quick btn-be" onclick="openAppModal('BeFood', '#e9c46a')">🟡 BEFOOD</button>
           <button type="button" class="btn-app-quick btn-xanh" onclick="openAppModal('Xanh SM Food', '#457b9d')">🔵 XANH SM</button>
         </div>
@@ -659,13 +732,13 @@ main { min-height: 0; }
 
 
       <div class="pay-field" style="background: #fff3e0; padding: 6px; border-radius: 6px; border: 1px solid #ffe0b2; margin-bottom: 6px;">
-        <label style="color: #e65100;">🎁 Khuyến mãi / Giảm giá:</label>
+        <label style="color: #EA580C;">🎁 Khuyến mãi / Giảm giá:</label>
         <div style="display:flex; gap:6px; margin-bottom:3px;">
-          <input type="text" id="voucher-input" placeholder="🎟️ Nhập mã voucher của khách..." autocomplete="off" maxlength="16" style="flex:1; padding:6px; border:1px dashed #e65100; border-radius:4px; font-size:12px; text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyVoucher();}">
-          <button type="button" id="voucher-apply-btn" onclick="applyVoucher()" style="background:#e65100;color:#fff;border:0;border-radius:4px;padding:6px 12px;font-weight:bold;font-size:12px;cursor:pointer;">Áp dụng</button>
+          <input type="text" id="voucher-input" placeholder="🎟️ Nhập mã voucher của khách..." autocomplete="off" maxlength="16" style="flex:1; padding:6px; border:1px dashed #EA580C; border-radius:4px; font-size:12px; text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyVoucher();}">
+          <button type="button" id="voucher-apply-btn" onclick="applyVoucher()" style="background:#EA580C;color:#fff;border:0;border-radius:4px;padding:6px 12px;font-weight:bold;font-size:12px;cursor:pointer;">Áp dụng</button>
         </div>
         <div id="voucher-status" style="font-size:11px; font-weight:bold; min-height:2px; margin-bottom:4px;"></div>
-        <select id="promo-select" onchange="renderCart()" style="width:100%; padding:6px; margin-bottom:4px; border:1px solid #d8c3ae; border-radius:4px; font-size:12px;"></select>
+        <select id="promo-select" onchange="renderCart()" style="width:100%; padding:6px; margin-bottom:4px; border:1px solid #EDC9A5; border-radius:4px; font-size:12px;"></select>
         <div id="promo-warning" style="font-size:10px; color:#c62828; font-weight:bold; min-height:2px;"></div>
         <div style="font-size:10px; color:#8d6e63; margin:2px 0 3px;">Hoặc giảm tay cho hóa đơn này (nhập sẽ ưu tiên hơn CTKM):</div>
         <div style="display: flex; gap: 6px;">
@@ -739,7 +812,7 @@ main { min-height: 0; }
           <span style="font-size:13px; font-weight:bold; color:#457b9d;" id="total-items-qty">0 món</span>
         </div>
         <div id="gift-box"></div>
-        <div id="discount-row-display" style="display:none; font-size:11px; color:#e65100; margin-bottom:2px; font-weight:bold;">
+        <div id="discount-row-display" style="display:none; font-size:11px; color:#EA580C; margin-bottom:2px; font-weight:bold;">
           <div>Tạm tính: <span id="subtotal-display">0đ</span></div>
           <div id="line-discount-row" style="display:none;">🏷️ Giảm theo món: -<span id="line-discount-display">0đ</span></div>
           <div id="bill-discount-row" style="display:none;">🎁 <span id="bill-discount-label">Giảm giá</span>: -<span id="discount-amount-display">0đ</span></div>
@@ -762,7 +835,7 @@ main { min-height: 0; }
       <button class="btn-pay" onclick="processOrder(false)">LƯU ĐƠN & THANH TOÁN (Không in)</button>
       <button type="button" id="btn-print-qr" class="btn-qr-print perm-need-print" onclick="printTransferQR()">🧾 In QR chuyển khoản (đưa khách quét)</button>
       <button class="btn-print perm-need-print" onclick="processOrder(true)">🖨️ IN BILL (Tự động lưu đơn)</button>
-      <button class="btn-print perm-need-print" style="background:#e65100; margin-top:6px;" onclick="processOrder('kitchen')">🍳 CHỈ IN BILL BẾP (Tự động lưu đơn)</button>
+      <button class="btn-print perm-need-print" style="background:#EA580C; margin-top:6px;" onclick="processOrder('kitchen')">🍳 CHỈ IN BILL BẾP (Tự động lưu đơn)</button>
       <button class="btn-print perm-need-print" style="background:#00838f; margin-top:6px;" onclick="processOrder('label')">🏷️ CHỈ IN TEM (Tự động lưu đơn)</button>
     </section>
   </main>
@@ -770,8 +843,8 @@ main { min-height: 0; }
   <!-- MODAL ĐƠN KHÁCH ORDER ONLINE -->
   <div class="modal-overlay" id="online-modal">
     <div class="modal-content" style="max-width: 1250px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">📲 Đơn Hàng Trực Tuyến Từ Khách (<span id="online-branch-title">CN1</span>)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">📲 Đơn Hàng Trực Tuyến Từ Khách (<span id="online-branch-title">CN1</span>)</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeOnlineOrdersModal()">✕ Đóng</button>
       </div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -787,8 +860,8 @@ main { min-height: 0; }
   <!-- MODAL HỦY ĐƠN KHÁCH ĐẶT -->
   <div class="modal-overlay" id="cancel-online-modal">
     <div class="modal-content" style="max-width: 420px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">❌ Hủy Đơn Khách Đặt</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">❌ Hủy Đơn Khách Đặt</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeCancelOnlineModal()">✕ Đóng</button>
       </div>
       <div id="cancel-online-info" style="font-size:12px; font-weight:bold; margin-bottom:8px;"></div>
@@ -803,7 +876,7 @@ main { min-height: 0; }
         <option value="Đơn trùng / đặt nhầm">Đơn trùng / đặt nhầm</option>
         <option value="Khác">Khác (ghi rõ bên dưới)</option>
       </select>
-      <textarea id="cancel-online-reason-text" placeholder="Ghi chú thêm (bắt buộc nếu chọn Khác)..." style="width:100%; height:70px; padding:6px; font-size:12px; border:1px solid #d8c3ae; border-radius:6px; box-sizing:border-box;"></textarea>
+      <textarea id="cancel-online-reason-text" placeholder="Ghi chú thêm (bắt buộc nếu chọn Khác)..." style="width:100%; height:70px; padding:6px; font-size:12px; border:1px solid #EDC9A5; border-radius:6px; box-sizing:border-box;"></textarea>
       <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:8px;">
         <button class="btn-action" style="padding:6px 12px; font-size:12px; background:#6c757d; color:#fff;" onclick="closeCancelOnlineModal()">Quay lại</button>
         <button class="btn-action btn-del" style="padding:6px 12px; font-size:12px;" onclick="confirmCancelOnlineOrder()">❌ Xác Nhận Hủy Đơn</button>
@@ -815,7 +888,7 @@ main { min-height: 0; }
   <div class="modal-overlay" id="login-modal">
     <div class="modal-content" style="max-width:380px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:#8b1f1f; font-size:15px; margin:0;" id="login-modal-title">🔑 Đăng Nhập Ca Làm Việc</h3>
+        <h3 style="color:#C2410C; font-size:15px; margin:0;" id="login-modal-title">🔑 Đăng Nhập Ca Làm Việc</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeLoginModal()">✕</button>
       </div>
       <div class="login-box" id="login-form-box">
@@ -829,11 +902,11 @@ main { min-height: 0; }
         <button class="btn-save" onclick="handleLogin()">ĐĂNG NHẬP VÀO CA</button>
       </div>
       <div id="logout-box" style="display:none; text-align:center; padding:10px;">
-        <p style="font-size:12px; margin-bottom:12px;">Đang trực ca: <strong id="current-logged-user-name" style="color:#8b1f1f;">---</strong></p>
+        <p style="font-size:12px; margin-bottom:12px;">Đang trực ca: <strong id="current-logged-user-name" style="color:#C2410C;">---</strong></p>
         <button id="btn-shift-close" class="btn-save" style="background:#c1121f;margin-bottom:8px;display:none;" onclick="openShiftModal('close',{})">💰 KẾT CA (ĐẾM TIỀN BÀN GIAO)</button>
         <button id="btn-shift-report" class="btn-save" style="background:#457b9d;margin-bottom:8px;display:none;" onclick="openShiftReport()">📒 BÁO CÁO CA / CHÊNH LỆCH</button>
         <button id="btn-audit-log" class="btn-save" style="background:#6d597a;margin-bottom:8px;display:none;" onclick="openAuditLog()">🧾 NHẬT KÝ SỬA/XÓA ĐƠN</button>
-        <button class="btn-save" style="background:#e07a5f;" onclick="handleLogout()">🚪 ĐĂNG XUẤT (ĐỔI CA)</button>
+        <button class="btn-save" style="background:#FB923C;" onclick="handleLogout()">🚪 ĐĂNG XUẤT (ĐỔI CA)</button>
       </div>
     </div>
   </div>
@@ -841,7 +914,7 @@ main { min-height: 0; }
   <!-- MODAL NHẬP ĐƠN APP NHANH -->
   <div class="modal-overlay" id="modal-app-order">
     <div class="modal-content" style="max-width:480px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #d8c3ae; padding-bottom:6px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #EDC9A5; padding-bottom:6px; margin-bottom:10px;">
         <h3 id="app-modal-title" style="color:#2a9d8f; font-size:15px; margin:0;">⚡ Tạo Đơn Nhanh - GrabFood</h3>
         <button class="btn-action btn-del" style="padding:6px 14px; font-size:18px;" onclick="closeAppModal()">✕</button>
       </div>
@@ -869,7 +942,7 @@ main { min-height: 0; }
       <div class="app-actions" style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
         <button class="btn-pay" style="margin:0;" onclick="submitAppOrder(false)">💾 LƯU ĐƠN (Không in trên thiết bị này)</button>
         <button class="btn-print" id="btn-submit-app-order" style="margin:0;" onclick="submitAppOrder(true)">🖨️ LƯU & IN BILL TRỰC TIẾP</button>
-        <button class="btn-print" style="margin:0; background:#e65100;" onclick="submitAppOrder('kitchen')">🍳 LƯU & CHỈ IN BILL BẾP</button>
+        <button class="btn-print" style="margin:0; background:#EA580C;" onclick="submitAppOrder('kitchen')">🍳 LƯU & CHỈ IN BILL BẾP</button>
         <button class="btn-print" style="margin:0; background:#00838f;" onclick="submitAppOrder('label')">🏷️ LƯU & CHỈ IN TEM</button>
       </div>
     </div>
@@ -878,12 +951,12 @@ main { min-height: 0; }
   <!-- MODAL CẤU HÌNH CỬA HÀNG -->
   <div class="modal-overlay" id="shop-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">🏪 Cấu Hình Cửa Hàng, Mốc Tích Điểm & In Bill</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">🏪 Cấu Hình Cửa Hàng, Mốc Tích Điểm & In Bill</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeShopConfigModal()">✕ Đóng</button>
       </div>
       
-      <div style="background:#faf3e8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #e2d4c3;">
+      <div style="background:#FFF4E8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #F6D9BE;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:5px;">
           <div style="flex:1; min-width:180px;">
             <label style="font-size:11px; font-weight:bold;">Chọn Chi Nhánh Chỉnh Sửa:</label>
@@ -893,7 +966,7 @@ main { min-height: 0; }
           <button class="btn-action btn-del" style="padding:6px 10px;" onclick="deleteCurrentBranch()">🗑️ Xóa CN</button>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:6px 0;">📝 Nội Dung Thông Tin In Trên Header Bill:</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:6px 0;">📝 Nội Dung Thông Tin In Trên Header Bill:</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div class="form-group">
             <label>Tên Thương Hiệu:</label>
@@ -917,7 +990,7 @@ main { min-height: 0; }
           </div>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:10px 0 6px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">🎁 Cấu Hình Mốc Tích Điểm & Ưu Đãi (BOD):</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:10px 0 6px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">🎁 Cấu Hình Mốc Tích Điểm & Ưu Đãi (BOD):</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
           <div class="form-group">
             <label>Mức Tiền Tích 1 Điểm (đ):</label>
@@ -933,7 +1006,7 @@ main { min-height: 0; }
           </div>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:10px 0 6px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">💬 Lời Chúc & Lời Cảm Ơn Ở Chân Bill:</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:10px 0 6px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">💬 Lời Chúc & Lời Cảm Ơn Ở Chân Bill:</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div class="form-group">
             <label>Dòng Ghi Chú Đổi Điểm:</label>
@@ -945,7 +1018,7 @@ main { min-height: 0; }
           </div>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:10px 0 6px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">👁️ Tùy Chỉnh Ẩn / Hiện Nội Dung Trên Bill Thanh Toán:</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:10px 0 6px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">👁️ Tùy Chỉnh Ẩn / Hiện Nội Dung Trên Bill Thanh Toán:</h4>
         <div class="perm-checkboxes" style="margin-bottom:10px;">
           <label><input type="checkbox" id="cfg-show-tax-on-bill" checked> Hiển thị dòng Thuế GTGT/TNCN</label>
           <label><input type="checkbox" id="cfg-show-points-on-bill" checked> Hiển thị Điểm Tích Lũy</label>
@@ -955,7 +1028,7 @@ main { min-height: 0; }
           <label><input type="checkbox" id="cfg-show-ordernote" checked> Hiển thị Ghi chú đơn hàng</label>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:10px 0 6px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">⚙️ Thiết Lập Mã Hóa Đơn & STT (BOD Settings):</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:10px 0 6px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">⚙️ Thiết Lập Mã Hóa Đơn & STT (BOD Settings):</h4>
         
         <div class="switch-container">
           <div>
@@ -979,7 +1052,7 @@ main { min-height: 0; }
           </div>
         </div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:8px 0 4px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">🎊 Phụ Thu Lễ / Tết (BOD):</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:8px 0 4px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">🎊 Phụ Thu Lễ / Tết (BOD):</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div class="form-group" style="grid-column:1/-1;">
             <label style="color:#b45309;"><input type="checkbox" id="cfg-holiday-on"> Bật phụ thu Lễ/Tết (hiện ở cuối phần thanh toán và in trên bill)</label>
@@ -1014,7 +1087,7 @@ main { min-height: 0; }
         </div>
         <div style="font-size:10.5px; color:#777; margin:2px 0 6px;">Kiểu <b>%</b>: tính trên tiền hàng <b>sau giảm giá</b>. Kiểu <b>theo món</b>: cộng cố định cho mỗi món (món quà tặng 0đ không tính). Cả hai không tính phí ship. Để trống ngày thì áp dụng liên tục cho tới khi BOD tắt. Mỗi chi nhánh cấu hình riêng.</div>
 
-        <h4 style="font-size:11px; color:#8b1f1f; margin:8px 0 4px 0; border-top:1px dashed #d8c3ae; padding-top:6px;">Cấu Hình Thuế:</h4>
+        <h4 style="font-size:11px; color:#C2410C; margin:8px 0 4px 0; border-top:1px dashed #EDC9A5; padding-top:6px;">Cấu Hình Thuế:</h4>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div class="form-group">
             <label>Thuế GTGT (%):</label>
@@ -1034,12 +1107,12 @@ main { min-height: 0; }
   <!-- MODAL NHÂN VIÊN -->
   <div class="modal-overlay" id="emp-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">👤 Quản Lý Danh Sách & Chỉnh Sửa Quyền Nhân Viên / BOD</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">👤 Quản Lý Danh Sách & Chỉnh Sửa Quyền Nhân Viên / BOD</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeEmpModal()">✕ Đóng</button>
       </div>
       
-      <div style="background:#faf3e8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #e2d4c3;">
+      <div style="background:#FFF4E8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #F6D9BE;">
         <h4 style="font-size:12px; color:#333; margin-bottom:6px;" id="emp-form-title">➕ Thêm / Chỉnh Sửa Tài Khoản</h4>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
           <div class="form-group">
@@ -1081,7 +1154,7 @@ main { min-height: 0; }
         </div>
       </div>
 
-      <h4 style="font-size:12px; color:#8b1f1f; margin-bottom:4px;">📋 Danh Sách Tài Khoản Trong Hệ Thống</h4>
+      <h4 style="font-size:12px; color:#C2410C; margin-bottom:4px;">📋 Danh Sách Tài Khoản Trong Hệ Thống</h4>
       <div id="emp-table-container" style="overflow-x:auto;">Đang tải danh sách nhân viên...</div>
     </div>
   </div>
@@ -1223,12 +1296,12 @@ main { min-height: 0; }
 
   <div class="modal-overlay" id="promo-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">🎁 Chương Trình Khuyến Mãi / Giảm Giá</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">🎁 Chương Trình Khuyến Mãi / Giảm Giá</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closePromoModal()">✕ Đóng</button>
       </div>
 
-      <div style="background:#faf3e8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #e2d4c3;">
+      <div style="background:#FFF4E8; padding:10px; border-radius:6px; margin-bottom:10px; border:1px solid #F6D9BE;">
         <h4 style="font-size:12px; color:#333; margin-bottom:6px;" id="promo-form-title">➕ Thêm Chương Trình Mới</h4>
         <div class="promo-grid">
           <div><label>Tên chương trình:</label><input type="text" id="promo-name" placeholder="VD: Khai trương -10%"></div>
@@ -1364,7 +1437,7 @@ main { min-height: 0; }
         </div>
       </div>
 
-      <div style="background:#fff; padding:8px; border-radius:6px; margin-bottom:10px; border:1px solid #e2d4c3; font-size:12px;">
+      <div style="background:#fff; padding:8px; border-radius:6px; margin-bottom:10px; border:1px solid #F6D9BE; font-size:12px;">
         <strong>Làm tròn tổng thanh toán:</strong>
         <select id="promo-round" onchange="savePromoRounding()" style="padding:4px; margin-left:6px;">
           <option value="0">Không làm tròn (đúng số tiền sau giảm)</option>
@@ -1373,7 +1446,7 @@ main { min-height: 0; }
         </select>
       </div>
 
-      <h4 style="font-size:12px; color:#8b1f1f; margin-bottom:4px;">📋 Danh Sách Chương Trình</h4>
+      <h4 style="font-size:12px; color:#C2410C; margin-bottom:4px;">📋 Danh Sách Chương Trình</h4>
       <div id="promo-table-container" style="overflow-x:auto;">Đang tải...</div>
     </div>
   </div>
@@ -1381,15 +1454,15 @@ main { min-height: 0; }
   <!-- MODAL LỊCH SỬ ĐƠN HÀNG -->
   <div class="modal-overlay" id="history-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">📜 Lịch Sử Giao Dịch Hóa Đơn (<span id="history-branch-title">CN1</span>)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">📜 Lịch Sử Giao Dịch Hóa Đơn (<span id="history-branch-title">CN1</span>)</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeHistoryModal()">✕ Đóng</button>
       </div>
       
       <div class="cust-toolbar">
         <div class="filter-row">
           <label style="font-size:10px; font-weight:bold;">Chi Nhánh:</label>
-          <select id="hist-branch-filter" onchange="loadHistoryData()" style="padding:5px; border:1px solid #d8c3ae; border-radius:4px; font-size:11px;"></select>
+          <select id="hist-branch-filter" onchange="loadHistoryData()" style="padding:5px; border:1px solid #EDC9A5; border-radius:4px; font-size:11px;"></select>
           <input type="text" id="search-history-input" placeholder="🔍 Mã HD, SĐT, Tên khách..." style="flex:1;" onkeyup="filterHistoryList()">
           <button class="btn-export perm-export-history" onclick="exportHistoryToExcel()">📥 Xuất Excel</button>
         </div>
@@ -1407,7 +1480,7 @@ main { min-height: 0; }
           <button id="hist-audit-btn" class="btn-quick-filter" style="display:none; background:#6d597a; color:#fff;" onclick="openAuditLog()">🧾 Nhật ký sửa/xóa</button>
         </div>
         <div style="font-size:10px; color:#666; display:flex; justify-content:space-between;">
-          <span>Số đơn: <strong id="hist-count-tag" style="color:#8b1f1f;">0</strong></span>
+          <span>Số đơn: <strong id="hist-count-tag" style="color:#C2410C;">0</strong></span>
           <span>Doanh Thu Lọc: <strong id="hist-sum-tag" style="color:#2e7d32;">0đ</strong></span>
           <span>Ship hộ: <strong id="hist-ship-tag" style="color:#457b9d;">0đ</strong></span>
         </div>
@@ -1420,8 +1493,8 @@ main { min-height: 0; }
 
   <div class="modal-overlay" id="stock-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">📦 Quản Lý Tồn Kho (<span id="stock-branch-title">CN1</span>)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">📦 Quản Lý Tồn Kho (<span id="stock-branch-title">CN1</span>)</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeStockModal()">✕ Đóng</button>
       </div>
       <div id="stock-table-container" style="overflow-x:auto;">Đang tải dữ liệu kho...</div>
@@ -1431,8 +1504,8 @@ main { min-height: 0; }
   <!-- MODAL CÀI ĐẶT IN -->
   <div class="modal-overlay" id="print-settings-modal">
     <div class="modal-content" style="max-width:560px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">⚙️ Cài Đặt In (lưu riêng trên thiết bị này)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">⚙️ Cài Đặt In (lưu riêng trên thiết bị này)</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closePrintSettings()">✕ Đóng</button>
       </div>
 
@@ -1515,8 +1588,8 @@ main { min-height: 0; }
   <!-- MODAL SỬA HÓA ĐƠN (Lịch sử) -->
   <div class="modal-overlay" id="edit-order-modal">
     <div class="modal-content" style="max-width:820px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">✏️ Sửa Hóa Đơn <span id="eo-title"></span></h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">✏️ Sửa Hóa Đơn <span id="eo-title"></span></h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeEditOrderModal()">✕ Đóng</button>
       </div>
       <div id="eo-meta" style="font-size:11px; color:#6b5a4d; margin-bottom:8px;"></div>
@@ -1592,8 +1665,8 @@ main { min-height: 0; }
 
   <div class="modal-overlay" id="report-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">📊 Báo Cáo Kinh Doanh (<span id="report-branch-title">CN1</span>)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">📊 Báo Cáo Kinh Doanh (<span id="report-branch-title">CN1</span>)</h3>
         <div>
           <button class="btn-export" onclick="openAccReport()" style="margin-right:6px; background:#1b5e20;">📒 Báo cáo kế toán</button>
           <button class="btn-export perm-export-report" onclick="exportReportToExcel()" style="margin-right:6px;">📥 Xuất Excel</button>
@@ -1648,7 +1721,7 @@ main { min-height: 0; }
         </div>
         <div class="report-card">
           <h4>Thuế Khấu Trừ</h4>
-          <div class="val" style="color:#e65100;" id="rep-tax">0đ</div>
+          <div class="val" style="color:#EA580C;" id="rep-tax">0đ</div>
         </div>
         <div class="report-card">
           <h4>Lợi Nhuận Sau Thuế</h4>
@@ -1657,21 +1730,21 @@ main { min-height: 0; }
       </div>
 
       <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:200px; border:1px solid #e2d4c3; padding:8px; border-radius:6px; background:#fff;"><h4 style="font-size:11px; color:#2a9d8f; margin-bottom:4px;">🏆 Top 5 Món Bán Chạy</h4><div id="top5-box" style="font-size:11px;">Chưa có dữ liệu.</div></div>
-        <div style="flex:1; min-width:200px; border:1px solid #e2d4c3; padding:8px; border-radius:6px; background:#fff;"><h4 style="font-size:11px; color:#6d597a; margin-bottom:4px;">👥 Khách Ghé / Quay Lại</h4><div id="cust-stats-box" style="font-size:11px;">Chưa có dữ liệu.</div></div>
+        <div style="flex:1; min-width:200px; border:1px solid #F6D9BE; padding:8px; border-radius:6px; background:#fff;"><h4 style="font-size:11px; color:#2a9d8f; margin-bottom:4px;">🏆 Top 5 Món Bán Chạy</h4><div id="top5-box" style="font-size:11px;">Chưa có dữ liệu.</div></div>
+        <div style="flex:1; min-width:200px; border:1px solid #F6D9BE; padding:8px; border-radius:6px; background:#fff;"><h4 style="font-size:11px; color:#6d597a; margin-bottom:4px;">👥 Khách Ghé / Quay Lại</h4><div id="cust-stats-box" style="font-size:11px;">Chưa có dữ liệu.</div></div>
       </div>
       <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:200px; border:1px solid #e2d4c3; padding:8px; border-radius:6px; background:#fff;">
-          <h4 style="font-size:11px; color:#8b1f1f; margin-bottom:4px;">🔥 Chi Tiết Tất Cả Các Món (bán nhiều → ít)</h4>
+        <div style="flex:1; min-width:200px; border:1px solid #F6D9BE; padding:8px; border-radius:6px; background:#fff;">
+          <h4 style="font-size:11px; color:#C2410C; margin-bottom:4px;">🔥 Chi Tiết Tất Cả Các Món (bán nhiều → ít)</h4>
           <div id="top-items-list" style="font-size:10px; max-height:260px; overflow-y:auto;">Chưa có dữ liệu.</div>
         </div>
-        <div style="flex:1; min-width:200px; border:1px solid #e2d4c3; padding:8px; border-radius:6px; background:#fff;">
+        <div style="flex:1; min-width:200px; border:1px solid #F6D9BE; padding:8px; border-radius:6px; background:#fff;">
           <h4 style="font-size:11px; color:#457b9d; margin-bottom:4px;">⚠️ Cảnh Báo Tồn Kho Thấp (&lt; 10)</h4>
           <div id="low-stock-alert" style="font-size:10px;">Tất cả mặt hàng tồn kho ổn định.</div>
         </div>
       </div>
 
-      <div style="max-height:400px; overflow-y:auto; margin-bottom:8px; border:1px solid #e2d4c3; border-radius:6px; background:#fff; padding:6px;">
+      <div style="max-height:400px; overflow-y:auto; margin-bottom:8px; border:1px solid #F6D9BE; border-radius:6px; background:#fff; padding:6px;">
         <div id="sales-chart-box" style="position:relative; height:180px;"><canvas id="salesChart"></canvas></div>
       </div>
     </div>
@@ -1680,8 +1753,8 @@ main { min-height: 0; }
   <!-- MODAL KHÁCH HÀNG -->
   <div class="modal-overlay" id="cust-modal">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">👥 Danh Sách Khách Hàng, Điểm & Giảm Giá VIP</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">👥 Danh Sách Khách Hàng, Điểm & Giảm Giá VIP</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeCustomerModal()">✕ Đóng</button>
       </div>
       <div class="cust-toolbar">
@@ -1718,8 +1791,8 @@ main { min-height: 0; }
   <!-- MODAL SỬA KHÁCH HÀNG -->
   <div class="modal-overlay" id="edit-cust-modal">
     <div class="modal-content" style="max-width:380px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #8b1f1f; padding-bottom:4px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">✏️ Cập Nhật Thông Tin & Quyền VIP Khách Hàng</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:2px solid #EA580C; padding-bottom:4px;">
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">✏️ Cập Nhật Thông Tin & Quyền VIP Khách Hàng</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeEditCustModal()">✕</button>
       </div>
       <input type="hidden" id="edit-cust-old-phone">
@@ -1756,7 +1829,7 @@ main { min-height: 0; }
   <div class="modal-overlay" id="fb-modal">
     <div class="modal-content" style="max-width:400px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h3 style="color:#8b1f1f; font-size:14px; margin:0;">⚙️ Cấu Hình Kết Nối Firebase</h3>
+        <h3 style="color:#C2410C; font-size:14px; margin:0;">⚙️ Cấu Hình Kết Nối Firebase</h3>
         <button class="btn-action btn-del" style="padding:2px 6px; font-size:12px;" onclick="closeFirebaseModal()">✕</button>
       </div>
       <p style="font-size:11px; color:#555; margin-top:4px;">Dán đoạn mã cấu hình JSON từ Firebase Console vào ô dưới đây:</p>
@@ -1790,7 +1863,7 @@ main { min-height: 0; }
     
     <div class="bill-row"><span>Hình thức TT: <strong id="b-pay-method">Tiền mặt</strong></span><span id="p-row-points-info" style="display:none;">Điểm Tích: <strong id="b-cust-points">0</strong></span></div>
 
-    <div class="bill-row" id="b-order-note-row" style="display:none; font-style:italic; font-size:9px; color:#8b1f1f; margin:2px 0;">
+    <div class="bill-row" id="b-order-note-row" style="display:none; font-style:italic; font-size:9px; color:#C2410C; margin:2px 0;">
       <span>Ghi chú đơn: <strong id="b-order-note-text"></strong></span>
     </div>
 
@@ -1975,10 +2048,10 @@ main { min-height: 0; }
       const seeCalc = CURRENT_ROLE === 'BOD' || can('shiftXReport');   // chỉ người có quyền mới thấy bảng dự kiến trong két
       const label = open ? 'XÁC NHẬN MỞ CA' : 'XÁC NHẬN KẾT CA';
       const bigBox = 'width:100%;min-height:110px;padding:9px;margin:4px 0 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;box-sizing:border-box;font-family:inherit;resize:vertical;';
-      shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">' + (open ? '🟢 MỞ CA LÀM VIỆC' : '🔴 KẾT CA') + ' — ' + escHtmlOnline(CURRENT_USER_NAME) + '</h3>'
+      shiftModal('<h3 style="margin:0 0 8px;color:#C2410C;">' + (open ? '🟢 MỞ CA LÀM VIỆC' : '🔴 KẾT CA') + ' — ' + escHtmlOnline(CURRENT_USER_NAME) + '</h3>'
         + (open && locked ? '<div style="background:#e8f5ee;padding:8px;border-radius:6px;margin-bottom:8px;">Nhập số tiền bàn giao đầu ca để bắt đầu làm việc.</div>' : '')
         + (ctx.stale ? '<div style="background:#fff3cd;padding:8px;border-radius:6px;margin-bottom:8px;">⚠️ Ca trước của <b>' + escHtmlOnline(ctx.stale.staffName) + '</b> chưa được kết. Số tiền bạn nhập bên dưới sẽ dùng để kết ca đó và làm tiền đầu ca của bạn.</div>' : '')
-        + (!open && seeCalc ? '<div id="sh-panel" style="background:#f8f4ee;border:1px solid #e2d4c3;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;line-height:1.7;">⏳ Đang tính tiền mặt...</div>' : '')
+        + (!open && seeCalc ? '<div id="sh-panel" style="background:#f8f4ee;border:1px solid #F6D9BE;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;line-height:1.7;">⏳ Đang tính tiền mặt...</div>' : '')
         + '<label><b>' + (open ? 'Tiền bàn giao đầu ca (đ):' : 'Tiền bàn giao kết ca — số tiền thực đếm trong két (đ):') + '</b></label>'
         + '<input id="sh-cash" inputmode="numeric" oninput="shLive()" placeholder="' + (open ? 'Nhập tiền đầu ca (nhập 0 nếu két trống)' : 'Nhập tiền kết ca đã đếm') + '" style="' + shInp + '">'
         + (open ? '' : '<label>Tiền mặt đã chi/rút khỏi két trong ca (nếu có):</label><input id="sh-pay" inputmode="numeric" oninput="shLive()" placeholder="0" style="' + shInp + '">')
@@ -1995,7 +2068,7 @@ main { min-height: 0; }
         calcShift(CURRENT_SHIFT.id).then(c => {
           _shCalc = { mode: 'close', openCash: Number(c.sh.openCash) || 0, cashSales: c.cashSales, net: c.cashIn - c.cashOut };
           panel(ln('Tiền đầu ca:', _shCalc.openCash) + ln('+ Bán tiền mặt (' + c.cashCount + ' đơn):', c.cashSales) + mvLine(c) + '− Chi từ két: <b id="sh-paysum">0đ</b><br>'
-            + '<div style="border-top:1px dashed #bbb;margin-top:4px;padding-top:4px;">= <b>Dự kiến trong két:</b> <b id="sh-expected" style="color:#8b1f1f;font-size:16px;"></b></div>'
+            + '<div style="border-top:1px dashed #bbb;margin-top:4px;padding-top:4px;">= <b>Dự kiến trong két:</b> <b id="sh-expected" style="color:#C2410C;font-size:16px;"></b></div>'
             + '<div style="color:#666;font-size:11px;margin-top:4px;">Không nằm trong két: chuyển khoản ' + shMoney(c.bankSales) + 'đ (' + c.bankCount + ' đơn) · app food ' + shMoney(c.appSales) + 'đ (' + c.appCount + ' đơn)</div>');
           shLive();
         }).catch(() => panel('Không tính được tiền mặt trong ca, vẫn có thể kết ca.'));
@@ -2015,7 +2088,7 @@ main { min-height: 0; }
       if (isNaN(counted) || expected == null) { el.innerHTML = ''; if (btn) btn.innerText = base; return; }
       const d = counted - expected;
       el.innerHTML = d === 0 ? '<span style="color:#2a9d8f;">✔ Khớp</span>'
-        : '<span style="color:' + (d < 0 ? '#c1121f' : '#e07a00') + ';">⚠️ ' + (d < 0 ? 'THIẾU ' : 'DƯ ') + shMoney(Math.abs(d)) + 'đ so với dự kiến</span>'
+        : '<span style="color:' + (d < 0 ? '#c1121f' : '#F59E0B') + ';">⚠️ ' + (d < 0 ? 'THIẾU ' : 'DƯ ') + shMoney(Math.abs(d)) + 'đ so với dự kiến</span>'
           + '<div style="font-weight:normal;font-size:11px;color:#666;">Vẫn xác nhận được. Nên ghi lý do ở ô ghi chú, hoặc báo lại cho quản lý.</div>';
       if (btn) btn.innerText = d === 0 ? base : base + ' (' + (d < 0 ? 'thiếu ' : 'dư ') + shMoney(Math.abs(d)) + 'đ)';
     }
@@ -2092,7 +2165,7 @@ main { min-height: 0; }
     // ===== BÁO CÁO CA (BOD): theo ngày + bảng giao ca / kết ca có lọc và xuất Excel =====
     const shDayKey = ts => { const d = new Date(ts || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     let _sdDiff = {}, _shr = { rows: [], dn: {}, view: 'day', from: '', to: '', staff: '' };
-    const shrCol = d => d < 0 ? '#c1121f' : d > 0 ? '#e07a00' : '#2a9d8f';
+    const shrCol = d => d < 0 ? '#c1121f' : d > 0 ? '#F59E0B' : '#2a9d8f';
     async function openShiftReport() {
       if (!can('shiftReport')) return alert("Bạn chưa được cấp quyền xem báo cáo ca.");
       shiftModal('<div style="padding:14px;">⏳ Đang tải báo cáo...</div>');
@@ -2152,7 +2225,7 @@ main { min-height: 0; }
           + '<td style="text-align:left;">' + escHtmlOnline([r.handoverNote ? 'Đầu ca: ' + r.handoverNote : '', r.closeNote ? 'Kết ca: ' + r.closeNote : '', r.forcedClose ? '(kết hộ)' : ''].filter(Boolean).join(' | ')) + '</td></tr>';
       }).join('');
       return '<div style="font-size:12px;margin-bottom:6px;">' + list.length + ' ca · Tổng lệch giao ca: <b style="color:' + shrCol(sumHo) + ';">' + shMoney(sumHo) + 'đ</b> · Tổng chênh lệch kết ca: <b style="color:' + shrCol(sumDiff) + ';">' + shMoney(sumDiff) + 'đ</b></div>'
-        + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="4"><tr style="background:#f1e7e0;"><th>Mở ca</th><th>Nhân viên</th><th>Kết ca lúc</th><th>Tiền giao ca (đầu ca)</th><th>Tiền kết ca ca trước</th><th>Lệch giao ca</th><th>Tiền kết ca (thực đếm)</th><th>Dự kiến</th><th>Chênh lệch kết ca</th><th>Lý do / ghi chú</th></tr>' + tr + '</table></div>'
+        + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="4"><tr style="background:#FFEFE0;"><th>Mở ca</th><th>Nhân viên</th><th>Kết ca lúc</th><th>Tiền giao ca (đầu ca)</th><th>Tiền kết ca ca trước</th><th>Lệch giao ca</th><th>Tiền kết ca (thực đếm)</th><th>Dự kiến</th><th>Chênh lệch kết ca</th><th>Lý do / ghi chú</th></tr>' + tr + '</table></div>'
         + '<p style="font-size:11px;color:#666;">Lệch giao ca = tiền đầu ca nhân viên nhập − tiền kết ca của ca liền trước. Âm = thiếu, dương = dư. Số liệu này chỉ hiện ở báo cáo, nhân viên không thấy.</p>';
     }
     function shrDayHtml() {
@@ -2172,12 +2245,12 @@ main { min-height: 0; }
           + (r.status === 'closed' ? '<td>' + shMoney(r.cashSales) + '</td><td>' + shMoney(r.payouts) + '</td><td>' + shMoney(r.expectedCash) + '</td><td>' + shMoney(r.closeCash) + '</td><td style="color:' + shrCol(r.diff) + ';font-weight:bold;">' + shMoney(r.diff) + '</td>' : '<td colspan="5"><i>chưa kết ca</i></td>')
           + '<td style="text-align:left;">' + escHtmlOnline([r.handoverNote, r.closeNote, r.forcedClose ? '(kết hộ)' : ''].filter(Boolean).join(' | ')) + '</td></tr>').join('');
         const dp = k.split('-');
-        return '<div style="border:1px solid #e2d4c3;border-radius:8px;margin-bottom:12px;overflow:hidden;">'
+        return '<div style="border:1px solid #F6D9BE;border-radius:8px;margin-bottom:12px;overflow:hidden;">'
           + '<div style="background:#f8f4ee;padding:8px;font-size:13px;"><b>📅 Ngày ' + dp[2] + '/' + dp[1] + '/' + dp[0] + '</b> — ' + list.length + ' ca' + (open ? ' (<span style="color:#c1121f;">' + open + ' chưa kết</span>)' : '') + '<br>'
           + 'Tiền mặt bán: <b>' + shMoney(sum('cashSales')) + 'đ</b> · Chi: <b>' + shMoney(sum('payouts')) + 'đ</b> · Tổng lệch trong ngày: <b style="color:' + shrCol(diff) + ';">' + (diff === 0 ? '✔ Khớp' : (diff < 0 ? 'THIẾU ' : 'DƯ ') + shMoney(Math.abs(diff)) + 'đ') + '</b>'
           + ' · Sau khi bù: <b id="sd-remain-' + k + '"></b></div>'
-          + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="4"><tr style="background:#f1e7e0;"><th>Nhân viên</th><th>Mở / Kết</th><th>Đầu ca</th><th>Tiền mặt bán</th><th>Chi</th><th>Dự kiến</th><th>Thực đếm</th><th>Chênh lệch</th><th>Ghi chú ca</th></tr>' + tr + '</table></div>'
-          + '<div style="padding:8px;background:#fffaf3;font-size:12px;">'
+          + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="4"><tr style="background:#FFEFE0;"><th>Nhân viên</th><th>Mở / Kết</th><th>Đầu ca</th><th>Tiền mặt bán</th><th>Chi</th><th>Dự kiến</th><th>Thực đếm</th><th>Chênh lệch</th><th>Ghi chú ca</th></tr>' + tr + '</table></div>'
+          + '<div style="padding:8px;background:#FFFAF4;font-size:12px;">'
           + '<label><b>Lý do lệch trong ngày:</b></label><input id="sd-reason-' + k + '" value="' + escHtmlOnline(n.reason || '') + '" placeholder="VD: thối nhầm tiền khách, nhân viên làm sai..." style="' + shInp + 'font-size:13px;margin-bottom:4px;">'
           + '<label><b>Nhân viên đã tự bù vào két (đ):</b></label><input id="sd-comp-' + k + '" inputmode="numeric" value="' + (comp ? comp : '') + '" oninput="shDayRemain(\'' + k + '\')" placeholder="0" style="' + shInp + 'margin-bottom:4px;">'
           + '<button style="' + shBtn + 'background:#457b9d;padding:8px;font-size:13px;" onclick="saveShiftDay(\'' + k + '\')">💾 Lưu ghi chú ngày này</button>'
@@ -2237,8 +2310,8 @@ main { min-height: 0; }
       snaps.forEach((snap, i) => { if (snap) snap.forEach(c => { const v = c.val() || {}; v._br = v.branch || brs[i]; rows.push(v); }); });
       rows.sort((a, b) => (b.at || 0) - (a.at || 0)); rows.length = Math.min(rows.length, 100);
       rows.forEach(r => { r.before = r.before || { total: 0, payMethod: '' }; r.action = String(r.action || ''); r.by = r.by || ''; r.invoice = r.invoice || ''; r.orderTime = r.orderTime || ''; });
-      const tr = rows.map(r => '<tr><td>' + shTime(r.at) + '</td><td>' + escHtmlOnline(r.by) + '</td><td style="font-weight:bold;color:' + (r.action.indexOf('xóa') === 0 ? '#c1121f' : '#e07a00') + ';">' + escHtmlOnline(r.action.toUpperCase()) + '</td><td>' + escHtmlOnline(r.invoice) + '<br><small>' + escHtmlOnline(r.orderTime) + '</small>' + (brs.length > 1 ? '<br><small style="color:#6d597a;">' + escHtmlOnline(r._br) + '</small>' : '') + '</td><td>' + (r.orderId ? shMoney(r.before.total) : '—') + '<br><small>' + escHtmlOnline(r.before.payMethod) + '</small></td><td>' + (r.after ? shMoney(r.after.total) + '<br><small>' + escHtmlOnline(r.after.payMethod) + '</small>' : '—') + '</td><td style="text-align:left;font-size:11px;">' + auditDetail(r) + '</td></tr>').join('');
-      shiftModal('<h3 style="margin:0 0 8px;">🧾 Nhật ký sửa/xóa đơn (100 gần nhất) — ' + CURRENT_BRANCH + '</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#f1e7e0;"><th>Lúc</th><th>Người làm</th><th>Việc</th><th>Hóa đơn</th><th>Trước khi sửa</th><th>Sau khi sửa</th><th>Chi tiết thay đổi</th></tr>' + (tr || '<tr><td colspan="7">Chưa có</td></tr>') + '</table></div><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
+      const tr = rows.map(r => '<tr><td>' + shTime(r.at) + '</td><td>' + escHtmlOnline(r.by) + '</td><td style="font-weight:bold;color:' + (r.action.indexOf('xóa') === 0 ? '#c1121f' : '#F59E0B') + ';">' + escHtmlOnline(r.action.toUpperCase()) + '</td><td>' + escHtmlOnline(r.invoice) + '<br><small>' + escHtmlOnline(r.orderTime) + '</small>' + (brs.length > 1 ? '<br><small style="color:#6d597a;">' + escHtmlOnline(r._br) + '</small>' : '') + '</td><td>' + (r.orderId ? shMoney(r.before.total) : '—') + '<br><small>' + escHtmlOnline(r.before.payMethod) + '</small></td><td>' + (r.after ? shMoney(r.after.total) + '<br><small>' + escHtmlOnline(r.after.payMethod) + '</small>' : '—') + '</td><td style="text-align:left;font-size:11px;">' + auditDetail(r) + '</td></tr>').join('');
+      shiftModal('<h3 style="margin:0 0 8px;">🧾 Nhật ký sửa/xóa đơn (100 gần nhất) — ' + CURRENT_BRANCH + '</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#FFEFE0;"><th>Lúc</th><th>Người làm</th><th>Việc</th><th>Hóa đơn</th><th>Trước khi sửa</th><th>Sau khi sửa</th><th>Chi tiết thay đổi</th></tr>' + (tr || '<tr><td colspan="7">Chưa có</td></tr>') + '</table></div><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
     }
     // ===== HẾT QUẢN LÝ CA =====
 
@@ -2258,7 +2331,7 @@ main { min-height: 0; }
       { id: 'history', icon: '📜', title: 'Lịch sử đơn', items: [
         ['historyView', 'Xem lịch sử'], ['historyAllStaff', 'Xem đơn của NV khác (không tick = chỉ thấy đơn mình)'],
         ['historyAllDays', 'Xem đơn các ngày trước (không tick = chỉ hôm nay)'], ['reprint', 'In lại bill / bếp / tem'],
-        ['editOrder', 'Sửa đơn', 1], ['deleteOrder', 'Xóa đơn', 1], ['historyExport', 'Xuất Excel lịch sử'] ] },
+        ['editOrder', 'Sửa đơn', 1], ['deleteOrder', 'Xóa đơn', 1], ['refund', '↩️ Hoàn / trả đơn (trả tiền khách) — nên chỉ quản lý', 1], ['historyExport', 'Xuất Excel lịch sử'] ] },
       { id: 'stock', icon: '📦', title: 'Kho', items: [
         ['stockView', 'Xem tồn kho'], ['stockEdit', 'Nhập hàng / kiểm kê / chỉnh tồn', 1] ] },
       { id: 'cust', icon: '👥', title: 'Khách hàng', items: [
@@ -2286,7 +2359,7 @@ main { min-height: 0; }
       cashier: _CASHIER,
       lead: _CASHIER.concat(['discountManual', 'onlineCancel', 'onlineRestore', 'noticeManage', 'historyAllStaff', 'historyAllDays', 'editOrder', 'stockEdit', 'custEdit', 'custPoints', 'reportView', 'shiftReport']),
       keeper: ['stockView', 'stockEdit', 'shiftXReport', 'shiftForceOpen'],
-      manager: _CASHIER.concat(['discountManual', 'onlineCancel', 'onlineRestore', 'noticeManage', 'historyAllStaff', 'historyAllDays', 'historyExport', 'editOrder', 'deleteOrder', 'stockEdit', 'custEdit', 'custPoints', 'custDelete', 'custExport', 'menuAdd', 'menuEdit', 'reportView', 'reportProfit', 'reportExport', 'shiftReport', 'auditView', 'empView', 'empCreate', 'empEdit'])
+      manager: _CASHIER.concat(['refund', 'discountManual', 'onlineCancel', 'onlineRestore', 'noticeManage', 'historyAllStaff', 'historyAllDays', 'historyExport', 'editOrder', 'deleteOrder', 'stockEdit', 'custEdit', 'custPoints', 'custDelete', 'custExport', 'menuAdd', 'menuEdit', 'reportView', 'reportProfit', 'reportExport', 'shiftReport', 'auditView', 'empView', 'empCreate', 'empEdit'])
     };
 
     // Chuyển quyền kiểu cũ (7 cờ gộp) sang kiểu mới, giữ nguyên những gì nhân viên đang làm được
@@ -2446,10 +2519,10 @@ main { min-height: 0; }
       const list = getHeld();
       const rows = list.map(h => {
         const q = h.cart.reduce((a, x) => a + (Number(x.qty) || 0), 0), s = h.cart.reduce((a, x) => a + (Number(x.price) || 0) * (Number(x.qty) || 0), 0);
-        return '<div style="border:1px solid #e2d4c3;border-radius:8px;padding:8px;margin-bottom:6px;"><b>' + escHtmlOnline(h.label) + '</b><br><small>' + escHtmlOnline(h.by || '') + ' · ' + shTime(h.at) + ' · ' + q + ' món · ~' + shMoney(s) + 'đ</small>'
+        return '<div style="border:1px solid #F6D9BE;border-radius:8px;padding:8px;margin-bottom:6px;"><b>' + escHtmlOnline(h.label) + '</b><br><small>' + escHtmlOnline(h.by || '') + ' · ' + shTime(h.at) + ' · ' + q + ' món · ~' + shMoney(s) + 'đ</small>'
           + '<div style="display:flex;gap:6px;margin-top:6px;"><button style="' + shBtn + 'background:#2a9d8f;margin:0;" onclick="recallHeld(' + h.id + ')">▶ Gọi lại</button><button style="' + shBtn + 'background:#c1121f;margin:0;" onclick="deleteHeld(' + h.id + ')">🗑️ Bỏ</button></div></div>';
       }).join('');
-      shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">⏸ Đơn đang giữ (' + list.length + ')</h3>' + (rows || '<p>Không có đơn nào đang giữ.</p>') + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>');
+      shiftModal('<h3 style="margin:0 0 8px;color:#C2410C;">⏸ Đơn đang giữ (' + list.length + ')</h3>' + (rows || '<p>Không có đơn nào đang giữ.</p>') + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>');
     }
     function recallHeld(id) {
       const list = getHeld(), h = list.find(x => x.id === id); if (!h) return;
@@ -2480,23 +2553,23 @@ main { min-height: 0; }
       const ln = (a, b) => a + ' <b>' + shMoney(b) + 'đ</b><br>';
       const mv = Object.values(c.sh.moves || {}).sort((a, b) => a.at - b.at);
       const exp = (Number(c.sh.openCash) || 0) + c.cashSales + c.cashIn - c.cashOut;
-      let h = '<h3 style="margin:0 0 6px;color:#8b1f1f;">💼 Ca của ' + escHtmlOnline(CURRENT_USER_NAME) + '</h3><div style="font-size:12px;color:#666;margin-bottom:8px;">Mở ca lúc ' + shTime(c.sh.openAt) + ' · chi nhánh ' + CURRENT_BRANCH + '</div>';
+      let h = '<h3 style="margin:0 0 6px;color:#C2410C;">💼 Ca của ' + escHtmlOnline(CURRENT_USER_NAME) + '</h3><div style="font-size:12px;color:#666;margin-bottom:8px;">Mở ca lúc ' + shTime(c.sh.openAt) + ' · chi nhánh ' + CURRENT_BRANCH + '</div>';
       if (can('shiftXReport')) {
-        h += '<div style="background:#f8f4ee;border:1px solid #e2d4c3;border-radius:8px;padding:8px;font-size:12px;line-height:1.7;margin-bottom:8px;">'
+        h += '<div style="background:#f8f4ee;border:1px solid #F6D9BE;border-radius:8px;padding:8px;font-size:12px;line-height:1.7;margin-bottom:8px;">'
           + '<b>' + c.orderCount + ' đơn</b> trong ca · giảm giá <b>' + shMoney(c.discountSum) + 'đ</b><br>'
           + ln('Tiền đầu ca:', c.sh.openCash) + ln('+ Bán tiền mặt (' + c.cashCount + ' đơn):', c.cashSales) + mvLine(c)
-          + '<div style="border-top:1px dashed #bbb;margin-top:4px;padding-top:4px;">= <b>Dự kiến trong két:</b> <b style="color:#8b1f1f;font-size:16px;">' + shMoney(exp) + 'đ</b></div>'
+          + '<div style="border-top:1px dashed #bbb;margin-top:4px;padding-top:4px;">= <b>Dự kiến trong két:</b> <b style="color:#C2410C;font-size:16px;">' + shMoney(exp) + 'đ</b></div>'
           + '<div style="color:#666;font-size:11px;margin-top:4px;">Không nằm trong két: chuyển khoản ' + shMoney(c.bankSales) + 'đ (' + c.bankCount + ' đơn) · app food ' + shMoney(c.appSales) + 'đ (' + c.appCount + ' đơn)</div></div>';
         if (mv.length) h += '<div style="font-size:12px;margin-bottom:8px;"><b>Thu/chi két trong ca:</b>' + mv.map(m => '<div>' + shTime(m.at) + ' ' + (m.type === 'in' ? '➕ Thu ' : '➖ Chi ') + shMoney(m.amount) + 'đ — ' + escHtmlOnline(m.reason) + (m.note ? ' (' + escHtmlOnline(m.note) + ')' : '') + '</div>').join('') + '</div>';
       }
-      if (can('cashMove')) h += '<button style="' + shBtn + 'background:#e07a00;" onclick="openCashMove()">💵 THU / CHI TIỀN KÉT</button>';
+      if (can('cashMove')) h += '<button style="' + shBtn + 'background:#F59E0B;" onclick="openCashMove()">💵 THU / CHI TIỀN KÉT</button>';
       h += '<button style="' + shBtn + 'background:#c1121f;" onclick="openShiftModal(\'close\',{})">🔴 KẾT CA</button><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>';
       shiftModal(h);
     }
     function openCashMove() {
       if (!can('cashMove')) return alert('⚠️ Bạn chưa được cấp quyền thu/chi tiền két.');
       if (!CURRENT_SHIFT) return alert('Bạn chưa mở ca.');
-      shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">💵 Thu / Chi tiền két</h3>'
+      shiftModal('<h3 style="margin:0 0 8px;color:#C2410C;">💵 Thu / Chi tiền két</h3>'
         + '<label><b>Loại:</b></label><select id="cm-type" style="' + shInp + '"><option value="out">➖ Chi / lấy tiền ra khỏi két</option><option value="in">➕ Thu thêm / bỏ tiền vào két</option></select>'
         + '<label><b>Số tiền (đ):</b></label><input id="cm-amt" inputmode="numeric" placeholder="0" style="' + shInp + '">'
         + '<label><b>Lý do:</b></label><select id="cm-reason" style="' + shInp + 'font-size:13px;"><option value="">-- Chọn lý do --</option><option>Mua nguyên liệu / hàng lẻ</option><option>Mua đá / gas / vật dụng</option><option>Trả tiền shipper / giao hàng</option><option>Đổi tiền lẻ</option><option>Nộp tiền về cho chủ / quản lý</option><option>Tạm ứng</option><option>Bỏ thêm tiền lẻ vào két</option><option>Khác</option></select>'
@@ -2525,7 +2598,7 @@ main { min-height: 0; }
       const snap = await db.ref('branches/' + CURRENT_BRANCH + '/stockLog').limitToLast(100).once('value'); const rows = [];
       snap.forEach(c => rows.push(c.val())); rows.sort((a, b) => b.at - a.at);
       const tr = rows.map(r => '<tr><td>' + shTime(r.at) + '</td><td>' + escHtmlOnline(r.by) + '</td><td style="text-align:left;">' + escHtmlOnline(r.name) + '</td><td>' + r.from + ' → <b>' + r.to + '</b></td><td style="font-weight:bold;color:' + (r.delta < 0 ? '#c1121f' : '#2a9d8f') + ';">' + (r.delta > 0 ? '+' : '') + r.delta + '</td><td style="text-align:left;">' + escHtmlOnline(r.reason) + '</td></tr>').join('');
-      shiftModal('<h3 style="margin:0 0 8px;">📜 Nhật ký kho (100 lần gần nhất) — ' + CURRENT_BRANCH + '</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#f1e7e0;"><th>Lúc</th><th>Người làm</th><th>Mặt hàng</th><th>Tồn</th><th>Chênh</th><th>Lý do</th></tr>' + (tr || '<tr><td colspan="6">Chưa có thay đổi nào.</td></tr>') + '</table></div><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
+      shiftModal('<h3 style="margin:0 0 8px;">📜 Nhật ký kho (100 lần gần nhất) — ' + CURRENT_BRANCH + '</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#FFEFE0;"><th>Lúc</th><th>Người làm</th><th>Mặt hàng</th><th>Tồn</th><th>Chênh</th><th>Lý do</th></tr>' + (tr || '<tr><td colspan="6">Chưa có thay đổi nào.</td></tr>') + '</table></div><button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
     }
 
     // ---- thông báo cho khách: hiện pop-up trên app đặt món (shopNotice/ALL hoặc shopNotice/<chi nhánh>) ----
@@ -2597,8 +2670,8 @@ main { min-height: 0; }
       _ftItems = raw.filter(x => x && (x.k || x.id)).map(x => ({ k: x.k || '', id: x.id || '', badge: x.badge || '' }));
       _ftImage = d.image || '';
       const lab = 'font-size:12px;font-weight:bold;';
-      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">⭐ Món nổi bật / Món Tết (hiện ở ĐẦU TRANG app khách)</h3>'
-        + '<div style="font-size:12px;margin-bottom:8px;">Trạng thái: ' + (d.enabled ? '<b style="color:#2a9d8f;">✅ ĐANG HIỆN cho khách</b>' : '<b style="color:#e07a00;">⏸ Đang tắt</b>') + (d.updatedAt ? ' · cập nhật ' + ntTime(d.updatedAt) + ' bởi ' + ftEsc(d.updatedBy || '') : '') + '</div>'
+      shiftModal('<h3 style="margin:0 0 6px;color:#C2410C;">⭐ Món nổi bật / Món Tết (hiện ở ĐẦU TRANG app khách)</h3>'
+        + '<div style="font-size:12px;margin-bottom:8px;">Trạng thái: ' + (d.enabled ? '<b style="color:#2a9d8f;">✅ ĐANG HIỆN cho khách</b>' : '<b style="color:#F59E0B;">⏸ Đang tắt</b>') + (d.updatedAt ? ' · cập nhật ' + ntTime(d.updatedAt) + ' bởi ' + ftEsc(d.updatedBy || '') : '') + '</div>'
         + '<label style="' + lab + '">Tiêu đề khu vực:</label><input id="ft-title" maxlength="60" value="' + ftEsc(d.title || '🎊 Món Tết nổi bật') + '" style="' + shInp + 'font-size:14px;">'
         + '<label style="' + lab + '">Dòng mô tả ngắn (tùy chọn):</label><input id="ft-sub" maxlength="120" value="' + ftEsc(d.sub || 'Món mới & đặc biệt dịp Tết, đặt ngay kẻo hết nha!') + '" style="' + shInp + 'font-size:13px;">'
         + '<label style="' + lab + '">🖼 Ảnh banner phía trên (tùy chọn):</label><input type="file" id="ft-img-file" accept="image/*" onchange="onFeaturedImagePicked(this)" style="' + shInp + 'font-size:13px;">'
@@ -2606,13 +2679,13 @@ main { min-height: 0; }
         + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Hiện từ ngày:</label><input id="ft-from" type="date" value="' + ftEsc(d.from || '') + '" style="' + shInp + 'font-size:13px;"></div><div style="flex:1;"><label style="' + lab + '">Đến hết ngày:</label><input id="ft-to" type="date" value="' + ftEsc(d.to || '') + '" style="' + shInp + 'font-size:13px;"></div></div>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Để trống ngày = hiện liên tục tới khi bấm Tắt. Đặt sẵn ngày thì tới hạn tự ẩn.</div>'
         + '<div style="font-weight:bold;margin:6px 0 4px;">📌 Món đang nổi bật (thứ tự từ trên xuống = thứ tự khách thấy từ trái sang phải):</div>'
-        + '<div id="ft-selected" style="border:1px solid #e2d4c3;border-radius:8px;background:#fffaf3;padding:4px;margin-bottom:8px;"></div>'
+        + '<div id="ft-selected" style="border:1px solid #F6D9BE;border-radius:8px;background:#FFFAF4;padding:4px;margin-bottom:8px;"></div>'
         + '<div style="font-weight:bold;margin:6px 0 4px;">➕ Chọn thêm món từ thực đơn:</div>'
         + '<input id="ft-search" placeholder="🔍 Gõ tên món để tìm..." oninput="ftRenderPicker()" style="' + shInp + 'font-size:14px;">'
-        + '<div id="ft-picker" style="max-height:260px;overflow-y:auto;border:1px solid #e2d4c3;border-radius:8px;background:#fff;margin-bottom:8px;"></div>'
+        + '<div id="ft-picker" style="max-height:260px;overflow-y:auto;border:1px solid #F6D9BE;border-radius:8px;background:#fff;margin-bottom:8px;"></div>'
         + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;margin-bottom:6px;"></div>'
         + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="saveFeatured(true)">💾 LƯU & HIỆN CHO KHÁCH</button>'
-        + '<button style="' + shBtn + 'background:#e07a00;" onclick="saveFeatured(false)">⏸ TẮT KHU VỰC NÀY (giữ lại danh sách món)</button>'
+        + '<button style="' + shBtn + 'background:#F59E0B;" onclick="saveFeatured(false)">⏸ TẮT KHU VỰC NÀY (giữ lại danh sách món)</button>'
         + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>'
         + '<div style="font-size:11px;color:#777;margin-top:6px;">Muốn thêm món mới hoặc đổi ảnh món: vào thực đơn (nút Thêm/Sửa món) rồi quay lại đây chọn món vào danh sách nổi bật.</div>', true);
       ftShowImage(); ftRenderSelected(); ftRenderPicker();
@@ -2624,14 +2697,14 @@ main { min-height: 0; }
       inp.value = '';
     }
     function clearFeaturedImage() { _ftImage = ''; ftShowImage(); }
-    function ftThumb(k, id) { const src = liveMenuImages[k] || liveMenuImages[id]; return /^data:image\//.test(src || '') ? '<img alt="" src="' + src + '" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex:0 0 auto;">' : '<div style="width:40px;height:40px;border-radius:6px;background:#f2e5d5;flex:0 0 auto;"></div>'; }
+    function ftThumb(k, id) { const src = liveMenuImages[k] || liveMenuImages[id]; return /^data:image\//.test(src || '') ? '<img alt="" src="' + src + '" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex:0 0 auto;">' : '<div style="width:40px;height:40px;border-radius:6px;background:#FFEBD8;flex:0 0 auto;"></div>'; }
     function ftRenderSelected() {
       const box = document.getElementById('ft-selected'); if (!box) return;
       if (!_ftItems.length) { box.innerHTML = '<div style="padding:10px;color:#888;font-size:12px;text-align:center;">Chưa chọn món nào. Chọn món ở danh sách bên dưới.</div>'; return; }
       box.innerHTML = _ftItems.map((x, i) => {
         const f = ftFindItem(x), it = f ? f.it : null;
         return '<div style="display:flex;align-items:center;gap:6px;padding:5px;border-bottom:1px dashed #ecd9b8;">' + (f ? ftThumb(f.k, it.id) : '<div style="width:40px;height:40px;"></div>')
-          + '<div style="flex:1;min-width:0;font-size:13px;"><b>' + (it ? ftEsc(it.name) : '<span style="color:#c1121f;">(món đã bị xóa khỏi thực đơn)</span>') + '</b>' + (it ? '<br><small style="color:#8b1f1f;">' + Number(it.price || 0).toLocaleString() + 'đ</small>' : '') + '</div>'
+          + '<div style="flex:1;min-width:0;font-size:13px;"><b>' + (it ? ftEsc(it.name) : '<span style="color:#c1121f;">(món đã bị xóa khỏi thực đơn)</span>') + '</b>' + (it ? '<br><small style="color:#C2410C;">' + Number(it.price || 0).toLocaleString() + 'đ</small>' : '') + '</div>'
           + '<select onchange="ftBadge(' + i + ', this.value)" style="padding:4px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;">' + FT_BADGES.map(b => '<option value="' + b[0] + '"' + (x.badge === b[0] ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select>'
           + '<button type="button" onclick="ftMove(' + i + ',-1)" style="padding:6px 9px;">▲</button><button type="button" onclick="ftMove(' + i + ',1)" style="padding:6px 9px;">▼</button>'
           + '<button type="button" onclick="ftRemove(' + i + ')" style="padding:6px 9px;color:#c1121f;">✕</button></div>';
@@ -2643,7 +2716,7 @@ main { min-height: 0; }
       const keys = Object.keys(liveMenuObject).filter(k => { const it = liveMenuObject[k]; return it && typeof it === 'object' && it.name && (!q || appNorm(it.name).includes(q)); }).slice(0, 80);
       box.innerHTML = keys.length ? keys.map(k => {
         const it = liveMenuObject[k], on = chosen.has(k);
-        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #f1e8da;">' + ftThumb(k, it.id)
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #FFEFE0;">' + ftThumb(k, it.id)
           + '<div style="flex:1;min-width:0;font-size:13px;"><b>' + ftEsc(it.name) + '</b><br><small style="color:#777;">' + ftEsc(it.category || '') + ' · ' + Number(it.price || 0).toLocaleString() + 'đ</small></div>'
           + '<button type="button" data-k="' + ftEsc(k) + '" onclick="ftAdd(this.dataset.k)" ' + (on ? 'disabled' : '') + ' style="padding:7px 12px;border:0;border-radius:14px;font-weight:bold;background:' + (on ? '#ccc' : '#2a9d8f') + ';color:#fff;">' + (on ? '✔ Đã chọn' : '＋ Chọn') + '</button></div>';
       }).join('') : '<div style="padding:10px;color:#888;text-align:center;">Không tìm thấy món.</div>';
@@ -2689,7 +2762,7 @@ main { min-height: 0; }
       return '<div style="border:1px solid ' + (r.on ? '#2a9d8f' : '#e2e8f0') + ';border-radius:8px;padding:8px;margin-bottom:6px;">'
         + '<div style="font-size:11px;color:#555;">' + (ntTypeLbl[r.type] || '') + ' · ' + ntScopeLbl(r.scope) + note + (r.block ? ' · ⛔ chặn đặt' : '') + '</div>'
         + '<div style="font-weight:bold;margin:3px 0 6px;">' + (r.image ? '🖼 ' : '') + ntEsc(r.title || (r.message || '').slice(0, 50) || '(chỉ có ảnh)') + '</div>'
-        + '<div style="display:flex;gap:5px;">' + btn('👁 Xem', '#457b9d', 'viewNotice') + btn('✏️ Sửa', '#e07a00', 'editNotice')
+        + '<div style="display:flex;gap:5px;">' + btn('👁 Xem', '#457b9d', 'viewNotice') + btn('✏️ Sửa', '#F59E0B', 'editNotice')
         + (r.on ? btn('⏸ Tắt', '#6c757d', 'offNotice') : btn('▶ Bật', '#2a9d8f', 'onNotice')) + btn('🗑 Xóa', '#c1121f', 'deleteNotice') + '</div></div>';
     }
     async function openNoticeModal() {
@@ -2698,7 +2771,7 @@ main { min-height: 0; }
       _ntEditId = null;
       try { await ntLoad(); } catch (e) { return alert('Không tải được thông báo: ' + e.message); }
       const on = _ntItems.filter(x => x.on), off = _ntItems.filter(x => !x.on);
-      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">📢 Thông báo cho khách</h3>' + shopStatusInfoHtml()
+      shiftModal('<h3 style="margin:0 0 6px;color:#C2410C;">📢 Thông báo cho khách</h3>' + shopStatusInfoHtml()
         + '<button style="' + shBtn + 'background:#2a9d8f;" onclick="openNoticeForm()">➕ THÊM THÔNG BÁO MỚI</button>'
         + '<div id="sh-msg" style="color:#c1121f;font-weight:bold;"></div>'
         + '<h4 style="margin:12px 0 6px;color:#2a9d8f;">✅ Đang chạy (' + on.length + ')</h4>' + (on.map(ntCard).join('') || '<div style="color:#888;">Không có thông báo nào đang chạy.</div>')
@@ -2719,14 +2792,14 @@ main { min-height: 0; }
       if (!can('noticeManage')) return;
       const r = id ? ntFind(id) : null; _ntEditId = r ? id : null;
       const opt = (v, t) => '<option value="' + v + '">' + t + '</option>', lab = 'font-size:12px;font-weight:bold;', keys = ['ALL'].concat(branchList);
-      shiftModal('<h3 style="margin:0 0 8px;color:#8b1f1f;">' + (r ? '✏️ Sửa thông báo' : '➕ Thông báo mới') + '</h3>'
+      shiftModal('<h3 style="margin:0 0 8px;color:#C2410C;">' + (r ? '✏️ Sửa thông báo' : '➕ Thông báo mới') + '</h3>'
         + '<label style="' + lab + '">Áp dụng cho:</label><select id="nt-scope" style="' + shInp + 'font-size:13px;">' + keys.map(k => opt(k, k === 'ALL' ? 'Tất cả chi nhánh' : 'Chỉ chi nhánh ' + k)).join('') + '</select>'
         + '<label style="' + lab + '">Soạn nhanh từ mẫu:</label><select id="nt-tpl" onchange="applyNoticeTpl()" style="' + shInp + 'font-size:13px;">' + opt('', '-- Chọn mẫu (không bắt buộc) --') + opt('off_today', '🔴 Hôm nay quán nghỉ') + opt('holiday', '🔴 Nghỉ lễ') + opt('soldout', '📢 Một số món tạm hết') + opt('hours', '📢 Đổi giờ mở cửa') + opt('promo', '🎁 Khuyến mãi') + '</select>'
         + '<label style="' + lab + '">Loại:</label><select id="nt-type" style="' + shInp + 'font-size:13px;">' + opt('closed', '🔴 Nghỉ / đóng cửa') + opt('info', '📢 Thông báo thường') + opt('promo', '🎁 Khuyến mãi') + '</select>'
         + '<label style="' + lab + '">Tiêu đề:</label><input id="nt-title" maxlength="80" style="' + shInp + 'font-size:13px;">'
         + '<label style="' + lab + '">Nội dung khách sẽ thấy:</label><textarea id="nt-msg" rows="4" maxlength="600" style="' + shInp + 'font-size:13px;font-family:inherit;"></textarea>'
         + '<label style="' + lab + '">🖼 Ảnh thông báo / chương trình (tùy chọn):</label><input type="file" id="nt-img-file" accept="image/*" onchange="onNoticeImagePicked(this)" style="' + shInp + 'font-size:13px;">'
-        + '<div id="nt-img-wrap" style="display:none;margin:-2px 0 8px;"><img id="nt-img-preview" alt="" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #ddd;display:block;margin-bottom:4px;"><button type="button" onclick="clearNoticeImage()" style="padding:4px 10px;border:0;border-radius:6px;background:#8b1f1f;color:#fff;font-size:12px;">🗑 Bỏ ảnh</button></div>'
+        + '<div id="nt-img-wrap" style="display:none;margin:-2px 0 8px;"><img id="nt-img-preview" alt="" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #ddd;display:block;margin-bottom:4px;"><button type="button" onclick="clearNoticeImage()" style="padding:4px 10px;border:0;border-radius:6px;background:#EA580C;color:#fff;font-size:12px;">🗑 Bỏ ảnh</button></div>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 8px;">Ảnh tự thu nhỏ để khách tải nhanh. Có thể đăng chỉ ảnh (không cần chữ). Ảnh hiện ở đầu pop-up và thu nhỏ trên thanh thông báo của app khách.</div>'
         + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Hiện từ ngày:</label><input id="nt-from" type="date" style="' + shInp + 'font-size:13px;"></div><div style="flex:1;"><label style="' + lab + '">Đến hết ngày:</label><input id="nt-to" type="date" style="' + shInp + 'font-size:13px;"></div></div>'
         + '<div style="font-size:11px;color:#777;margin:-4px 0 6px;">Để trống ngày = hiện liên tục cho tới khi bấm Tắt.</div>'
@@ -3174,7 +3247,8 @@ main { min-height: 0; }
       if (db) {
         const newOrderRef = db.ref('branches/' + CURRENT_BRANCH + '/orders').push();
         orderData.id = newOrderRef.key;
-        await newOrderRef.set(orderData);
+        if (nextData.offlineTemp) orderData.offlineTemp = true;
+        await saveOrderResilient(newOrderRef, orderData);
       }
 
       closeAppModal();
@@ -3243,7 +3317,7 @@ main { min-height: 0; }
       show('btn-menu-cust', can('custView'));
       show('btn-menu-promo', can('promoManage')); show('btn-menu-voucher', can('voucherManage'));
       show('btn-print-settings', can('printSettings'));
-      show('btn-menu-emp', empAny());
+      show('btn-menu-emp', empAny()); show('btn-menu-refunds', can('refund') || can('reportView'));
       show('btn-menu-notice', can('noticeManage')); show('btn-menu-featured', can('noticeManage'));
       show('btn-open-menu-mgr', can('menuAdd') || can('menuEdit') || can('menuDelete'));
       show('btn-shift-report', can('shiftReport'), 'block');
@@ -3447,7 +3521,231 @@ main { min-height: 0; }
       }
     }
 
+
+    // ----- Menu "Thêm" trên thanh trên -----
+    function refreshMoreMenu() {
+      document.querySelectorAll('#more-menu .more-sec').forEach(sec => {
+        const any = Array.from(sec.querySelectorAll('button, .kitchen-badge')).some(b => getComputedStyle(b).display !== 'none');
+        sec.style.display = any ? '' : 'none';
+      });
+    }
+    function toggleMoreMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const m = document.getElementById('more-menu'); if (!m) return;
+      if (m.style.display !== 'none') { m.style.display = 'none'; return; }
+      m.style.display = 'block'; refreshMoreMenu();
+    }
+    function closeMoreMenu() { const m = document.getElementById('more-menu'); if (m) m.style.display = 'none'; }
+    document.addEventListener('click', e => { const m = document.getElementById('more-menu'); if (m && m.style.display !== 'none' && !e.target.closest('#more-menu') && !e.target.closest('#btn-more')) m.style.display = 'none'; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMoreMenu(); });
+
+    // =====================================================================
+    // MẤT MẠNG: đơn vẫn lưu được (lưu tạm trên máy, tự gửi khi có mạng, không trùng đơn)
+    // =====================================================================
+    const OUTBOX_KEY = 'cuon_outbox_v1';
+    let FB_ONLINE = true, _outboxFlushing = false;
+    function outboxLoad() { try { const a = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function outboxSave(a) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(a)); } catch (e) { console.warn('outbox', e); } }
+    function outboxAdd(it) { const a = outboxLoad(); it.id = it.id || ('ob' + Date.now() + Math.random().toString(36).slice(2, 6)); a.push(it); outboxSave(a); if (!FB_ONLINE) netRefreshBanner(); return it.id; }
+    function outboxRemove(id) { outboxSave(outboxLoad().filter(x => x.id !== id)); netRefreshBanner(); }
+    function netRefreshBanner(doneMsg) {
+      const b = document.getElementById('net-banner'); if (!b) return;
+      const n = outboxLoad().length;
+      if (!FB_ONLINE) { b.className = 'off'; b.style.display = 'block'; b.innerText = '📴 MẤT MẠNG — vẫn bán được bình thường. Đơn lưu tạm trên máy: ' + n + (n ? ' (sẽ tự gửi khi có mạng, đừng xóa dữ liệu trình duyệt)' : ''); }
+      else if (n > 0) { b.className = 'sync'; b.style.display = 'block'; b.innerText = '🔄 Đang gửi ' + n + ' đơn lưu tạm lên hệ thống...'; }
+      else if (doneMsg) { b.className = 'ok'; b.style.display = 'block'; b.innerText = doneMsg; setTimeout(() => { if (FB_ONLINE && !outboxLoad().length) b.style.display = 'none'; }, 6000); }
+      else b.style.display = 'none';
+    }
+    async function outboxFlush() {
+      if (_outboxFlushing || !db || !FB_ONLINE) return;
+      _outboxFlushing = true; let sent = 0;
+      try {
+        for (const it of outboxLoad()) {
+          if (!FB_ONLINE) break;
+          try {
+            if (it.kind === 'order') await Promise.race([db.ref(it.path).set(it.data), sleep(20000).then(() => { throw new Error('timeout'); })]);
+            else if (it.kind === 'upd') await Promise.race([db.ref(it.path).update(it.data), sleep(20000).then(() => { throw new Error('timeout'); })]);
+            else if (it.kind === 'pts') {
+              const cr = db.ref('customers/' + it.phone);
+              const sn = await cr.once('value'), old = sn.exists() ? (sn.val() || {}) : {};
+              if (sn.exists()) await cr.child('points').transaction(p => (Number(p) || 0) + it.add);
+              else await cr.set({ name: it.name || '', address: it.address || '', points: it.add, createdAt: Date.now() });
+            }
+            outboxRemove(it.id); sent++;
+          } catch (e) { console.warn('Gửi đơn lưu tạm lỗi (giữ lại, thử lại sau):', e && e.message); break; }
+        }
+      } finally { _outboxFlushing = false; }
+      if (sent && !outboxLoad().length) { netRefreshBanner('✅ Đã gửi xong ' + sent + ' đơn lưu tạm lên hệ thống.'); try { posToast('✅ Đã đồng bộ ' + sent + ' đơn lưu tạm'); } catch (e) {} }
+      else netRefreshBanner();
+    }
+    function netWatch() {
+      if (!db || window._netWatched) return; window._netWatched = true;
+      db.ref('.info/connected').on('value', sn => {
+        FB_ONLINE = sn.val() === true;
+        netRefreshBanner();
+        if (FB_ONLINE) setTimeout(outboxFlush, 1500);
+      });
+      window.addEventListener('online', () => setTimeout(outboxFlush, 1500));
+    }
+    // Lưu đơn: luôn ghi bản lưu tạm trước; có mạng thì xóa ngay, mất mạng thì giữ lại để gửi sau
+    async function saveOrderResilient(ref, data) {
+      const path = ref.toString().replace(/^https?:\/\/[^/]+\//, '');
+      const obId = outboxAdd({ kind: 'order', path: decodeURIComponent(path), data, at: Date.now() });
+      const pending = ref.set(data);
+      pending.then(() => outboxRemove(obId), e => { if (e && /permission/i.test(String(e.message))) outboxRemove(obId); });
+      const r = await Promise.race([pending.then(() => 'ok'), sleep(FB_ONLINE ? 8000 : 1500).then(() => 'queued')]);
+      return r;
+    }
+    // Số đơn khi mất mạng: nhớ số lớn nhất đã thấy trên máy này (có thể trùng với máy khác -> đơn được đánh dấu "tạm")
+    function offlineNumbers(dateTag) {
+      const nk = 'cuon_lastnum_' + CURRENT_BRANCH + '_' + dateTag;
+      let n = 0; try { n = Number(localStorage.getItem(nk)) || 0; localStorage.setItem(nk, String(n + 1)); } catch (e) {}
+      const tk = 'cuon_tmpseq_' + CURRENT_BRANCH; let t = 0; try { t = (Number(localStorage.getItem(tk)) || 0) + 1; localStorage.setItem(tk, String(t)); } catch (e) {}
+      const prefix = (currentShopConfig && currentShopConfig.invoicePrefix) || 'HD';
+      return { invoice_seq: 0, invoice_code: prefix + dateTag + '-T' + String(t).padStart(3, '0'), order_number: n + 1, offlineTemp: true };
+    }
+
+    // =====================================================================
+    // HOÀN / TRẢ ĐƠN
+    // =====================================================================
+    function orderRefunded(o) { return Math.max(0, Number(o && o.refundedAmount) || 0); }
+    function orderNet(o) { return (Number(o && o.total) || 0) - orderShipOut(o) - orderRefunded(o); }
+    function refundedQtyOf(o, idx) { const m = (o && o.refundLines) || {}; return Number(m[idx]) || 0; }
+    function orderItemsArr(o) { return Array.isArray(o.items) ? o.items.filter(Boolean) : (o.items && typeof o.items === 'object' ? Object.values(o.items) : []); }
+    let RF = null;
+    async function openRefundModal(orderKey, branchName) {
+      if (!(await requirePerm('refund', 'Hoàn / trả đơn'))) return;
+      const o = historyCache.find(x => x.id === orderKey); if (!o) return alert('Không tìm thấy đơn!');
+      const cap = (Number(o.total) || 0) - orderShipOut(o), remaining = cap - orderRefunded(o);
+      if (remaining <= 0) return alert('Đơn này đã được hoàn hết tiền.');
+      const items = orderItemsArr(o).map((it, idx) => {
+        const qty = Number(it.qty) || 0, price = Number(it.price) || 0, ld = Number(it.lineDiscount) || 0;
+        return { idx, name: it.name || 'Món', qty, price, ld, after: price * qty - ld, done: refundedQtyOf(o, idx), pick: 0 };
+      });
+      const afterAll = items.reduce((a, x) => a + x.after, 0);
+      RF = { o, br: branchName || o.branchName || CURRENT_BRANCH, cap, remaining, items, k: afterAll > 0 ? cap / afterAll : 1, manual: false };
+      const pt = orderPayType(o), defMethod = pt === 'bank' ? 'Chuyển khoản' : pt === 'app' ? 'Sàn/App xử lý' : 'Tiền mặt';
+      const E = escHtmlOnline;
+      const rows = items.map(x => {
+        const avail = x.qty - x.done;
+        return '<tr><td>' + E(x.name) + '<br><small style="color:#888;">' + x.price.toLocaleString() + 'đ × ' + x.qty + (x.done ? ' · đã hoàn ' + x.done : '') + '</small></td>'
+          + '<td style="text-align:right;">' + (avail > 0 ? '<input type="number" class="rf-qty" inputmode="numeric" min="0" max="' + avail + '" value="0" id="rf-q-' + x.idx + '" oninput="rfCalc()"> <small>/ ' + avail + '</small>' : '<small style="color:#aaa;">đã hoàn hết</small>') + '</td></tr>';
+      }).join('');
+      const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'rf-modal'; ov.style.display = 'flex'; ov.style.zIndex = '100001';
+      ov.innerHTML = '<div class="modal-content" style="max-width:520px;">'
+        + '<div style="font-weight:800;font-size:16px;color:#C2410C;border-bottom:2px solid #EDC9A5;padding-bottom:6px;margin-bottom:8px;">↩️ Hoàn / trả đơn ' + E(o.invoice_code || '') + '</div>'
+        + '<div style="font-size:12px;color:#555;margin-bottom:6px;">Khách: <b>' + E(o.name || 'Khách lẻ') + '</b> · Tổng thu (không gồm ship): <b>' + cap.toLocaleString() + 'đ</b>' + (orderRefunded(o) ? ' · đã hoàn <b style="color:#c62828;">' + orderRefunded(o).toLocaleString() + 'đ</b>' : '') + ' · còn hoàn được: <b>' + remaining.toLocaleString() + 'đ</b></div>'
+        + '<div style="font-size:12px;font-weight:bold;margin:6px 0 2px;">1) Chọn món / số lượng trả lại:</div>'
+        + '<table class="rf-table">' + rows + '</table>'
+        + '<div style="margin:8px 0;"><button type="button" class="btn-header" style="background:#457b9d;color:#fff;" onclick="rfPickAll()">Chọn hết các món</button></div>'
+        + '<div style="font-size:12px;font-weight:bold;margin:6px 0 2px;">2) Lý do (bắt buộc):</div>'
+        + '<select id="rf-reason" style="width:100%;padding:10px;font-size:14px;"><option value="">-- Chọn lý do --</option><option>Món làm sai</option><option>Món lỗi / chất lượng</option><option>Giao thiếu món</option><option>Giao trễ / khách hủy</option><option>Khách đổi ý</option><option>Nhập nhầm đơn</option><option>Khác</option></select>'
+        + '<input id="rf-note" placeholder="Ghi chú (bắt buộc nếu chọn Khác)" style="width:100%;padding:10px;font-size:14px;margin-top:6px;box-sizing:border-box;">'
+        + '<div style="font-size:12px;font-weight:bold;margin:8px 0 2px;">3) Trả tiền cho khách:</div>'
+        + '<div style="display:flex;gap:8px;"><select id="rf-method" style="flex:1;padding:10px;font-size:14px;">' + ['Tiền mặt', 'Chuyển khoản', 'Sàn/App xử lý'].map(m => '<option' + (m === defMethod ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>'
+        + '<input id="rf-amt" inputmode="numeric" value="0" oninput="RF.manual=true;rfHint()" style="flex:1;padding:10px;font-size:16px;font-weight:bold;text-align:right;box-sizing:border-box;"></div>'
+        + '<div id="rf-hint" style="font-size:11px;color:#777;margin-top:3px;">Số tiền tự tính theo món đã chọn (đã tính khuyến mãi/giảm giá); có thể sửa tay, tối đa ' + remaining.toLocaleString() + 'đ.</div>'
+        + (o.phone && Number(o.pointsEarned) > 0 ? '<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;"><input type="checkbox" id="rf-pts" checked> Trừ điểm tích lũy đã cộng cho khách (' + E(o.phone) + ')</label>' : '')
+        + '<div id="rf-msg" style="color:#c1121f;font-weight:bold;margin-top:6px;"></div>'
+        + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" style="flex:2;padding:12px;font-size:15px;font-weight:bold;background:#c62828;color:#fff;border:0;border-radius:8px;cursor:pointer;" onclick="submitRefund()">XÁC NHẬN HOÀN TIỀN</button>'
+        + '<button type="button" style="flex:1;padding:12px;font-size:15px;background:#6c757d;color:#fff;border:0;border-radius:8px;cursor:pointer;" onclick="closeRefundModal()">Hủy</button></div></div>';
+      document.body.appendChild(ov);
+    }
+    function closeRefundModal() { const m = document.getElementById('rf-modal'); if (m) m.remove(); RF = null; }
+    function rfPickAll() { RF.items.forEach(x => { const e = document.getElementById('rf-q-' + x.idx); if (e) e.value = x.qty - x.done; }); rfCalc(); }
+    function rfPicked() {
+      return RF.items.map(x => { const e = document.getElementById('rf-q-' + x.idx); let q = e ? Math.floor(Number(e.value) || 0) : 0; q = Math.max(0, Math.min(q, x.qty - x.done)); return { ...x, pick: q }; }).filter(x => x.pick > 0);
+    }
+    function rfSuggest(picked) {
+      const allLeft = RF.items.reduce((a, x) => a + (x.qty - x.done), 0), pickedQty = picked.reduce((a, x) => a + x.pick, 0);
+      if (pickedQty > 0 && pickedQty === allLeft) return RF.remaining;
+      const v = picked.reduce((a, x) => a + (x.qty > 0 ? (x.after / x.qty) * x.pick : 0), 0) * RF.k;
+      return Math.min(RF.remaining, Math.round(v));
+    }
+    function rfCalc() { RF.manual = false; document.getElementById('rf-amt').value = rfSuggest(rfPicked()); rfHint(); }
+    function rfHint() { const a = Number(String(document.getElementById('rf-amt').value).replace(/\D/g, '')) || 0; document.getElementById('rf-msg').innerText = a > RF.remaining ? 'Vượt quá số còn hoàn được (' + RF.remaining.toLocaleString() + 'đ).' : ''; }
+    async function submitRefund() {
+      const msg = t => { document.getElementById('rf-msg').innerText = t; };
+      if (!RF) return;
+      const o = RF.o, picked = rfPicked(), amt = Number(String(document.getElementById('rf-amt').value).replace(/\D/g, '')) || 0;
+      const reason = document.getElementById('rf-reason').value, note = document.getElementById('rf-note').value.trim(), method = document.getElementById('rf-method').value;
+      if (amt <= 0) return msg('Số tiền hoàn phải lớn hơn 0 (chọn món hoặc nhập số tiền).');
+      if (amt > RF.remaining) return msg('Vượt quá số còn hoàn được (' + RF.remaining.toLocaleString() + 'đ).');
+      if (!reason) return msg('Hãy chọn lý do hoàn.');
+      if (reason === 'Khác' && !note) return msg('Chọn "Khác" thì phải ghi rõ vào ghi chú.');
+      if (!db || !FB_ONLINE) return msg('Hoàn đơn cần có mạng để đối soát (tránh hoàn 2 lần). Có mạng rồi bấm lại.');
+      if (!(await requirePerm('refund', 'Hoàn / trả đơn'))) return;
+      const orderRef = db.ref('branches/' + RF.br + '/orders/' + o.id);
+      const btn = document.querySelector('#rf-modal button'); 
+      try {
+        // 1) Giữ chỗ số tiền (chống hoàn quá / hoàn 2 lần từ 2 máy)
+        const r1 = await orderRef.child('refundedAmount').transaction(cur => { cur = Number(cur) || 0; if (cur + amt > RF.cap) return; return cur + amt; });
+        if (!r1.committed) return msg('Đơn vừa được hoàn từ máy khác, số còn lại không đủ. Đóng lại và mở lại đơn.');
+        // 2) Giữ chỗ số lượng từng món
+        const done = [];
+        for (const x of picked) {
+          const r2 = await orderRef.child('refundLines/' + x.idx).transaction(cur => { cur = Number(cur) || 0; if (cur + x.pick > x.qty) return; return cur + x.pick; });
+          if (!r2.committed) {
+            for (const d of done) await orderRef.child('refundLines/' + d.idx).transaction(c => Math.max(0, (Number(c) || 0) - d.pick));
+            await orderRef.child('refundedAmount').transaction(c => Math.max(0, (Number(c) || 0) - amt));
+            return msg('Món "' + x.name + '" đã được hoàn ở máy khác. Đóng lại và mở lại đơn.');
+          }
+          done.push(x);
+        }
+        await orderRef.child('lastRefundAt').set(Date.now());
+        const when = Date.now();
+        let ptsRev = 0;
+        const ptsOn = document.getElementById('rf-pts');
+        if (ptsOn && ptsOn.checked && o.phone) {
+          ptsRev = Math.round((Number(o.pointsEarned) || 0) * amt / Math.max(1, RF.cap));
+          if (ptsRev > 0) { try { await db.ref('customers/' + o.phone + '/points').transaction(p => Math.max(0, (Number(p) || 0) - ptsRev)); } catch (e) { console.warn('trừ điểm', e); ptsRev = 0; } }
+        }
+        const rec = { orderId: o.id, branch: RF.br, invoice_code: o.invoice_code || '', order_number: o.order_number || '', orderAt: o.created_at || '', at: when,
+          by: CURRENT_USER_NAME || '', byPhone: CURRENT_USER_PHONE || '', shiftId: CURRENT_SHIFT ? CURRENT_SHIFT.id : '', reason, note, method, amount: amt,
+          full: (RF.remaining - amt) <= 0, pointsReverted: ptsRev, customer: o.name || '', phone: o.phone || '',
+          items: picked.map(x => ({ idx: x.idx, name: x.name, qty: x.pick })) };
+        await db.ref('branches/' + RF.br + '/refunds').push(rec);
+        let cashNote = '';
+        if (method === 'Tiền mặt') {
+          if (CURRENT_SHIFT) {
+            try { await db.ref(shBase() + '/' + CURRENT_SHIFT.id + '/moves').push({ at: when, type: 'out', amount: amt, reason: 'Hoàn tiền khách', note: (o.invoice_code || '') + ' · ' + reason + (note ? ' (' + note + ')' : ''), refund: true, by: CURRENT_USER_NAME || '', byPhone: CURRENT_USER_PHONE || '' }); cashNote = '\nĐã trừ ' + amt.toLocaleString() + 'đ vào tiền két của ca hiện tại.'; }
+            catch (e) { cashNote = '\n⚠️ Chưa ghi được khoản chi két, hãy tự ghi "Thu/Chi tiền két".'; }
+          } else cashNote = '\n⚠️ Bạn chưa mở ca nên chưa trừ vào két. Hãy ghi tay ở "Thu/Chi tiền két".';
+        }
+        auditEvent('hoàn đơn', [(o.invoice_code || '') + ': −' + amt.toLocaleString() + 'đ (' + method + ') — ' + reason + (note ? ' (' + note + ')' : '')]);
+        o.refundedAmount = orderRefunded(o) + amt; o.refundLines = o.refundLines || {}; picked.forEach(x => { o.refundLines[x.idx] = (Number(o.refundLines[x.idx]) || 0) + x.pick; });
+        closeRefundModal();
+        alert('✅ Đã hoàn ' + amt.toLocaleString() + 'đ cho đơn ' + (o.invoice_code || '') + ' (' + method + ').' + cashNote + (method === 'Chuyển khoản' ? '\nHãy chuyển khoản trả khách ngoài ngân hàng.' : ''));
+        try { filterHistoryList(); } catch (e) {}
+      } catch (e) { msg('Không hoàn được: ' + (e && e.message ? e.message : e)); }
+    }
+    async function openRefundListModal() {
+      if (!(can('refund') || can('reportView'))) return alert('⚠️ Bạn chưa được cấp quyền xem phiếu hoàn.');
+      if (!db) return alert('Chưa kết nối.');
+      const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.style.display = 'flex'; ov.style.zIndex = '100001';
+      ov.innerHTML = '<div class="modal-content" style="max-width:900px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #EDC9A5;padding-bottom:6px;margin-bottom:8px;"><b style="color:#C2410C;font-size:16px;">↩️ Phiếu hoàn / trả đơn — ' + escHtmlOnline(CURRENT_BRANCH) + '</b><button class="btn-header" style="background:#6c757d;color:#fff;" onclick="this.closest(\'.modal-overlay\').remove()">✕ Đóng</button></div><div id="rfl-body">Đang tải...</div></div>';
+      document.body.appendChild(ov);
+      try {
+        const sn = await db.ref('branches/' + CURRENT_BRANCH + '/refunds').limitToLast(300).once('value');
+        const arr = []; sn.forEach(c => { arr.push({ id: c.key, ...c.val() }); }); arr.reverse();
+        const E = escHtmlOnline, sum = arr.reduce((a, r) => a + (Number(r.amount) || 0), 0), by = {}; arr.forEach(r => { by[r.method] = (by[r.method] || 0) + (Number(r.amount) || 0); });
+        document.getElementById('rfl-body').innerHTML = arr.length ? '<div style="margin-bottom:8px;font-size:13px;">Tổng ' + arr.length + ' phiếu gần nhất: <b style="color:#c62828;">' + sum.toLocaleString() + 'đ</b> · ' + Object.keys(by).map(k => E(k) + ': <b>' + by[k].toLocaleString() + 'đ</b>').join(' · ') + '</div>'
+          + '<table class="rf-table"><thead><tr><th>Thời gian</th><th>Đơn</th><th>Món trả</th><th>Lý do</th><th>Hình thức</th><th style="text-align:right;">Số tiền</th><th>Người hoàn</th></tr></thead><tbody>'
+          + arr.map(r => '<tr><td>' + new Date(r.at).toLocaleString('vi-VN') + '</td><td><b>' + E(r.invoice_code || '') + '</b></td><td style="font-size:12px;">' + ((r.items || []).map(i => E(i.name) + ' ×' + i.qty).join('<br>') || '<i>hoàn tiền không theo món</i>') + '</td><td>' + E(r.reason || '') + (r.note ? '<br><small>' + E(r.note) + '</small>' : '') + '</td><td>' + E(r.method || '') + '</td><td style="text-align:right;color:#c62828;font-weight:bold;">−' + (Number(r.amount) || 0).toLocaleString() + 'đ</td><td>' + E(r.by || '') + '</td></tr>').join('') + '</tbody></table>'
+          : 'Chưa có phiếu hoàn nào.';
+      } catch (e) { document.getElementById('rfl-body').innerText = 'Không tải được: ' + (e && e.message ? e.message : e); }
+    }
+
     async function generateNextInvoiceAndOrderNum() {
+      const _n = new Date(), _tag = String(_n.getDate()).padStart(2, '0') + String(_n.getMonth() + 1).padStart(2, '0') + String(_n.getFullYear()).slice(-2);
+      if (!FB_ONLINE) return offlineNumbers(_tag);
+      try {
+        const r = await Promise.race([_genNumbers(), sleep(8000).then(() => { throw new Error('timeout'); })]);
+        try { localStorage.setItem('cuon_lastnum_' + CURRENT_BRANCH + '_' + _tag, String(r.order_number)); } catch (e) {}
+        return r;
+      } catch (e) { console.warn('Không lấy được số đơn từ hệ thống, dùng số tạm:', e && e.message); return offlineNumbers(_tag); }
+    }
+    async function _genNumbers() {
       let maxInvoiceSeq = 0;
       let maxTodayOrderNum = 0;
       const now = new Date();
@@ -3458,7 +3756,7 @@ main { min-height: 0; }
       const dateTag = `${dd}${mm}${yy}`;
 
       if (db) {
-        const snapshot = await db.ref('branches/' + CURRENT_BRANCH + '/orders').once('value');
+        const snapshot = await db.ref('branches/' + CURRENT_BRANCH + '/orders').orderByKey().limitToLast(500).once('value');
         if (snapshot.exists()) {
           snapshot.forEach(child => {
             const o = child.val() || {};
@@ -3512,13 +3810,13 @@ main { min-height: 0; }
       let html = (CURRENT_ROLE === 'BOD' ? '<button class="btn-action btn-del" style="margin-bottom:6px;" onclick="cleanLegacyPasswords()">🧹 Xóa mật khẩu cũ khỏi database</button>' : '') + '<table class="data-table"><thead><tr><th>Mã NV</th><th>SĐT</th><th>Họ Tên</th><th>Mật Khẩu</th><th>Chức Danh</th><th>Quyền</th><th>Thao Tác</th></tr></thead><tbody>';
       
       html += `
-        <tr style="background:#faf3e8;">
+        <tr style="background:#FFF4E8;">
           <td><strong>${escHtmlOnline(bodAccount.code || 'BOD')}</strong></td>
           <td><strong>${escHtmlOnline(bodAccount.phone)}</strong></td>
           <td>${escHtmlOnline(bodAccount.name)}</td>
           <td>🔒</td>
           <td>${escHtmlOnline(bodAccount.roleTitle || 'Chủ Cửa Hàng BOD')}</td>
-          <td><small style="color:#8b1f1f; font-weight:bold;">Toàn Quyền BOD</small></td>
+          <td><small style="color:#C2410C; font-weight:bold;">Toàn Quyền BOD</small></td>
           <td>${CURRENT_ROLE === 'BOD' ? '<button class="btn-action btn-edit" onclick="editBodInfo()">✏️ Sửa BOD</button>' : '🔒'}</td>
         </tr>
       `;
@@ -3534,7 +3832,7 @@ main { min-height: 0; }
             <td>${escHtmlOnline(e.roleTitle || 'Nhân viên')}</td>
             <td><small style="color:#2e7d32; font-weight:bold;">${permSummary(perms)}</small></td>
             <td>
-              ${!empManageable(e) ? '<small style="color:#8b1f1f;">🔒 quản lý, chỉ BOD sửa</small>' : ''}
+              ${!empManageable(e) ? '<small style="color:#C2410C;">🔒 quản lý, chỉ BOD sửa</small>' : ''}
               ${(empManageable(e) && can('empEdit')) ? `<button class="btn-action btn-edit" onclick="editEmpFull(decodeURIComponent('${encodeURIComponent(e.phone).replace(/'/g, '%27')}'))">✏️ Sửa</button>` : ''}
               ${(empManageable(e) && can('empDelete')) ? `<button class="btn-action btn-del" onclick="deleteEmp(decodeURIComponent('${encodeURIComponent(e.phone).replace(/'/g, '%27')}'))">🗑️ Xóa</button>` : ''}
             </td>
@@ -4085,7 +4383,7 @@ main { min-height: 0; }
         let priceHtml = '';
         if (item.price > 0) {
           priceHtml = L.lineDiscount > 0
-            ? `<div style="font-size:11px; margin:2px 0;"><s style="color:#888;">${fmtMoney(L.gross)}đ</s> → <strong style="color:#e65100;">${fmtMoney(L.gross - L.lineDiscount)}đ</strong> <span style="color:#e65100;">🏷️ ${escHtmlOnline(L.promoName)} (-${fmtMoney(L.lineDiscount)}đ)</span></div>`
+            ? `<div style="font-size:11px; margin:2px 0;"><s style="color:#888;">${fmtMoney(L.gross)}đ</s> → <strong style="color:#EA580C;">${fmtMoney(L.gross - L.lineDiscount)}đ</strong> <span style="color:#EA580C;">🏷️ ${escHtmlOnline(L.promoName)} (-${fmtMoney(L.lineDiscount)}đ)</span></div>`
             : `<div style="font-size:11px; color:#555; margin:2px 0;">${fmtMoney(item.price)}đ × ${item.qty} = ${fmtMoney(L.gross)}đ</div>`;
         }
 
@@ -4097,7 +4395,7 @@ main { min-height: 0; }
                 <button class="qty-btn" onclick="changeQtyByIndex(${index}, -1)">-</button>
                 <span style="margin:0 5px;">${item.qty}</span>
                 <button class="qty-btn" onclick="changeQtyByIndex(${index}, 1)">+</button>
-                <button class="qty-btn" title="Xóa món này khỏi giỏ" style="background:#8b1f1f; color:#fff; margin-left:6px;" onclick="removeCartItem(${index})">✕</button>
+                <button class="qty-btn" title="Xóa món này khỏi giỏ" style="background:#EA580C; color:#fff; margin-left:6px;" onclick="removeCartItem(${index})">✕</button>
               </div>
             </div>
             ${comboPickHtml(item, index)}
@@ -4415,12 +4713,12 @@ function setHistoryFilterRange(rangeType) {
         return matchText && matchDate && matchMine && (!onlyEdited || !!o.editedAt);
       });
 
-      let totalSum = filtered.reduce((acc, curr) => acc + (curr.total || 0) - orderShipOut(curr), 0);
+      let totalSum = filtered.reduce((acc, curr) => acc + orderNet(curr), 0);
       const shipSum = filtered.reduce((acc, curr) => acc + orderShipOut(curr), 0);
       const shipTag = document.getElementById('hist-ship-tag'); if (shipTag) shipTag.innerText = shipSum.toLocaleString() + 'đ';
       document.getElementById('hist-count-tag').innerText = filtered.length;
       document.getElementById('hist-sum-tag').innerText = totalSum.toLocaleString() + 'đ';
-      const sp = { cash: 0, bank: 0, app: 0 }; filtered.forEach(o => { sp[orderPayType(o)] += (Number(o.total) || 0) - orderShipOut(o); });
+      const sp = { cash: 0, bank: 0, app: 0 }; filtered.forEach(o => { sp[orderPayType(o)] += orderNet(o); });
       const spEl = document.getElementById('hist-pay-split'); if (spEl) spEl.innerHTML = ['cash', 'bank', 'app'].map(k => PAY_TYPE_LABEL[k] + ': <b>' + sp[k].toLocaleString() + 'đ</b>').join(' &nbsp;·&nbsp; ');
       const _ht = document.getElementById('history-branch-title');
       if (_ht) _ht.innerText = document.getElementById('hist-branch-filter').value + ((_onlyToday || _onlyMine) ? ' · 🔒 ' + [_onlyToday ? 'chỉ hôm nay' : '', _onlyMine ? 'chỉ đơn của bạn' : ''].filter(Boolean).join(', ') : '');
@@ -4437,19 +4735,22 @@ function setHistoryFilterRange(rangeType) {
         html += `
           <tr>
             <td><span class="branch-badge">${o.branchName || CURRENT_BRANCH}</span></td>
-            <td><strong style="color:#8b1f1f;">${o.invoice_code || 'HD000000'}</strong>${o.editedAt ? '<br><a href="#" onclick="openOrderEditHistory(\'' + o.id + '\'); return false;" style="color:#e65100; font-weight:bold; font-size:10px; text-decoration:underline;" title="Bấm để xem lịch sử chỉnh sửa">✏️ sửa ' + (o.editCount || 1) + ' lần · ' + escHtmlOnline(o.editedBy || '') + '</a>' : ''}</td>
+            <td><strong style="color:#C2410C;">${o.invoice_code || 'HD000000'}</strong>${o.editedAt ? '<br><a href="#" onclick="openOrderEditHistory(\'' + o.id + '\'); return false;" style="color:#EA580C; font-weight:bold; font-size:10px; text-decoration:underline;" title="Bấm để xem lịch sử chỉnh sửa">✏️ sửa ' + (o.editCount || 1) + ' lần · ' + escHtmlOnline(o.editedBy || '') + '</a>' : ''}</td>
             <td><strong>#${o.order_number || 1}</strong></td>
             <td>${o.created_at || o.time || '---'}${o.createdBy ? '<br><small style="color:#888;">👤 ' + escHtmlOnline(o.createdBy) + '</small>' : ''}</td>
-            <td>${escHtmlOnline(o.name || 'Khách Lẻ')}${DELIVERY_LBL[o.deliveryType] ? '<br><small style="color:#8b1f1f;font-weight:bold;">' + DELIVERY_LBL[o.deliveryType] + '</small>' : ''}${o.voucherCode ? '<br><small style="color:#6a1b9a;font-weight:bold;">🎟️ ' + vFmt(o.voucherCode) + '</small>' : ''}</td>
+            <td>${escHtmlOnline(o.name || 'Khách Lẻ')}${DELIVERY_LBL[o.deliveryType] ? '<br><small style="color:#C2410C;font-weight:bold;">' + DELIVERY_LBL[o.deliveryType] + '</small>' : ''}${o.voucherCode ? '<br><small style="color:#6a1b9a;font-weight:bold;">🎟️ ' + vFmt(o.voucherCode) + '</small>' : ''}</td>
             <td>${escHtmlOnline(o.phone || '---')}</td>
             <td><span style="font-weight:bold; color:#457b9d;">${escHtmlOnline(o.payMethod || 'Tiền mặt')}</span></td>
             <td style="font-size:9px;">${itemStr}</td>
-            <td><strong style="color:#2e7d32;">${(o.total || 0).toLocaleString()}đ</strong></td>
+            <td><strong style="color:#2e7d32;">${(o.total || 0).toLocaleString()}đ</strong>${orderRefunded(o) ? '<br><span class="rf-tag">↩️ Đã hoàn ' + orderRefunded(o).toLocaleString() + 'đ</span>' : ''}</td>
             <td>
               <button class="btn-action btn-reprint" onclick="reprintHistoryOrder('${o.id}', '${o.branchName || CURRENT_BRANCH}')">🖨️ In Lại</button>
               <button class="btn-action btn-reprint" style="background:#6a1b9a;" onclick="reprintHistoryKitchen('${o.id}', '${o.branchName || CURRENT_BRANCH}')">🍳 In Bếp</button>
-              <button class="btn-action btn-reprint" style="background:#e65100;" onclick="printLabelsHistory('${o.id}', '${o.branchName || CURRENT_BRANCH}')">🏷️ In Tem</button>
+              <button class="btn-action btn-reprint" style="background:#EA580C;" onclick="printLabelsHistory('${o.id}', '${o.branchName || CURRENT_BRANCH}')">🏷️ In Tem</button>
         `;
+        if (can('refund') && orderNet(o) > 0) {
+          html += `<button class="btn-action" style="background:#c62828;color:#fff;" onclick="openRefundModal('${o.id}', '${o.branchName || CURRENT_BRANCH}')">↩️ Hoàn/Trả</button>`;
+        }
         if (can('editOrder')) {
           html += `<button class="btn-action btn-edit" onclick="openEditOrderModal('${o.id}', '${o.branchName || CURRENT_BRANCH}')">✏️ Sửa</button>`;
         }
@@ -4554,7 +4855,7 @@ function setHistoryFilterRange(rangeType) {
       const tr = rows.map(r => '<tr><td>' + r.no + '</td><td>' + e(r.l.at || '') + '</td><td><b>' + e(r.l.by || '?') + '</b>' + (r.l.byPhone ? '<br><small>' + e(r.l.byPhone) + '</small>' : '') + '</td><td style="text-align:left;font-size:11px;">' + r.det.map(c => '• ' + e(c)).join('<br>') + '</td></tr>').join('');
       shiftModal('<h3 style="margin:0 0 4px;">📝 Lịch sử chỉnh sửa — ' + e(o.invoice_code || '') + ' (#' + e(o.order_number || '') + ')</h3>'
         + '<div style="font-size:12px;color:#555;margin-bottom:8px;">Tạo bởi: <b>' + e(o.createdBy || '?') + '</b> lúc ' + e(o.created_at || o.time || '') + ' · Đã sửa <b>' + (o.editCount || logs.length) + '</b> lần' + (logs.length < (o.editCount || 0) ? ' (hiện lưu ' + logs.length + ' lần gần nhất)' : '') + '</div>'
-        + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#f1e7e0;"><th>Lần</th><th>Lúc sửa</th><th>Người sửa</th><th>Nội dung đã đổi</th></tr>' + (tr || '<tr><td colspan="4">Chưa có chi tiết</td></tr>') + '</table></div>'
+        + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:12px;" border="1" cellpadding="5"><tr style="background:#FFEFE0;"><th>Lần</th><th>Lúc sửa</th><th>Người sửa</th><th>Nội dung đã đổi</th></tr>' + (tr || '<tr><td colspan="4">Chưa có chi tiết</td></tr>') + '</table></div>'
         + '<button style="' + shBtn + 'background:#6c757d;" onclick="closeShiftModal()">Đóng</button>', true);
     }
     function eoCanEdit() { return can('editOrder'); }
@@ -4737,7 +5038,7 @@ function setHistoryFilterRange(rangeType) {
             const c = f.snap.val() || {};
             box.innerHTML = '<span style="color:#2e7d32;">✅ Khách đã có' + (c.name ? ': ' + escHtmlOnline(c.name) : '') + ' — hiện ' + (Number(c.points) || 0) + ' điểm (sẽ tự cộng dồn)</span>';
             const nm = document.getElementById('eo-name'); if (nm && !nm.value.trim() && c.name) nm.value = c.name;
-          } else box.innerHTML = '<span style="color:#e65100;">🆕 SĐT mới, chưa có trong danh sách khách: khi lưu sẽ tự tạo hồ sơ khách và tích điểm.</span>';
+          } else box.innerHTML = '<span style="color:#EA580C;">🆕 SĐT mới, chưa có trong danh sách khách: khi lưu sẽ tự tạo hồ sơ khách và tích điểm.</span>';
         } catch (e) { box.innerHTML = ''; }
       }, 350);
     }
@@ -4860,7 +5161,7 @@ function setHistoryFilterRange(rangeType) {
             <tr>
               <td>${i.id}</td>
               <td><strong>${escHtmlOnline(i.name)}</strong></td>
-              <td><span style="font-weight:bold; color:${qty<10?'#8b1f1f':'#2e7d32'}">${qty}</span></td>
+              <td><span style="font-weight:bold; color:${qty<10?'#C2410C':'#2e7d32'}">${qty}</span></td>
               <td>${(can('stockEdit')) ? `<button class="btn-action btn-edit" data-id="${escHtmlOnline(itemIdStr)}" data-name="${escHtmlOnline(i.name)}" onclick="updateStock(this.dataset.id, this.dataset.name, ${Number(qty) || 0})">📦 Cập Nhật</button>` : ''}</td>
             </tr>
           `;
@@ -4965,16 +5266,16 @@ function setHistoryFilterRange(rangeType) {
       const box = document.getElementById('rep-pay-break'); if (!box) return;
       const all = { n: 0, rev: 0 };
       ['cash', 'bank', 'app'].forEach(k => { all.n += pb[k].n; all.rev += pb[k].rev; });
-      const color = { cash: '#2e7d32', bank: '#1565c0', app: '#e65100' };
+      const color = { cash: '#2e7d32', bank: '#1565c0', app: '#EA580C' };
       const money = n => (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
       box.innerHTML = ['cash', 'bank', 'app'].map(k => {
         const on = selectedPay === k, pct = all.rev > 0 ? (pb[k].rev * 100 / all.rev).toFixed(1) : '0.0';
-        return `<div onclick="setRepPay('${k}')" title="Bấm để lọc riêng loại này" style="cursor:pointer; border:2px solid ${on ? color[k] : '#e2d4c3'}; background:${on ? '#fffaf0' : '#fff'}; border-radius:8px; padding:6px 8px;">` +
+        return `<div onclick="setRepPay('${k}')" title="Bấm để lọc riêng loại này" style="cursor:pointer; border:2px solid ${on ? color[k] : '#F6D9BE'}; background:${on ? '#fffaf0' : '#fff'}; border-radius:8px; padding:6px 8px;">` +
           `<div style="font-size:11px; font-weight:bold; color:${color[k]};">${PAY_TYPE_LABEL[k]}${on ? ' ✔' : ''}</div>` +
           `<div style="font-size:15px; font-weight:bold; color:${color[k]};">${money(pb[k].rev)}</div>` +
           `<div style="font-size:10px; color:#666;">${pb[k].n} đơn · ${pct}%</div></div>`;
       }).join('') + `<div style="grid-column:1/-1; font-size:11px; color:#444; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">` +
-        `<span>Tổng cả 3 loại: <b style="color:#8b1f1f;">${money(all.rev)}</b> (${all.n} đơn)</span>` +
+        `<span>Tổng cả 3 loại: <b style="color:#C2410C;">${money(all.rev)}</b> (${all.n} đơn)</span>` +
         (selectedPay !== 'ALL' ? `<button class="btn-quick-filter" onclick="setRepPay('${selectedPay}')">📊 Xem tổng cả 3 loại</button>` : `<span style="color:#888;">Bấm vào từng ô để xem / xuất riêng từng loại</span>`) + `</div>`;
       const lb = document.getElementById('rep-revenue-label');
       if (lb) lb.innerText = selectedPay === 'ALL' ? 'Tổng Doanh Thu (cả 3 loại)' : 'Doanh Thu — ' + PAY_TYPE_LABEL[selectedPay];
@@ -5047,26 +5348,27 @@ function setHistoryFilterRange(rangeType) {
           const payType = orderPayType(order);
           if (orderItems.length > 0 && (selectedItem === 'ALL' || orderItems.some(i => (i.name || 'Món không tên') === selectedItem))) {
             const pb = payBreak[payType];
-            pb.n++; pb.rev += (Number(order.total) || 0) - orderShipOut(order); pb.vat += Number(order.vat) || 0; pb.pit += Number(order.pit) || 0;
+            pb.n++; pb.rev += orderNet(order); pb.vat += Number(order.vat) || 0; pb.pit += Number(order.pit) || 0;
           }
           if (selectedPay !== 'ALL' && payType !== selectedPay) return;   // đang lọc 1 loại: bỏ đơn loại khác
 
           if (orderItems.length > 0) {
             let orderHasSelected = (selectedItem === 'ALL');
 
-            orderItems.forEach(i => {
+            orderItems.forEach((i, _ix) => {
               const itemName = i.name || 'Món không tên';
               if (selectedItem !== 'ALL' && itemName === selectedItem) {
                 orderHasSelected = true;
               }
               if (selectedItem !== 'ALL' && itemName !== selectedItem) return;   // đang lọc 1 món: chỉ thống kê đúng món đó
               if (!itemStats[itemName]) itemStats[itemName] = { qty: 0, total: 0 };
-              itemStats[itemName].qty += Number(i.qty) || 0;
-              itemStats[itemName].total += (Number(i.price) || 0) * (Number(i.qty) || 0) - (Number(i.lineDiscount) || 0);
+              { const _q = Number(i.qty) || 0, _rq = Math.min(_q, refundedQtyOf(order, _ix)), _ld = Number(i.lineDiscount) || 0;   // trừ phần đã hoàn
+                itemStats[itemName].qty += _q - _rq;
+                itemStats[itemName].total += (Number(i.price) || 0) * (_q - _rq) - (_q > 0 ? _ld * (_q - _rq) / _q : 0); }
             });
 
             if (orderHasSelected) {
-              totalRevenue += (Number(order.total) || 0) - orderShipOut(order);
+              totalRevenue += orderNet(order);
               totalVat += Number(order.vat) || 0;
               totalPit += Number(order.pit) || 0;
               const vDisc = orderVoucherDisc(order);
@@ -5083,7 +5385,7 @@ function setHistoryFilterRange(rangeType) {
                 pay: order.payMethod || '',
                 payType,
                 items: orderItems.map(i => `${i.name || 'Món không tên'} x${Number(i.qty) || 0}`).join('; '),
-                total: (Number(order.total) || 0) - orderShipOut(order),
+                total: orderNet(order),
                 vat: Number(order.vat) || 0,
                 pit: Number(order.pit) || 0
               });
@@ -5260,7 +5562,7 @@ function setHistoryFilterRange(rangeType) {
       };
       salesChartInstance = new Chart(ctx, {
         type: 'bar',
-        data: { labels: allItems.map(i => i.name), datasets: [{ data: allItems.map(i => i.qty), backgroundColor: '#8b1f1f', barThickness: 18 }] },
+        data: { labels: allItems.map(i => i.name), datasets: [{ data: allItems.map(i => i.qty), backgroundColor: '#C2410C', barThickness: 18 }] },
         options: {
           indexAxis: 'y', responsive: true, maintainAspectRatio: false,
           layout: { padding: { right: 120 } },
@@ -5491,6 +5793,7 @@ function setHistoryFilterRange(rangeType) {
       try {
         if (!firebase.apps.length) firebase.initializeApp(cfg);
         db = firebase.database(); auth = firebase.auth();
+        try { netWatch(); } catch (e) { console.warn('netWatch', e); }
         document.getElementById('status-dot').classList.add('online');
         document.getElementById('status-text').innerText = 'Firebase OK';
         
@@ -5648,7 +5951,7 @@ function btPickRemembered(title, devices, lastId) {
     const sorted = devices.slice().sort((a, b) => (b.id === lastId) - (a.id === lastId));
     const ov = document.createElement('div');
     ov.className = 'modal-overlay'; ov.style.display = 'flex'; ov.style.zIndex = '100000';
-    ov.innerHTML = '<div class="modal-content" style="max-width:380px;"><div style="font-weight:bold;color:#8b1f1f;border-bottom:2px solid #d8c3ae;padding-bottom:6px;margin-bottom:10px;">' + escHtmlOnline(title) + '</div>'
+    ov.innerHTML = '<div class="modal-content" style="max-width:380px;"><div style="font-weight:bold;color:#C2410C;border-bottom:2px solid #EDC9A5;padding-bottom:6px;margin-bottom:10px;">' + escHtmlOnline(title) + '</div>'
       + '<div style="font-size:11px;color:#777;margin-bottom:8px;">Máy in đã từng kết nối (bật máy in rồi bấm chọn):</div>'
       + sorted.map((d, i) => '<button type="button" class="btn-pay" data-i="' + i + '" style="margin:0 0 6px;width:100%;">' + (d.id === lastId ? '⭐ ' : '🖨️ ') + escHtmlOnline(d.name || d.id) + (d.id === lastId ? ' (dùng gần nhất)' : '') + '</button>').join('')
       + '<button type="button" class="btn-print" data-other="1" style="margin:6px 0;width:100%;background:#457b9d;">🔍 Tìm máy in khác...</button>'
@@ -5811,10 +6114,10 @@ function renderComboPicker() {
   const inMenu = new Set(menu.map(m => m.name));
   const extra = Array.from(comboSel.keys()).filter(n => !inMenu.has(n));
   comboNames = extra.concat(menu.filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.category || '').toLowerCase().includes(q)).map(m => m.name));
-  const row = (n, i, custom) => { const on = comboSel.has(n); return '<div style="display:flex; align-items:center; gap:8px; padding:3px 2px; border-bottom:1px solid #f0f4ee;"><label style="flex:1; display:flex; align-items:center; gap:8px; margin:0; font-size:13px; cursor:pointer;"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="comboTick(' + i + ', this.checked)" style="width:18px; height:18px; accent-color:#2e7d32;"> <span>' + E(n) + (custom ? ' <small style="color:#e65100;">(ngoài menu)</small>' : '') + '</span></label>' + (on ? '<span style="font-size:11px; color:#555;">SL <input type="number" min="1" max="9" value="' + comboSel.get(n) + '" onchange="comboQty(' + i + ', this.value)" style="width:48px; padding:3px; font-size:12px; text-align:center;"></span>' : '') + '</div>'; };
+  const row = (n, i, custom) => { const on = comboSel.has(n); return '<div style="display:flex; align-items:center; gap:8px; padding:3px 2px; border-bottom:1px solid #f0f4ee;"><label style="flex:1; display:flex; align-items:center; gap:8px; margin:0; font-size:13px; cursor:pointer;"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="comboTick(' + i + ', this.checked)" style="width:18px; height:18px; accent-color:#2e7d32;"> <span>' + E(n) + (custom ? ' <small style="color:#EA580C;">(ngoài menu)</small>' : '') + '</span></label>' + (on ? '<span style="font-size:11px; color:#555;">SL <input type="number" min="1" max="9" value="' + comboSel.get(n) + '" onchange="comboQty(' + i + ', this.value)" style="width:48px; padding:3px; font-size:12px; text-align:center;"></span>' : '') + '</div>'; };
   box.innerHTML = comboNames.length ? comboNames.map((n, i) => row(n, i, i < extra.length)).join('') : '<small style="color:#888;">Không có món phù hợp.</small>';
   const arr = comboPickerGet(), sm = document.getElementById('combo-summary');
-  const sl = document.getElementById('combo-slots'); if (sl) sl.innerHTML = comboSlots.map((s, i) => '<div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #cfe2c5; border-radius:4px; padding:4px 6px; margin-bottom:3px; font-size:12px;"><span style="flex:1;">🔀 Khách chọn 1: <b>' + s.options.map(E).join(' / ') + '</b>' + (s.qty > 1 ? ' · SL ' + s.qty : '') + '</span><button type="button" onclick="comboSlotRemove(' + i + ')" style="background:#8b1f1f; color:#fff; border:none; border-radius:3px; padding:2px 8px; cursor:pointer;">✕</button></div>').join('');
+  const sl = document.getElementById('combo-slots'); if (sl) sl.innerHTML = comboSlots.map((s, i) => '<div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #cfe2c5; border-radius:4px; padding:4px 6px; margin-bottom:3px; font-size:12px;"><span style="flex:1;">🔀 Khách chọn 1: <b>' + s.options.map(E).join(' / ') + '</b>' + (s.qty > 1 ? ' · SL ' + s.qty : '') + '</span><button type="button" onclick="comboSlotRemove(' + i + ')" style="background:#EA580C; color:#fff; border:none; border-radius:3px; padding:2px 8px; cursor:pointer;">✕</button></div>').join('');
   if (sm) sm.innerHTML = arr.length ? '✅ Combo gồm: <b>' + arr.map(c => (c.qty > 1 ? c.qty + ' ' : '') + (c.options ? '(' + c.options.map(E).join(' hoặc ') + ')' : E(c.name))).join(' + ') + '</b> → in ' + arr.reduce((a, c) => a + c.qty, 0) + ' tem cho mỗi combo' : '<span style="color:#888;">Chưa tick món nào (món này in 1 tem như bình thường).</span>';
 }
 function comboTick(i, on) { const n = comboNames[i]; if (n == null) return; if (on) { if (comboSel.size + comboSlots.length >= 12) { alert('Tối đa 12 món trong 1 combo.'); renderComboPicker(); return; } if (!comboSel.has(n)) comboSel.set(n, 1); } else comboSel.delete(n); renderComboPicker(); }
@@ -7803,6 +8106,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
         change: cashGiven - total, preTax, vat: Math.round(preTax * vatRatio), pit: Math.round(preTax * pitRatio),
         pointsEarned, createdBy: CURRENT_USER_NAME || "Thu ngân", createdByPhone: CURRENT_USER_PHONE || '', shiftId: CURRENT_SHIFT ? CURRENT_SHIFT.id : ''
       };
+      if (nextData.offlineTemp) orderData.offlineTemp = true;
       if (ONLINE_PAID_CART) orderData.paidOnline = true;   // đơn khách đã chuyển khoản qua app
       if (T.holidaySurcharge > 0) { orderData.holidaySurcharge = T.holidaySurcharge; orderData.holidayRate = T.holidayRate; orderData.holidayLabel = T.holidayLabel; orderData.holidayDesc = T.holidayDesc; orderData.holidayMode = T.holidayMode; orderData.holidayPerItem = T.holidayPerItem; orderData.holidayQty = T.holidayQty; }
       if (ONLINE_DELIVERY) orderData.deliveryType = ONLINE_DELIVERY;   // lưu cách nhận hàng vào lịch sử
@@ -7816,7 +8120,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
 
       let _vRedeemed = '';
       if (T.voucher) {
-        if (!db) return alert('⚠️ Không có kết nối để kiểm tra voucher. Bỏ mã hoặc thử lại khi có mạng.');
+        if (!db || !FB_ONLINE) return alert('⚠️ Đang mất mạng nên chưa kiểm tra được voucher. Bỏ mã (bấm xóa mã) để bán tiếp, hoặc thử lại khi có mạng.');
         const rr = await redeemVoucher(T.voucher, nextData.invoice_code, T);   // chốt dùng mã: chỉ 1 người thành công, các lần sau bị từ chối
         if (!rr.ok) { alert(rr.msg); clearVoucher(true); renderCart(); return; }
         _vRedeemed = T.voucher;
@@ -7824,16 +8128,19 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if(db) {
         const newOrderRef = db.ref('branches/' + CURRENT_BRANCH + '/orders').push();
         orderData.id = newOrderRef.key;
-        try { await newOrderRef.set(orderData); }
+        let _queued = false;
+        try { _queued = (await saveOrderResilient(newOrderRef, orderData)) === 'queued'; }
         catch (e) {
           if (_vRedeemed) await releaseVoucher(_vRedeemed, nextData.invoice_code);   // lưu đơn lỗi thì trả lại mã
           alert('⚠️ Không lưu được đơn: ' + (e && e.message ? e.message : e) + (_vRedeemed ? '\nVoucher đã được trả lại, chưa bị tính là đã dùng.' : ''));
           return;
         }
+        if (orderData.onlineOrderId && _queued) outboxAdd({ kind: 'upd', path: 'branches/' + CURRENT_BRANCH + '/online_orders/' + orderData.onlineOrderId, data: { status: 'Đã lưu', savedAt: Date.now(), savedInvoice: nextData.invoice_code }, at: Date.now() });
         if (orderData.onlineOrderId) db.ref('branches/' + CURRENT_BRANCH + '/online_orders/' + orderData.onlineOrderId).update({ status: 'Đã lưu', savedAt: Date.now(), savedInvoice: nextData.invoice_code }).catch(err => console.warn('đánh dấu đơn online đã lưu', err));
         if (_vRedeemed) { auditEvent('dùng voucher', [vFmt(_vRedeemed) + ' · HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ']); vLog('dùng mã', { programId: orderData.voucherProgramId, name: orderData.voucherProgram }, 'HD ' + nextData.invoice_code + ' · giảm ' + fmtMoney(T.voucherDiscount) + 'đ · tổng thu ' + fmtMoney(T.total) + 'đ · ' + (CURRENT_BRANCH || ''), { code: _vRedeemed }); }
 
-        if (phone) {
+        if (phone && _queued) { outboxAdd({ kind: 'pts', phone, add: pointsEarned, name, address, at: Date.now() }); }
+        else if (phone) {
           const custRef = db.ref('customers/' + phone);
           custRef.once('value').then(async snapshot => {
             const old = snapshot.exists() ? (snapshot.val() || {}) : {};
@@ -7852,7 +8159,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (autoPrint) { 
         printOrderBills(orderData, null, true, (autoPrint === 'kitchen' || autoPrint === 'label') ? autoPrint : 'all');
       }
-      else { alert(`✅ LƯU ĐƠN THÀNH CÔNG!\n• Mã HD: ${nextData.invoice_code}\n• STT: #${nextData.order_number}`); }
+      else { alert(`✅ LƯU ĐƠN THÀNH CÔNG!\n• Mã HD: ${nextData.invoice_code}\n• STT: #${nextData.order_number}` + (orderData.offlineTemp ? '\n📴 Đơn tạm (mất mạng): số đơn có thể được chỉnh khi có mạng.' : '') + (!FB_ONLINE ? '\n📴 Đơn đã lưu tạm trên máy, sẽ tự gửi khi có mạng.' : '')); }
       
       cart = [];
       document.getElementById('cust-phone').value = '';
@@ -8040,9 +8347,9 @@ function prepareBillHTML(orderData, branchNameOverride) {
     function renderVoucherList() {
       const box = document.getElementById('v-list'), list = vFilterList(_vCache);
       const cnt = { unused: 0, used: 0, expired: 0, void: 0 }; _vCache.forEach(v => { cnt[vStatus(v)]++; });
-      const sum = '<div style="font-size:11px;margin-bottom:4px;color:#555;">Tổng <b>' + _vCache.length + '</b> mã · <span style="color:#1b6e4a;">chưa dùng <b>' + cnt.unused + '</b></span> · <span style="color:#c62828;">đã dùng <b>' + cnt.used + '</b></span> · <span style="color:#e65100;">hết hạn <b>' + cnt.expired + '</b></span> · <span style="color:#777;">đã xóa <b>' + cnt.void + '</b></span> · đang hiện <b>' + list.length + '</b></div>';
+      const sum = '<div style="font-size:11px;margin-bottom:4px;color:#555;">Tổng <b>' + _vCache.length + '</b> mã · <span style="color:#1b6e4a;">chưa dùng <b>' + cnt.unused + '</b></span> · <span style="color:#c62828;">đã dùng <b>' + cnt.used + '</b></span> · <span style="color:#EA580C;">hết hạn <b>' + cnt.expired + '</b></span> · <span style="color:#777;">đã xóa <b>' + cnt.void + '</b></span> · đang hiện <b>' + list.length + '</b></div>';
       if (!list.length) { box.innerHTML = sum + '<p style="padding:8px;">Không có mã nào.</p>'; return; }
-      const ST = { unused: ['Chưa dùng', '#1b6e4a'], used: ['Đã dùng', '#c62828'], void: ['Đã xóa', '#777'], expired: ['Hết hạn', '#e65100'] };
+      const ST = { unused: ['Chưa dùng', '#1b6e4a'], used: ['Đã dùng', '#c62828'], void: ['Đã xóa', '#777'], expired: ['Hết hạn', '#EA580C'] };
       const E = escHtmlOnline;
       box.innerHTML = sum + '<table class="data-table"><thead><tr><th>Mã</th><th>Chương trình</th><th>Giảm</th><th>Đơn tối thiểu</th><th>Hạn</th><th>Khách</th><th>Người nhận / link</th><th>Tạo bởi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'
         + list.map(v => { const st = vStatus(v), s = ST[st], cp = vCustPhone(v), c = vNorm(v.code);
@@ -8185,7 +8492,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
       if (cur) sel.value = cur;
       renderHistList(); renderLogList();
     }
-    function vProgState(p) { return p.deleted ? ['Đã xóa', '#777', 'deleted'] : p.active === false ? ['Tạm dừng', '#e65100', 'paused'] : ['Đang cấp mã', '#1b6e4a', 'active']; }
+    function vProgState(p) { return p.deleted ? ['Đã xóa', '#777', 'deleted'] : p.active === false ? ['Tạm dừng', '#EA580C', 'paused'] : ['Đang cấp mã', '#1b6e4a', 'active']; }
     function vProgStats(list) {
       const m = {}; list.forEach(v => { const k = v.programId || '_none', o = m[k] || (m[k] = { n: 0, unused: 0, used: 0, expired: 0, void: 0, disc: 0, rev: 0 }); o.n++; const st = vStatus(v); o[st]++; if (st === 'used') { o.disc += Number(v.usedDiscount) || 0; o.rev += Number(v.usedTotal) || 0; } });
       return m;
@@ -8208,7 +8515,7 @@ function prepareBillHTML(orderData, branchNameOverride) {
         return '<tr><td><b>' + E(p.name) + '</b><br><small>Tạo ' + shTime(p.createdAt) + ' · ' + E(p.createdBy || '') + '</small>'
           + (p.updatedAt ? '<br><small>Sửa ' + shTime(p.updatedAt) + ' · ' + E(p.updatedBy || '') + '</small>' : '') + (p.deleted ? '<br><small>Xóa ' + shTime(p.deletedAt) + ' · ' + E(p.deletedBy || '') + '</small>' : '') + '</td>'
           + '<td style="text-align:left;font-size:11px;">' + vRuleText(p) + '</td>'
-          + '<td style="text-align:left;font-size:12px;white-space:nowrap;">Đã cấp <b>' + s.n + '</b><br><span style="color:#1b6e4a;">Chưa dùng ' + s.unused + '</span> · <span style="color:#c62828;">Đã dùng ' + s.used + '</span><br><span style="color:#e65100;">Hết hạn ' + s.expired + '</span> · <span style="color:#777;">Đã xóa ' + s.void + '</span></td>'
+          + '<td style="text-align:left;font-size:12px;white-space:nowrap;">Đã cấp <b>' + s.n + '</b><br><span style="color:#1b6e4a;">Chưa dùng ' + s.unused + '</span> · <span style="color:#c62828;">Đã dùng ' + s.used + '</span><br><span style="color:#EA580C;">Hết hạn ' + s.expired + '</span> · <span style="color:#777;">Đã xóa ' + s.void + '</span></td>'
           + '<td style="text-align:right;"><b>' + fmtMoney(s.disc) + 'đ</b><br><small>đơn thu ' + fmtMoney(s.rev) + 'đ</small></td>'
           + '<td style="font-weight:bold;color:' + ps[1] + ';">' + ps[0] + '</td>'
           + '<td style="white-space:nowrap;">' + acts + '<button class="btn-action btn-reprint" title="Xem nhật ký" onclick="viewProgramLog(' + i + ')">🕘</button></td></tr>';
@@ -8648,12 +8955,12 @@ function prepareBillHTML(orderData, branchNameOverride) {
     function accNorm(o, br) {
       const items = Array.isArray(o.items) ? o.items.filter(Boolean) : (o.items && typeof o.items === 'object' ? Object.values(o.items) : []);
       if (!items.length) return null;
-      const its = items.map(i => {
+      const its = items.map((i, _ix) => {
         let name = i.name || 'Món không tên'; const sale = String(i.id) === '9999' || /^ĐƠN SÀN/i.test(name); if (sale) name = 'Đơn sàn App Food (không chi tiết món)';
-        const qty = Number(i.qty) || 0, gross = (Number(i.price) || 0) * qty, ld = Number(i.lineDiscount) || 0;
+        const _q0 = Number(i.qty) || 0, _rq = Math.min(_q0, refundedQtyOf(o, _ix)), qty = _q0 - _rq, gross = (Number(i.price) || 0) * qty, ld = _q0 > 0 ? (Number(i.lineDiscount) || 0) * qty / _q0 : 0;   // trừ phần đã hoàn
         return { name, cat: sale ? 'Đơn sàn App Food' : (i.category || ACC.cats[name] || 'Khác'), qty, gross, ld, after: gross - ld, promo: i.promoName || '' };
       });
-      const gross = its.reduce((a, x) => a + x.gross, 0), lineDisc = its.reduce((a, x) => a + x.ld, 0), net = (Number(o.total) || 0) - orderShipOut(o);
+      const gross = its.reduce((a, x) => a + x.gross, 0), lineDisc = its.reduce((a, x) => a + x.ld, 0), net = orderNet(o);
       const voucher = Math.max(0, Math.min(orderVoucherDisc(o), gross - lineDisc));
       let other = gross - lineDisc - voucher - net; if (Math.abs(other) < 1) other = 0;
       const sumAfter = its.reduce((a, x) => a + x.after, 0), sumQty = its.reduce((a, x) => a + x.qty, 0);
@@ -8949,7 +9256,7 @@ function escHtmlOnline(t) {
         if (g.mode === 'all') h += '<div><b>🎁 ' + E(g.name) + ':</b> tặng ' + g.choices.map(c => E(c.name)).join(' + ') + '</div>';
         else h += '<div><b>🎁 ' + E(g.name) + ':</b> <select onchange="giftChoose(\'' + g.id + '\', this.value)">' + g.choices.map((c, i) => '<option value="' + i + '"' + (e.picked === i ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '<option value="-1"' + (e.picked < 0 ? ' selected' : '') + '>— Không tặng —</option></select></div>';
       });
-      (U.skipped || []).forEach(sk => { h += '<div style="color:#e65100;">ℹ️ Không tặng <b>' + E(sk.g.name) + '</b>: đơn đang được giảm giá "' + E(sk.promo.name) + '" (chương trình chỉ cho 1 ưu đãi).</div>'; });
+      (U.skipped || []).forEach(sk => { h += '<div style="color:#EA580C;">ℹ️ Không tặng <b>' + E(sk.g.name) + '</b>: đơn đang được giảm giá "' + E(sk.promo.name) + '" (chương trình chỉ cho 1 ưu đãi).</div>'; });
       if (U.next) h += '<div>Mua thêm <b>' + fmtMoney(U.next.gap) + 'đ</b> để được tặng: ' + E(U.next.g.name) + '</div>';
       box.innerHTML = h; box.style.display = h ? 'block' : 'none';
     }
@@ -8984,7 +9291,7 @@ function escHtmlOnline(t) {
       if (!list.length) { box.innerHTML = '<p style="font-size:12px;color:#777;margin:4px 0;">Chưa có chương trình tặng món nào.</p>'; return; }
       box.innerHTML = '<table class="data-table"><thead><tr><th>Chương trình</th><th>Điều kiện</th><th>Quà tặng</th><th>Áp dụng</th><th>Trạng thái</th><th></th></tr></thead><tbody>' + list.map(g => {
         const on = g.active !== false, i = '\'' + g.id + '\'';
-        return '<tr><td><b>' + E(g.name) + '</b>' + (legacy ? '<br><small style="color:#e65100;">Mặc định có sẵn (bấm Sửa để tùy chỉnh)</small>' : '') + '</td><td>' + giftCondText(g) + '</td>'
+        return '<tr><td><b>' + E(g.name) + '</b>' + (legacy ? '<br><small style="color:#EA580C;">Mặc định có sẵn (bấm Sửa để tùy chỉnh)</small>' : '') + '</td><td>' + giftCondText(g) + '</td>'
           + '<td style="text-align:left;font-size:12px;">' + (g.mode === 'all' ? 'Tặng tất cả: ' : 'Khách chọn 1: ') + g.choices.map(c => E(c.name)).join(' / ') + (Number(g.qty) > 1 ? ' (mỗi món x' + g.qty + ')' : '') + '</td>'
           + '<td style="font-size:12px;">' + (g.pos === false ? '' : '🏪 POS<br>') + (g.app === false ? '' : '📱 App order<br>') + '<small>' + (g.branch && g.branch !== 'ALL' ? 'Chỉ ' + E(g.branch) : 'Mọi chi nhánh') + (g.startDate || g.endDate ? '<br>' + E(g.startDate || '…') + ' → ' + E(g.endDate || '…') : '') + '</small></td>'
           + '<td style="font-weight:bold;color:' + (on ? '#1b6e4a' : '#777') + ';">' + (on ? 'Đang bật' : 'Tạm tắt') + '</td>'
@@ -9219,7 +9526,7 @@ function escHtmlOnline(t) {
     function onlineTotalHtml(o) {
       const t = resolveOnlineTotal(o);
       let h = `<strong>${t.value.toLocaleString()}đ</strong>`;
-      if (t.estimated) h += '<br><small style="color:#e65100;">(tạm tính từ menu)</small>';
+      if (t.estimated) h += '<br><small style="color:#EA580C;">(tạm tính từ menu)</small>';
       else if (t.value === 0) h += '<br><small style="color:red;">Thiếu giá</small>';
       return h;
     }
@@ -9228,7 +9535,7 @@ function escHtmlOnline(t) {
     function onlinePayHtml(o) {
       return isOnlinePaid(o)
         ? '<br><small style="color:#2e7d32; font-weight:bold;">✅ Đã nhận tiền' + (o.paidBy ? ' (' + escHtmlOnline(o.paidBy) + ')' : '') + '</small>'
-        : '<br><small style="color:#e65100; font-weight:bold;">⏳ Chờ xác nhận tiền</small>';
+        : '<br><small style="color:#EA580C; font-weight:bold;">⏳ Chờ xác nhận tiền</small>';
     }
     async function confirmOnlinePayment(orderId) {
       if (!can('online')) return alert('⚠️ Bạn chưa được cấp quyền xử lý đơn online.');
@@ -9320,7 +9627,7 @@ function escHtmlOnline(t) {
         const btn = document.getElementById(id);
         if (!btn) return;
         const active = (onlineModalTab === key);
-        btn.style.background = active ? '#8b1f1f' : '';
+        btn.style.background = active ? '#C2410C' : '';
         btn.style.color = active ? '#fff' : '';
       });
 
@@ -9345,7 +9652,7 @@ function escHtmlOnline(t) {
         if (cancelledOnlineOrdersCache.length === 0) { container.innerHTML = '<p style="padding:15px; text-align:center;">Chưa có đơn nào bị hủy.</p>'; return; }
         let html = '<table class="data-table"><thead><tr><th>Giờ Đặt</th><th>Khách</th><th>SĐT</th><th>Tổng Tiền</th><th>Món</th><th>Lý Do Hủy</th><th>Người Hủy</th><th>Giờ Hủy</th><th>Thao Tác</th></tr></thead><tbody>';
         cancelledOnlineOrdersCache.forEach(o => {
-          html += `<tr><td>${escHtmlOnline(o.time)}</td><td>${escHtmlOnline(o.name)}</td><td><strong>${escHtmlOnline(o.phone)}</strong></td><td>${onlineTotalHtml(o)}</td><td>${onlineItemsHtml(o)}</td><td style="color:#8b1f1f; font-weight:bold;">${escHtmlOnline(o.cancelReason || '(không ghi lý do)')}</td><td>${escHtmlOnline(o.cancelledBy)}</td><td>${escHtmlOnline(o.cancelledAtText)}</td><td style="white-space:nowrap;"><button class="btn-action btn-edit" onclick="restoreOnlineOrder('${o.id}')">↩️ Khôi Phục</button>${CURRENT_ROLE === 'BOD' ? ` <button class="btn-action btn-del" onclick="deleteOnlineOrder('${o.id}')">🗑️ Xóa</button>` : ''}</td></tr>`;
+          html += `<tr><td>${escHtmlOnline(o.time)}</td><td>${escHtmlOnline(o.name)}</td><td><strong>${escHtmlOnline(o.phone)}</strong></td><td>${onlineTotalHtml(o)}</td><td>${onlineItemsHtml(o)}</td><td style="color:#C2410C; font-weight:bold;">${escHtmlOnline(o.cancelReason || '(không ghi lý do)')}</td><td>${escHtmlOnline(o.cancelledBy)}</td><td>${escHtmlOnline(o.cancelledAtText)}</td><td style="white-space:nowrap;"><button class="btn-action btn-edit" onclick="restoreOnlineOrder('${o.id}')">↩️ Khôi Phục</button>${CURRENT_ROLE === 'BOD' ? ` <button class="btn-action btn-del" onclick="deleteOnlineOrder('${o.id}')">🗑️ Xóa</button>` : ''}</td></tr>`;
         });
         html += '</tbody></table>';
         container.innerHTML = html;
@@ -9370,7 +9677,7 @@ function escHtmlOnline(t) {
         + '<div style="padding:8px;font-size:12px;line-height:1.5;">'
         + '<div><b>' + e(o.name) + '</b> · <strong>' + e(o.phone) + '</strong></div>'
         + '<div>' + (DELIVERY_LBL[o.deliveryType] || '<b style="color:#c62828;">⚠️ Khách chưa chọn cách nhận hàng</b>') + (o.address ? ' · ' + e(o.address) : '') + '</div>'
-        + (o.note ? '<div style="color:#8b1f1f;">📝 ' + e(o.note) + '</div>' : '')
+        + (o.note ? '<div style="color:#C2410C;">📝 ' + e(o.note) + '</div>' : '')
         + '<div style="margin:4px 0;">' + onlineItemsHtml(o) + '</div>'
         + '<div>' + onlineTotalHtml(o) + onlinePayHtml(o) + '</div>'
         + '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">' + btns + '</div></div></div>';
@@ -9415,12 +9722,12 @@ function escHtmlOnline(t) {
       if (pre) {
         const diff = Math.round((parseMoney(o.pickupAt) - Date.now()) / 60000);
         const left = diff >= 0 ? (diff >= 60 ? 'còn ' + Math.floor(diff / 60) + 'h' + (diff % 60) + 'p' : 'còn ' + diff + ' phút') : 'QUÁ HẸN ' + (-diff) + ' phút';
-        head = '<div style="background:' + (diff < 0 ? '#c1121f' : diff <= 30 ? '#e65100' : '#6a4c93') + ';color:#fff;padding:6px 8px;font-weight:bold;border-radius:6px 6px 0 0;">📅 ĐẶT TRƯỚC' + (o.status === 'Đặt trước đã nhận' ? ' ✅ ĐÃ XÁC NHẬN' : '') + ' · GIỜ HẸN: ' + e(o.pickupLabel || '') + ' (' + left + ')</div>';
+        head = '<div style="background:' + (diff < 0 ? '#c1121f' : diff <= 30 ? '#EA580C' : '#6a4c93') + ';color:#fff;padding:6px 8px;font-weight:bold;border-radius:6px 6px 0 0;">📅 ĐẶT TRƯỚC' + (o.status === 'Đặt trước đã nhận' ? ' ✅ ĐÃ XÁC NHẬN' : '') + ' · GIỜ HẸN: ' + e(o.pickupLabel || '') + ' (' + left + ')</div>';
       } else head = '<div style="background:#2a9d8f;color:#fff;padding:6px 8px;font-weight:bold;border-radius:6px 6px 0 0;">⚡ ĐẶT NGAY · ' + e(o.time) + '</div>';
       const sched = o.status === 'Đặt trước đã nhận';
       let btn;
       if (sched) btn = '<button class="btn-action btn-edit" onclick="acceptOnlineOrder(\'' + o.id + '\')">🍳 Làm Đơn</button>';
-      else if (!isOnlinePaid(o)) btn = '<button class="btn-action btn-edit" style="background:#e65100;" onclick="confirmOnlinePayment(\'' + o.id + '\')">💰 Đã Nhận Tiền</button>';
+      else if (!isOnlinePaid(o)) btn = '<button class="btn-action btn-edit" style="background:#EA580C;" onclick="confirmOnlinePayment(\'' + o.id + '\')">💰 Đã Nhận Tiền</button>';
       else if (pre) btn = '<button class="btn-action btn-edit" onclick="confirmPreOrder(\'' + o.id + '\')">✅ Xác Nhận Đơn</button><button class="btn-action btn-edit" style="background:#6a4c93;" onclick="acceptOnlineOrder(\'' + o.id + '\')">🍳 Làm Ngay</button>';
       else btn = '<button class="btn-action btn-edit" onclick="acceptOnlineOrder(\'' + o.id + '\')">✅ Nhận Đơn</button>';
       const editDel = '<button class="btn-action btn-edit" style="background:#457b9d;" onclick="openEditOnlineOrder(\'' + o.id + '\')">✏️ Sửa</button><button class="btn-action btn-del" onclick="deleteActiveOnlineOrder(\'' + o.id + '\')">🗑️ Xóa</button>';
@@ -9428,7 +9735,7 @@ function escHtmlOnline(t) {
         + '<div style="padding:8px;font-size:12px;line-height:1.5;">'
         + '<div><b>' + e(o.name) + '</b> · <strong>' + e(o.phone) + '</strong></div>'
         + '<div>' + (DELIVERY_LBL[o.deliveryType] || '<b style="color:#c62828;">⚠️ Khách chưa chọn cách nhận hàng — gọi khách xác nhận</b>') + (o.address ? ' · ' + e(o.address) : '') + '</div>'
-        + (o.note ? '<div style="color:#8b1f1f;">📝 ' + e(o.note) + '</div>' : '')
+        + (o.note ? '<div style="color:#C2410C;">📝 ' + e(o.note) + '</div>' : '')
         + '<div style="margin:4px 0;">' + onlineItemsHtml(o) + '</div>'
         + '<div>' + onlineTotalHtml(o) + onlineCheckHtml(o) + onlinePayHtml(o) + '</div>'
         + '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">' + btn + editDel + '<button class="btn-action btn-del" onclick="openCancelOnlineModal(\'' + o.id + '\')">❌ Hủy Đơn</button></div>'
@@ -9456,8 +9763,8 @@ function escHtmlOnline(t) {
       const pre = o.orderType === 'preorder' && parseMoney(o.pickupAt) > 0;
       let dtv = '';
       if (pre) { const d = new Date(parseMoney(o.pickupAt)); dtv = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">✏️ Sửa đơn khách đặt</h3>'
-        + '<div style="font-size:12px;color:#555;background:#f6f1ea;border-radius:6px;padding:6px;margin-bottom:6px;"><b>Món:</b> ' + onlineItemsHtml(o) + '<br><b>Tổng:</b> ' + resolveOnlineTotal(o).value.toLocaleString() + 'đ<br><small style="color:#8b1f1f;">Không sửa món/số tiền ở đây (khách đã thanh toán theo số tiền này). Cần đổi món: bấm "Làm Đơn" rồi chỉnh trong giỏ.</small></div>'
+      shiftModal('<h3 style="margin:0 0 6px;color:#C2410C;">✏️ Sửa đơn khách đặt</h3>'
+        + '<div style="font-size:12px;color:#555;background:#f6f1ea;border-radius:6px;padding:6px;margin-bottom:6px;"><b>Món:</b> ' + onlineItemsHtml(o) + '<br><b>Tổng:</b> ' + resolveOnlineTotal(o).value.toLocaleString() + 'đ<br><small style="color:#C2410C;">Không sửa món/số tiền ở đây (khách đã thanh toán theo số tiền này). Cần đổi món: bấm "Làm Đơn" rồi chỉnh trong giỏ.</small></div>'
         + '<label style="' + lab + '">Tên khách</label><input id="eoo-name" style="' + shInp + '" value="' + e(o.name || '') + '">'
         + '<label style="' + lab + '">SĐT</label><input id="eoo-phone" type="tel" style="' + shInp + '" value="' + e(o.phone || '') + '">'
         + '<label style="' + lab + '">Địa chỉ</label><input id="eoo-address" style="' + shInp + '" value="' + e(o.address || '') + '">'
@@ -9676,7 +9983,7 @@ function openMenuManagerModal() {
         div.style = 'display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-bottom:1px solid #ddd; background:#fff; margin-bottom:4px; border-radius:4px;';
         div.innerHTML = `
           <div>
-            <strong>${escHtmlOnline(item.name)}</strong> - <span style="color:#e53935; font-weight:bold;">${Number(item.price).toLocaleString()}đ</span>${item.appPrice ? ` <span style="color:#e65100; font-weight:bold;">| Sàn: ${Number(item.appPrice).toLocaleString()}đ</span>` : ''}
+            <strong>${escHtmlOnline(item.name)}</strong> - <span style="color:#e53935; font-weight:bold;">${Number(item.price).toLocaleString()}đ</span>${item.appPrice ? ` <span style="color:#EA580C; font-weight:bold;">| Sàn: ${Number(item.appPrice).toLocaleString()}đ</span>` : ''}
             <br><small style="color:#666;">[${escHtmlOnline(item.category || 'Cuốn')}] | Ghi chú: ${escHtmlOnline([].concat(item.notes || []).join(', ') || 'Không')}${item.labelNote ? ' | 🏷️ Tem: ' + escHtmlOnline(item.labelNote) : ''}</small>
           </div>
           <div>
@@ -9919,7 +10226,7 @@ function openMenuManagerModal() {
     function openHoursModal() {
       const h = SHOP_HOURS, lab = 'font-size:12px;font-weight:bold;';
       if (CURRENT_ROLE !== 'BOD') return alert('🕒 Giờ mở cửa: ' + (h.enabled ? hhmmP(h.openMin) + ' – ' + hhmmP(h.closeMin) : 'không giới hạn') + '\nChỉ BOD được thay đổi.');
-      shiftModal('<h3 style="margin:0 0 6px;color:#8b1f1f;">🕒 Giờ mở cửa & đặt trước</h3>'
+      shiftModal('<h3 style="margin:0 0 6px;color:#C2410C;">🕒 Giờ mở cửa & đặt trước</h3>'
         + '<label style="display:block;margin-bottom:6px;"><input type="checkbox" id="hr-on"' + (h.enabled ? ' checked' : '') + '> Bật giới hạn giờ nhận đơn: chặn khách gửi đơn khi quán CHƯA MỞ CỬA hoặc ĐÃ ĐÓNG CỬA (tắt = nhận đơn mọi lúc)</label>'
         + '<div style="display:flex;gap:8px;"><div style="flex:1;"><label style="' + lab + '">Mở cửa từ:</label><input id="hr-open" type="time" oninput="hrAfterHint()" value="' + hhmmP(h.openMin) + '" style="' + shInp + '"></div><div style="flex:1;"><label style="' + lab + '">Đóng cửa lúc:</label><input id="hr-close" type="time" value="' + hhmmP(h.closeMin) + '" style="' + shInp + '"></div></div>'
         + '<label style="' + lab + '">ĐẶT NGAY: khách chỉ gửi được đơn sau giờ mở cửa ít nhất (phút), 0 = nhận từ đúng giờ mở cửa:</label><input id="hr-nowafter" type="number" min="0" max="240" value="' + nowAfterOpenMin() + '" oninput="hrAfterHint()" style="' + shInp + '"><div id="hr-now-hint" style="font-size:12px;color:#2a9d8f;font-weight:bold;margin:-4px 0 6px;"></div>'
@@ -10288,7 +10595,7 @@ function openMenuManagerModal() {
         html += `<tr>
           <td><strong>${escHtmlOnline(p.name)}</strong></td>
           <td style="font-size:11px;">${escHtmlOnline(target)}</td>
-          <td><strong style="color:#e65100;">-${promoValueText(p)}</strong></td>
+          <td><strong style="color:#EA580C;">-${promoValueText(p)}</strong></td>
           <td style="font-size:11px;">${time}</td>
           <td>${escHtmlOnline(p.branch || 'ALL')}</td>
           <td>${promoStatus(p)}</td>
