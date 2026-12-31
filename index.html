@@ -562,6 +562,8 @@ main { min-height: 0; }
       <div class="more-sec"><div class="more-title">🖨️ Máy in</div>
         <button class="btn-header" id="btn-print-mode" onclick="togglePrintMode()" title="Chọn cách in: Bluetooth hoặc máy in nối dây USB">🔌 Kiểu in: Bluetooth</button>
         <button class="btn-header" id="btn-print-settings" onclick="openPrintSettings()" title="Khổ giấy bill, máy in tem, khổ tem">⚙️ Cài đặt in</button>
+        <button class="btn-header" id="btn-qr-cell" onclick="cycleQrCell()" title="Chỉnh độ to của QR khi in bằng lệnh máy in">🔍 Cỡ QR: Tự động</button>
+        <button class="btn-header" id="btn-qr-mode" onclick="toggleQrMode()" title="Nhanh: dùng lệnh QR của máy in. Ảnh: vẽ QR thành hình, chậm hơn nhưng máy nào cũng in được">🔳 In QR: Nhanh</button>
         <div class="kitchen-badge" id="accent-print-btn" onclick="toggleAccentMode()" title="KHÔNG DẤU: in nhanh. CÓ DẤU: in tiếng Việt đủ dấu nhưng chậm hơn">
           <span>🔤 Chữ bill: </span><strong id="accent-status">KHÔNG DẤU (nhanh)</strong>
         </div>
@@ -5843,7 +5845,7 @@ function togglePrintMode() {
   if (PRINT_MODE === 'usb') alert('🔌 Đã chọn IN DÂY USB.\nApp in bằng hộp thoại in của trình duyệt: chọn máy in PT210 (POS58), khổ giấy 58mm.\nKhông cần kết nối Bluetooth.');
   else alert('🔌 Đã chọn IN BLUETOOTH.\nBấm "🖨️ Kết nối máy in" để ghép máy in (chỉ cần 1 lần).');
 }
-refreshPrintModeUI();
+refreshPrintModeUI(); refreshQrModeUI(); refreshQrCellUI();
 
 function setPrinterStatus(text, ok) {
   const btn = document.getElementById('btn-connect-printer');
@@ -7243,7 +7245,8 @@ function qrSvgHtml(payload) {
 // Lệnh QR gốc ESC/POS (GS ( k): máy in tự dựng & in QR, chỉ gửi ~150 byte
 function qrEscposBytes(payload) {
   const m = qrModel(payload), data = Array.from(new TextEncoder().encode(payload));
-  const size = Math.max(3, Math.min(10, Math.floor(PRINTER_DOT_WIDTH * 0.9 / (m.n + 2))));   // số chấm mỗi ô vuông
+  let size = Math.max(3, Math.min(10, Math.floor(PRINTER_DOT_WIDTH * 0.9 / (m.n + 8))));   // số chấm mỗi ô vuông (tự động): cùng cỡ với QR dạng ảnh bản trước
+  if (QR_CELL > 0) size = Math.max(3, Math.min(14, QR_CELL));   // mày chọn tay ở ☰ Thêm → Máy in → Cỡ QR
   const len = data.length + 3;
   return new Uint8Array([
     0x0A, 0x1B, 0x61, 0x01,                                          // chừa lề trên, căn giữa
@@ -7255,6 +7258,14 @@ function qrEscposBytes(payload) {
     0x0A, 0x1B, 0x61, 0x00]));                                       // xuống dòng, căn trái lại
 }
 // QR dạng ảnh (GS v 0): máy in nào cũng in được (lệnh QR gốc GS ( k nhiều máy PT-210 không hỗ trợ -> in ra rác/lỗi)
+// Kiểu in QR: 'native' = lệnh QR của máy in (nhanh như bản cũ), 'image' = vẽ thành ảnh (chậm hơn, dùng khi QR ra rác)
+let QR_CELL = 0; try { QR_CELL = parseInt(localStorage.getItem('cuon_qr_cell') || '0', 10) || 0; } catch (e) {}
+let QR_MODE = 'native'; try { QR_MODE = localStorage.getItem('cuon_qr_mode') === 'image' ? 'image' : 'native'; } catch (e) {}
+function qrBytes(payload) { return QR_MODE === 'image' ? qrRasterBytes(payload) : qrEscposBytes(payload); }
+function refreshQrModeUI() { const b = document.getElementById('btn-qr-mode'); if (b) b.innerText = '🔳 In QR: ' + (QR_MODE === 'image' ? 'Ảnh (chậm, tương thích)' : 'Nhanh (lệnh máy in)'); }
+function refreshQrCellUI() { const b = document.getElementById('btn-qr-cell'); if (b) b.innerText = '🔍 Cỡ QR: ' + (QR_CELL ? QR_CELL + ' chấm/ô (bấm để đổi)' : 'Tự động (bấm để đổi)'); }
+function cycleQrCell() { const o = [0, 6, 7, 8, 9, 10, 11, 12]; QR_CELL = o[(o.indexOf(QR_CELL) + 1) % o.length]; try { localStorage.setItem('cuon_qr_cell', String(QR_CELL)); } catch (e) {} refreshQrCellUI(); alert('Cỡ QR: ' + (QR_CELL ? QR_CELL + ' chấm mỗi ô' : 'Tự động') + '.\nSố lớn hơn = QR to hơn (quá lớn có thể tràn mép giấy 58mm: QR 41 ô thì tối đa 9).\nBấm "In QR chuyển khoản" để xem thử.'); }
+function toggleQrMode() { QR_MODE = QR_MODE === 'image' ? 'native' : 'image'; try { localStorage.setItem('cuon_qr_mode', QR_MODE); } catch (e) {} refreshQrModeUI(); alert(QR_MODE === 'image' ? 'In QR dạng ẢNH: chậm hơn nhưng máy in nào cũng in được.\nDùng khi QR ra lỗi / ký tự rác.' : 'In QR bằng LỆNH MÁY IN: nhanh.\nNếu QR ra lỗi / ký tự rác thì bấm đổi sang dạng Ảnh.'); }
 function qrRasterBytes(payload) {
   const m = qrModel(payload), quiet = 4, tot = m.n + quiet * 2;
   const Wd = Math.ceil(PRINTER_DOT_WIDTH / 8) * 8, bpr = Wd >> 3;
@@ -7381,7 +7392,7 @@ function linesToTextBytes(lines) {
   const init = [0x1B, 0x40, 0x1B, 0x45, 1];
   if (PRINT_DOUBLE_STRIKE) init.push(0x1B, 0x47, 1);
   const parts = [new Uint8Array(init)];
-  splitQrSegments(lines).forEach(s => { if (s.text) parts.push(new TextEncoder().encode(s.text.map(stripVN).join('\n') + '\n')); else parts.push(qrRasterBytes(s.qr)); });
+  splitQrSegments(lines).forEach(s => { if (s.text) parts.push(new TextEncoder().encode(s.text.map(stripVN).join('\n') + '\n')); else parts.push(qrBytes(s.qr)); });
   parts.push(new Uint8Array([0x1B, 0x45, 0, 0x1B, 0x47, 0, 0x0A, 0x1B, 0x64, PRINT_FEED_LINES]));
   return concatBytes(parts);
 }
@@ -7420,7 +7431,7 @@ function rasterTextBytes(lines, noFeed) {
 // Chế độ 'image': phần chữ vẽ thành ảnh, phần QR vẫn để máy in tự vẽ (không biến QR thành ảnh)
 function linesToRasterBytes(lines) {
   const parts = [];
-  splitQrSegments(lines).forEach(s => parts.push(s.text ? rasterTextBytes(s.text, true) : qrRasterBytes(s.qr)));
+  splitQrSegments(lines).forEach(s => parts.push(s.text ? rasterTextBytes(s.text, true) : qrBytes(s.qr)));
   parts.push(new Uint8Array([0x1B, 0x64, PRINT_FEED_LINES]));
   return concatBytes(parts);
 }
@@ -7441,7 +7452,7 @@ async function btWritePaced(data, chunk, delay) {
 }
 async function btPrintLinesRaw(lines, mode) {
   if (!printerCharacteristic) throw new Error('Máy in Bluetooth chưa nối.');
-  if (!splitQrSegments(lines).some(sg => sg.qr)) {          // không có QR: gửi y như bản cũ
+  if (QR_MODE !== 'image' || !splitQrSegments(lines).some(sg => sg.qr)) {          // không có QR (hoặc QR bằng lệnh máy in): gửi y như bản cũ
     let data = null, chunk = PRINT_CHUNK_SIZE, delay = PRINT_CHUNK_DELAY;
     if (mode === 'image') { try { data = linesToRasterBytes(lines); chunk = IMG_CHUNK_SIZE; delay = IMG_CHUNK_DELAY; } catch (e) { console.warn('Không vẽ được ảnh, in chữ không dấu:', e); } }
     if (!data) data = linesToTextBytes(lines);
