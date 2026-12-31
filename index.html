@@ -5845,6 +5845,8 @@ function togglePrintMode() {
   if (PRINT_MODE === 'usb') alert('🔌 Đã chọn IN DÂY USB.\nApp in bằng hộp thoại in của trình duyệt: chọn máy in PT210 (POS58), khổ giấy 58mm.\nKhông cần kết nối Bluetooth.');
   else alert('🔌 Đã chọn IN BLUETOOTH.\nBấm "🖨️ Kết nối máy in" để ghép máy in (chỉ cần 1 lần).');
 }
+let QR_CELL = 0; try { QR_CELL = parseInt(localStorage.getItem('cuon_qr_cell') || '0', 10) || 0; } catch (e) {}
+let QR_MODE = 'native'; try { QR_MODE = localStorage.getItem('cuon_qr_mode') === 'image' ? 'image' : 'native'; } catch (e) {}
 refreshPrintModeUI(); refreshQrModeUI(); refreshQrCellUI();
 
 function setPrinterStatus(text, ok) {
@@ -7259,8 +7261,6 @@ function qrEscposBytes(payload) {
 }
 // QR dạng ảnh (GS v 0): máy in nào cũng in được (lệnh QR gốc GS ( k nhiều máy PT-210 không hỗ trợ -> in ra rác/lỗi)
 // Kiểu in QR: 'native' = lệnh QR của máy in (nhanh như bản cũ), 'image' = vẽ thành ảnh (chậm hơn, dùng khi QR ra rác)
-let QR_CELL = 0; try { QR_CELL = parseInt(localStorage.getItem('cuon_qr_cell') || '0', 10) || 0; } catch (e) {}
-let QR_MODE = 'native'; try { QR_MODE = localStorage.getItem('cuon_qr_mode') === 'image' ? 'image' : 'native'; } catch (e) {}
 function qrBytes(payload) { return QR_MODE === 'image' ? qrRasterBytes(payload) : qrEscposBytes(payload); }
 function refreshQrModeUI() { const b = document.getElementById('btn-qr-mode'); if (b) b.innerText = '🔳 In QR: ' + (QR_MODE === 'image' ? 'Ảnh (chậm, tương thích)' : 'Nhanh (lệnh máy in)'); }
 function refreshQrCellUI() { const b = document.getElementById('btn-qr-cell'); if (b) b.innerText = '🔍 Cỡ QR: ' + (QR_CELL ? QR_CELL + ' chấm/ô (bấm để đổi)' : 'Tự động (bấm để đổi)'); }
