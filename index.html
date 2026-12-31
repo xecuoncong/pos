@@ -5966,7 +5966,9 @@ function btPickRemembered(title, devices, lastId) {
 }
 // Chọn thiết bị: ưu tiên máy đã ghép (hiện lên đầu); không có hoặc chọn "tìm máy khác" thì mở bảng dò tìm (đã lọc theo tên máy in từng dùng)
 async function btChooseDevice(kind, services, title, allowFallback) {
-  return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });   // như bản cũ: dò tìm bình thường
+  // Đã từng nối máy in nào thì chỉ hiện máy cùng tên (PT210A...), khỏi lẫn trăm thiết bị quanh quán.
+  // Chưa có tên nhớ, hoặc không thấy máy -> tự quay về dò tìm tất cả như bản cũ.
+  return btRequest(kind, services, true);
 }
 
 // Bấm nút "🖨️ Kết nối máy in" ở thanh trên: chỉ cần ghép 1 lần
