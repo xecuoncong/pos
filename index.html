@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="app-version" content="2027-01-01.1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#C2410C">
@@ -521,7 +522,7 @@ main { min-height: 0; }
 <body>
 
   <header>
-    <h1>CUỐN+ POS</h1>
+    <h1 title="Phiên bản app: 2027-01-01.1">CUỐN+ POS</h1>
     <div class="header-actions">
       <div class="branch-badge" id="header-branch-tag">📍 CN1</div>
       <div class="auto-print-badge off" id="auto-print-btn" onclick="toggleAutoPrintListener()">
@@ -1465,7 +1466,7 @@ main { min-height: 0; }
         <div class="filter-row">
           <label style="font-size:10px; font-weight:bold;">Chi Nhánh:</label>
           <select id="hist-branch-filter" onchange="loadHistoryData()" style="padding:5px; border:1px solid #EDC9A5; border-radius:4px; font-size:11px;"></select>
-          <input type="text" id="search-history-input" placeholder="🔍 Mã HD, SĐT, Tên khách..." style="flex:1;" onkeyup="filterHistoryList()">
+          <input type="text" id="search-history-input" placeholder="🔍 Mã HD, SĐT, Tên, Địa chỉ..." style="flex:1;" onkeyup="filterHistoryList()">
           <button class="btn-export perm-export-history" onclick="exportHistoryToExcel()">📥 Xuất Excel</button>
         </div>
         <div class="filter-row">
@@ -4703,7 +4704,7 @@ function setHistoryFilterRange(rangeType) {
       let filtered = historyCache.filter(o => {
         let matchText = true;
         if (q) {
-          matchText = (o.phone && o.phone.includes(q)) || (o.name && o.name.toLowerCase().includes(q)) || (o.invoice_code && o.invoice_code.toLowerCase().includes(q));
+          matchText = (o.phone && o.phone.includes(q)) || (o.name && o.name.toLowerCase().includes(q)) || (o.invoice_code && o.invoice_code.toLowerCase().includes(q)) || (o.address && String(o.address).toLowerCase().includes(q));
         }
         let matchDate = true;
         if (o.created_at_timestamp) {
@@ -4740,7 +4741,7 @@ function setHistoryFilterRange(rangeType) {
             <td><strong style="color:#C2410C;">${o.invoice_code || 'HD000000'}</strong>${o.editedAt ? '<br><a href="#" onclick="openOrderEditHistory(\'' + o.id + '\'); return false;" style="color:#EA580C; font-weight:bold; font-size:10px; text-decoration:underline;" title="Bấm để xem lịch sử chỉnh sửa">✏️ sửa ' + (o.editCount || 1) + ' lần · ' + escHtmlOnline(o.editedBy || '') + '</a>' : ''}</td>
             <td><strong>#${o.order_number || 1}</strong></td>
             <td>${o.created_at || o.time || '---'}${o.createdBy ? '<br><small style="color:#888;">👤 ' + escHtmlOnline(o.createdBy) + '</small>' : ''}</td>
-            <td>${escHtmlOnline(o.name || 'Khách Lẻ')}${DELIVERY_LBL[o.deliveryType] ? '<br><small style="color:#C2410C;font-weight:bold;">' + DELIVERY_LBL[o.deliveryType] + '</small>' : ''}${o.voucherCode ? '<br><small style="color:#6a1b9a;font-weight:bold;">🎟️ ' + vFmt(o.voucherCode) + '</small>' : ''}</td>
+            <td>${escHtmlOnline(o.name || 'Khách Lẻ')}${o.address ? '<br><small style="color:#555;">📍 ' + escHtmlOnline(o.address) + '</small>' : ''}${DELIVERY_LBL[o.deliveryType] ? '<br><small style="color:#C2410C;font-weight:bold;">' + DELIVERY_LBL[o.deliveryType] + '</small>' : ''}${o.voucherCode ? '<br><small style="color:#6a1b9a;font-weight:bold;">🎟️ ' + vFmt(o.voucherCode) + '</small>' : ''}</td>
             <td>${escHtmlOnline(o.phone || '---')}</td>
             <td><span style="font-weight:bold; color:#457b9d;">${escHtmlOnline(o.payMethod || 'Tiền mặt')}</span></td>
             <td style="font-size:9px;">${itemStr}</td>
@@ -5124,8 +5125,8 @@ function setHistoryFilterRange(rangeType) {
     function exportHistoryToExcel() {
       if (!can('historyExport')) return alert('⚠️ Bạn chưa được cấp quyền xuất lịch sử.');
       if (historyCache.length === 0) return alert("Chưa có lịch sử để xuất!");
-      let csv = `\uFEFFLỊCH SỬ GIAO DỊCH HÓA ĐƠN\nChi Nhánh,Mã Hóa Đơn,STT,Thời Gian,Khách Hàng,SĐT,Tổng Tiền,Hình Thức TT,Người Tạo,Số Lần Sửa,Người Sửa Cuối,Lần Sửa Cuối,Hình Thức Nhận Hàng,Voucher\n`;
-      historyCache.forEach(o => { csv += csvRow([o.branchName || CURRENT_BRANCH, o.invoice_code || '', '#' + (o.order_number || 1), o.created_at || '', o.name || 'Khách Lẻ', o.phone || '', Number(o.total) || 0, PAY_TYPE_NAME[orderPayType(o)], o.createdBy || '', Number(o.editCount) || 0, o.editedBy || '', o.editedAt ? new Date(o.editedAt).toLocaleString('vi-VN') : '', (DELIVERY_LBL[o.deliveryType] || ''), (o.voucherCode || '')]) + '\n'; });
+      let csv = `\uFEFFLỊCH SỬ GIAO DỊCH HÓA ĐƠN\nChi Nhánh,Mã Hóa Đơn,STT,Thời Gian,Khách Hàng,SĐT,Tổng Tiền,Hình Thức TT,Người Tạo,Số Lần Sửa,Người Sửa Cuối,Lần Sửa Cuối,Hình Thức Nhận Hàng,Voucher,Địa Chỉ Giao\n`;
+      historyCache.forEach(o => { csv += csvRow([o.branchName || CURRENT_BRANCH, o.invoice_code || '', '#' + (o.order_number || 1), o.created_at || '', o.name || 'Khách Lẻ', o.phone || '', Number(o.total) || 0, PAY_TYPE_NAME[orderPayType(o)], o.createdBy || '', Number(o.editCount) || 0, o.editedBy || '', o.editedAt ? new Date(o.editedAt).toLocaleString('vi-VN') : '', (DELIVERY_LBL[o.deliveryType] || ''), (o.voucherCode || ''), (o.address || '')]) + '\n'; });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -7320,6 +7321,7 @@ async function printTransferQR() {
   try { window.print(); } finally { await sleep(800); document.body.classList.remove('print-qr'); }
 }
 
+const DELIVERY_PLAIN = { pickup: 'Đến lấy tại quán', customer_ship: 'Khách book ship', shop_ship: 'Quán book ship' };
 // Bill khách dạng chữ gọn 32 cột (cùng nội dung bill thanh toán, căn trái/phải đúng cột)
 function buildCustomerLines(o, branchName) {
   const cfg = (typeof currentShopConfig === 'object' && currentShopConfig) || {};
@@ -7338,7 +7340,8 @@ function buildCustomerLines(o, branchName) {
   if (cfg.showCustOnBill !== false) {
     push(btLR('Khách: ' + (o.name || 'Khách Lẻ'), 'SĐT: ' + (o.phone || '---')));
   }
-  if ((Number(o.shipFee) || 0) > 0 && o.address) wrapPlain('Địa chỉ ship: ' + o.address, W).forEach(l => L.push(l));
+  if (o.deliveryType && DELIVERY_PLAIN[o.deliveryType]) L.push('Nhận hàng: ' + DELIVERY_PLAIN[o.deliveryType]);
+  if (o.address && cfg.showShipAddress !== false) wrapPlain('Địa chỉ giao: ' + o.address, W).forEach(l => L.push(l));
   L.push('Hình thức TT: ' + (o.payMethod || ''));
   if (o.orderNote) wrapPlain('Ghi chú đơn: ' + o.orderNote, W).forEach(l => L.push(l));
   L.push(btDash);
@@ -8022,6 +8025,8 @@ function prepareBillHTML(orderData, branchNameOverride) {
       document.getElementById('b-date-time').innerText = orderData.created_at;
       document.getElementById('b-cust-name').innerText = orderData.name || 'Khách Lẻ';
       document.getElementById('b-cust-phone').innerText = orderData.phone || '---';
+      { const _ar = document.getElementById('p-row-ship-address'), _show = !!orderData.address && (!currentShopConfig || currentShopConfig.showShipAddress !== false);
+        if (_ar) { document.getElementById('b-cust-address').innerText = orderData.address || '---'; _ar.style.display = _show ? 'flex' : 'none'; } }
       document.getElementById('b-pay-method').innerText = orderData.payMethod;
 
       let itemsHtml = '';
